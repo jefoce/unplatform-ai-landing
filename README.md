@@ -59,27 +59,38 @@ pnpm check:app-sync
 
 ## Deploying
 
-`.github/workflows/deploy.yml` publishes `dist` to GitHub Pages on every push to
-`main`. The project page lives at
-`https://jefoce.github.io/unplatform-ai-landing/`.
+`.github/workflows/deploy.yml` builds the site in this repo, then pushes `dist`
+to the `gh-pages` branch of another repo with plain git. No third-party deploy
+action is involved. The default target is `jefoce/unplatform-ai`, served at
+`https://unplatform.app`.
 
-Two one-time steps in the repo settings:
+Three one-time steps:
 
-1. `Settings` -> `Pages` -> `Build and deployment` -> `Source: GitHub Actions`.
-2. `Settings` -> `Environments` -> `github-pages` -> `Deployment branches: main`.
-   GitHub creates the environment on the first deploy, so the second step is a
-   check that `main` is allowed.
+1. Create a fine-grained personal access token with `Contents: read and write`
+   on the target repo, then save it as the `DEPLOY_TOKEN` secret under
+   `Settings` -> `Secrets and variables` -> `Actions` in this repo.
+2. In the target repo, set `Settings` -> `Pages` -> `Build and deployment` ->
+   `Source: Deploy from a branch`, branch `gh-pages`, folder `/ (root)`.
+3. Move the custom domain to the target repo under `Settings` -> `Pages` ->
+   `Custom domain`, and point its DNS at GitHub Pages. This repo keeps no Pages
+   settings.
 
-The workflow reads `origin` and `base_path` from `actions/configure-pages`, so
-the same commit deploys to `https://jefoce.github.io/unplatform-ai-landing/`
-today and to `https://unplatform.app` after the custom domain is attached, with
-no config edit. `astro.config.mjs` falls back to `https://jefoce.github.io` and
-`/unplatform-ai-landing` when an output is empty, and treats an empty
-`base_path` as the domain root.
+The workflow reads three optional repo variables, each with a default:
 
-Set the custom domain under `Settings` -> `Pages` -> `Custom domain` and point
-its DNS at GitHub Pages.
+- `PAGES_REPO`: target repo as `owner/name`, default `jefoce/unplatform-ai`.
+- `SITE_URL`: absolute origin, default `https://unplatform.app`.
+- `PAGES_BASE_PATH`: base path, default empty.
+
+The base rule follows from `astro.config.mjs`: leave `PAGES_BASE_PATH` empty
+with the custom domain, and set it to `/unplatform-ai` when serving from the
+`github.io` project page without one. An empty base builds for the domain root,
+and a base prefixes every asset path.
 
 CI runs `pnpm build`, `pnpm check:static` and `pnpm check:css`. The browser
 gates in `pnpm check` are excluded: they need `pnpm preview` and Chrome on the
 CDP port, which the runner does not provide.
+
+If this repo is private, each run spends its included Actions minutes. Public
+repos run free. A private target repo also needs a plan that includes GitHub
+Pages for private repos.
+

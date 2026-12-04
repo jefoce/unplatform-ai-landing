@@ -7,44 +7,55 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  TARGET_REPO: ${{ vars.PAGES_REPO || 'jefoce/unplatform-ai' }}
+  TARGET_BRANCH: gh-pages
+  SITE_URL: ${{ vars.SITE_URL || 'https://unplatform.app' }}
+  BASE_PATH: ${{ vars.PAGES_BASE_PATH || '' }}
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with:
-          cache: true
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: actions/configure-pages@v6
-        id: pages
       - run: pnpm build
         env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ env.SITE_URL }}
+          BASE_PATH: ${{ env.BASE_PATH }}
       - run: pnpm check:static
       - run: pnpm check:css
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v5
-        id: deployment
+      - run: touch dist/.nojekyll
+      - name: Print deploy target
+        run: |
+          echo "Repo:   ${{ env.TARGET_REPO }}"
+          echo "Branch: ${{ env.TARGET_BRANCH }}"
+          echo "Base:   ${BASE_PATH:-/}"
+      - name: Require DEPLOY_TOKEN
+        if: ${{ secrets.DEPLOY_TOKEN == '' }}
+        run: |
+          echo "::error::DEPLOY_TOKEN is missing. Add a fine-grained PAT with Contents read/write on ${{ env.TARGET_REPO }} as the DEPLOY_TOKEN secret."
+          exit 1
+      - name: Publish to the target repo
+        if: ${{ secrets.DEPLOY_TOKEN != '' }}
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd dist
+          git init -q
+          git checkout -q -b "$TARGET_BRANCH"
+          git add -A
+          git commit -q -m "Deploy ${{ github.sha }}"
+          git push --force "https://x-access-token:${DEPLOY_TOKEN}@github.com/${TARGET_REPO}.git" "$TARGET_BRANCH"
