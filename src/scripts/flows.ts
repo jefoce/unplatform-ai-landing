@@ -42,6 +42,7 @@ if (root) {
   const sides = [...root.querySelectorAll<HTMLElement>('[data-side]')]
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = matchMedia('(max-width: 1023px)')
+  const phone = matchMedia('(max-width: 767px)')
   const frame = root.querySelector<HTMLElement>('[data-frame]')
 
   interface PendingCamera {
@@ -580,6 +581,18 @@ if (root) {
     syncPlainSlide(active)
     // Below 1024 the whole window is scaled, so the camera stays at rest.
     if (mobile.matches) {
+      // On a phone an app scene jumps straight to its target's final camera.
+      if (phone.matches && active.dataset.app === 'true' && focusTarget(active)) {
+        void layer.offsetWidth
+        const camera = computeCamera(active, layer)
+        if (camera) {
+          applyCamera(layer, camera)
+          applyBlur(content, 0)
+          markZoom(layer, camera)
+          updateRing(active, layer, camera)
+          return 0
+        }
+      }
       applyCamera(layer, REST_CAMERA)
       applyBlur(content, 0)
       markZoom(layer, REST_CAMERA)
@@ -907,12 +920,13 @@ if (root) {
     const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
     const content = layer?.querySelector<HTMLElement>('[data-zoom-content]') ?? null
     const zooms = active?.dataset.app === 'true'
-    if (active && layer && !mobile.matches && zooms && focusTarget(active)) {
+    const staticPhone = phone.matches
+    if (active && layer && (!mobile.matches || staticPhone) && zooms && focusTarget(active)) {
       const camera = computeCamera(active, layer)
       if (camera) {
         markZoom(layer, camera)
         updateRing(active, layer, camera)
-        if (reduce) {
+        if (reduce || staticPhone) {
           clearCameras()
           applyCamera(layer, camera)
           applyBlur(content, 0)

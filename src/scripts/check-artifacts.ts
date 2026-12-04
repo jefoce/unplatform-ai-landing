@@ -82,12 +82,15 @@ const MEASURE = (appClasses: string[], minSize: number): Omit<Artifact, 'width' 
 }
 
 /**
- * Every image in the visible slide stays inside it at 390, where the whole
- * window is scaled to fit and nothing should overflow.
+ * Every image of a whole-window slide stays inside it at 390. A zoomed app
+ * slide crops on purpose, so its images may cross the frame.
  */
 const MEASURE_IMAGES = (): ImageOverflow[] => {
   const slide = document.querySelector<HTMLElement>('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
   if (!slide) return []
+  const layer = slide.querySelector<HTMLElement>('[data-zoom]')
+  const scale = Number(layer?.style.transform.match(/scale\(([\d.]+)\)/)?.[1] ?? 1)
+  if (scale > 1.01) return []
   const bounds = slide.getBoundingClientRect()
   const found: ImageOverflow[] = []
   for (const img of slide.querySelectorAll('img')) {
