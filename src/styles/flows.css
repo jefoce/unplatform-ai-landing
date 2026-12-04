@@ -4,6 +4,8 @@
  */
 
 .flows {
+  /* The app scopes the pill token to .hero-field, so the tour chrome carries its own. */
+  --glass-pill: 999px;
   position: relative;
   background-color: var(--color-page);
   color: var(--color-fg);
