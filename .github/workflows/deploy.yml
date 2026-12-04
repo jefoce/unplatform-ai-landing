@@ -42,12 +42,14 @@ jobs:
           echo "Branch: ${{ env.TARGET_BRANCH }}"
           echo "Base:   ${BASE_PATH:-/}"
       - name: Require DEPLOY_TOKEN
-        if: ${{ secrets.DEPLOY_TOKEN == '' }}
+        if: env.DEPLOY_TOKEN == ''
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
           echo "::error::DEPLOY_TOKEN is missing. Add a fine-grained PAT with Contents read/write on ${{ env.TARGET_REPO }} as the DEPLOY_TOKEN secret."
           exit 1
       - name: Publish to the target repo
-        if: ${{ secrets.DEPLOY_TOKEN != '' }}
+        if: env.DEPLOY_TOKEN != ''
         env:
           DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
