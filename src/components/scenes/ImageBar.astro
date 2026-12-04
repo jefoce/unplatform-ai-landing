@@ -1,0 +1,32 @@
+---
+/*
+ * Image tab: the full-width history grid under the floating workspace island
+ * and the prompt bar, no left generator panel.
+ * Sources: VideoGen/src/features/workspace/ImageWorkspace.tsx and
+ * WorkspaceIsland.tsx, features/history/list/FeedSection.tsx,
+ * features/image-generator/ImagePromptBar.tsx.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusRoot, sceneState } from './shared'
+import ImageGrid from './parts/ImageGrid.astro'
+import ImageIsland from './parts/ImageIsland.astro'
+import ImagePromptBar from './parts/ImagePromptBar.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = sceneState(step)
+---
+
+<div
+  class="tour-image-screen"
+  data-base
+  data-render="features/history/list/FeedSection.tsx#FeedSection"
+  {...focusRoot(step)}
+>
+  <ImageGrid step={step} />
+  <ImageIsland step={step} />
+  <ImagePromptBar step={step} state={state} />
+</div>

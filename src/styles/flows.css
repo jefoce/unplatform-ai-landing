@@ -1,0 +1,672 @@
+/*
+ * Flows: topic and subtopic badges, the step rail, typed caption, glass window.
+ * The window is the only new glass surface. Nothing inside it blurs again.
+ */
+
+.flows {
+  position: relative;
+  background-color: var(--color-page);
+  color: var(--color-fg);
+  padding: clamp(3.5rem, 8vw, 6rem) calc(var(--page-gutter) + var(--card-gutter))
+    clamp(2rem, 3vw, 3rem);
+  scroll-margin-top: 4rem;
+}
+
+.flows-inner {
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.flows-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 42rem;
+}
+
+.flows-eyebrow {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fg-2);
+}
+
+.flows-title {
+  font-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.flows-intro {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-fg-2);
+  text-wrap: pretty;
+}
+
+/* Badge rows: mono uppercase labels, the selected one takes the accent. */
+.flows-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block-start: 1.5rem;
+}
+
+.flows-badges-sub {
+  margin-block-start: 0.5rem;
+}
+
+.flows-badge {
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--glass-pill);
+  background: transparent;
+  color: var(--color-fg-2);
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.flows-badge:hover {
+  color: var(--color-fg);
+  border-color: var(--color-fg-3);
+}
+
+.flows-badge[aria-pressed='true'] {
+  color: var(--color-fg);
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.flows-badge-sub {
+  letter-spacing: 0.08em;
+}
+
+.flows-empty {
+  font-size: 0.875rem;
+  color: var(--color-fg-2);
+}
+
+.flow-panel {
+  margin-block-start: 2rem;
+}
+
+.flow-panel[hidden] {
+  display: none;
+}
+
+.flows-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .flows-grid {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+}
+
+.flows-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.flow-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.flow-side[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .flows-side {
+    position: sticky;
+    top: 4.75rem;
+  }
+}
+
+/* Flow header: the need and the rough time, above the step rail. */
+.flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 0.9rem;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.flow-need {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9375rem;
+  color: var(--color-fg);
+}
+
+/* A step without a need keeps the header height, so the rail never jumps. */
+.flow-need.is-blank {
+  visibility: hidden;
+}
+
+.flow-need-label,
+.flow-time {
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+
+.flow-time {
+  color: var(--color-fg-2);
+  white-space: nowrap;
+}
+
+/* Rail: track and accent fill sit behind the buttons. */
+.tour-rail {
+  position: relative;
+  min-width: 0;
+}
+
+.tour-track,
+.tour-fill {
+  position: absolute;
+  top: 0.65rem;
+  bottom: 0.65rem;
+  left: 0.3125rem;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.tour-track {
+  background-color: var(--color-line-strong);
+}
+
+.tour-fill {
+  background-color: var(--color-accent);
+  transform-origin: top center;
+  transform: scaleY(var(--tour-progress, 0.1667));
+  transition: transform 420ms ease;
+}
+
+.tour-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.25rem 0.5rem 1.65rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg-2);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.tour-step:hover {
+  color: var(--color-fg);
+}
+
+.tour-step[aria-current='step'] {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.tour-step-dot {
+  position: absolute;
+  top: 50%;
+  left: 0.0625rem;
+  width: 11px;
+  height: 11px;
+  translate: 0 -50%;
+  border: 2px solid var(--color-fg-3);
+  border-radius: 50%;
+  background-color: var(--color-page);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.tour-step[aria-current='step'] .tour-step-dot {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.tour-step-index {
+  margin-inline-end: 0.45rem;
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--color-fg-3);
+}
+
+.service-logo {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-end: 0.4rem;
+  vertical-align: -0.15em;
+}
+
+.tour-step[aria-current='step'] .tour-step-index {
+  color: var(--color-fg-2);
+}
+
+/* Copyable command: the Copy button writes it to the clipboard from hero.ts. */
+.flow-command {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-surface);
+  overflow-x: auto;
+}
+
+.flow-command pre {
+  margin: 0;
+}
+
+.flow-command code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-fg);
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.flow-command-hint {
+  display: block;
+  margin-block-start: 0.5rem;
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+
+.flow-command-copy {
+  justify-self: start;
+  margin-block-start: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-surface);
+  font-family: var(--font-meta);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--color-fg);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.flow-command-copy:hover {
+  background-color: var(--color-surface-2);
+}
+
+.flow-command-copy[data-copied] {
+  color: var(--color-accent);
+}
+
+.tour-caption {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.tour-caption-text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-fg);
+  text-wrap: pretty;
+}
+
+.tour-caption-text [data-tour-typed]::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.12em;
+  background-color: var(--color-accent);
+}
+
+.tour-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Stage matches the window: no tall scroll runway, no anchor grid. */
+.tour-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.tour-window-slot {
+  position: sticky;
+  top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .tour-window-slot {
+    top: 4.75rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .tour-stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tour-window-slot {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/*
+ * Window shell. The frame is the app at its measured 1590x1055, scaled down
+ * from the container width, so every gap, radius and type size keeps the ratio
+ * the app has at full size.
+ */
+.tour-window {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 56rem;
+  aspect-ratio: var(--tour-ratio);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  container-type: inline-size;
+}
+
+.tour-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: size;
+  inline-size: var(--tour-w);
+  block-size: var(--tour-h);
+  overflow: hidden;
+  border-radius: var(--tour-r-window);
+  background-color: var(--color-page);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    var(--shadow-float);
+  transform: scale(calc(100cqw / var(--tour-w)));
+  transform-origin: top left;
+}
+
+.tour-chrome[hidden] {
+  display: none;
+}
+
+/* Titlebar: measured 28 high, 11 px traffic lights, centred title. */
+.tour-chrome {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  block-size: var(--tour-chrome);
+  padding-inline: var(--tour-dot-inset);
+  background-color: var(--color-surface-2);
+}
+
+.tour-chrome-dots {
+  display: flex;
+  gap: var(--tour-dot-gap);
+}
+
+.tour-chrome-dots i {
+  inline-size: var(--tour-dot);
+  block-size: var(--tour-dot);
+  border-radius: 50%;
+  background-color: var(--color-fg-3);
+}
+
+.tour-chrome-title {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font-size: var(--tour-title-size);
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+
+/* Control row: play or pause and the step counter, under the window. */
+.tour-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.tour-toggle {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--glass-pill);
+  background: transparent;
+  color: var(--color-fg);
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.tour-toggle:hover {
+  background-color: var(--color-hover);
+}
+
+/* Key badges: the tour controls and the one app shortcut a step uses. */
+.tour-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tour-key,
+.tour-step-key {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.3rem;
+  background-color: var(--color-surface);
+  color: var(--color-fg-2);
+  font-family: var(--font-meta);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.tour-step-key {
+  margin-inline-start: 0.4rem;
+  vertical-align: 0.05em;
+}
+
+.tour-counter {
+  margin-inline-start: auto;
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-fg-2);
+}
+
+/* Narrow screens: the rail becomes a horizontal snap strip. */
+@media (max-width: 899px) {
+  .tour-track,
+  .tour-fill {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+
+  .tour-fill {
+    transform-origin: left center;
+    transform: scaleX(var(--tour-progress, 0.1667));
+  }
+
+  .tour-list {
+    flex-direction: row;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .tour-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tour-item {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .tour-step {
+    width: auto;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--glass-pill);
+    background-color: var(--color-surface);
+  }
+
+  .tour-step[aria-current='step'] {
+    background-color: var(--color-surface-2);
+  }
+
+  .tour-step-dot {
+    position: static;
+    flex: none;
+    margin-inline-end: 0.35rem;
+    translate: none;
+  }
+
+  .tour-step-index {
+    display: none;
+  }
+
+  .flows-badges {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .flows-badges::-webkit-scrollbar {
+    display: none;
+  }
+
+  .flows-badge {
+    flex: none;
+  }
+}
+
+.tour-window .animate-spin {
+  animation-duration: 1.6s;
+}
+
+/* The versions row stays one line: two segments and the chip for the rest. */
+.preview-versions [role='tab'] {
+  font-size: var(--text-xxs);
+}
+
+.preview-versions [role='tab'] > span:last-child,
+.preview-version-rest > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-fill,
+  .tour-step,
+  .tour-step-dot,
+  .tour-toggle,
+  .flows-badge {
+    transition: none;
+  }
+
+  .tour-window .animate-spin {
+    animation: none;
+  }
+}
+
+
+
+/* The app scenes are pictures. Only the Download control stays live and selectable. */
+.hero-shot .app-video,
+.hero-shot .app-video *,
+.tour-window .tour-zoom-content,
+.tour-window .tour-zoom-content * {
+  pointer-events: none;
+  cursor: default;
+}
+
+.hero-shot .app-video [data-download],
+.hero-shot .app-video [data-download] *,
+.tour-window .tour-zoom-content [data-download],
+.tour-window .tour-zoom-content [data-download] *,
+.hero-shot .app-video [data-install-link],
+.hero-shot .app-video [data-install-link] *,
+.tour-window .tour-zoom-content [data-install-link],
+.tour-window .tour-zoom-content [data-install-link] *,
+.hero-shot .app-video [data-copy-command],
+.tour-window .tour-zoom-content [data-copy-command] {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+:root {
+  /* Mask raster tint, VideoGen src/features/tools/mask/mask-raster.ts TINT. */
+  --mask-tint: rgb(255 92 92 / 0.55);
+}
+

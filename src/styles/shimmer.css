@@ -1,0 +1,90 @@
+/*
+ * Travelling gradient border for the Download button.
+ * A blurred glow and a 1px ring share one 160deg band gradient and rise on
+ * hover or keyboard focus only. No client JS.
+ */
+.shimmer {
+  position: relative;
+  isolation: isolate;
+}
+
+.shimmer::before,
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  /* Highlight, lime and mint on the page dark, the app palette in place of
+     the reference violet, pink and orange. Bands repeat every 40%. */
+  background-image: repeating-linear-gradient(
+    160deg,
+    var(--color-fg) 0%,
+    var(--color-accent) 10%,
+    var(--color-accent-hi) 20%,
+    var(--color-page) 30%,
+    var(--color-fg) 40%
+  );
+  background-size: 300% 300%;
+  background-position: 15% 15%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation: shimmer-travel 8s linear infinite;
+  pointer-events: none;
+}
+
+/* Blurred glow at reduced alpha. */
+.shimmer::before {
+  filter: blur(12px);
+  transform: translateZ(-1px);
+}
+
+/* 1px inset ring: punch the middle out of a padded fill, leaving one band. */
+.shimmer::after {
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Content paints above both decorative layers. */
+.shimmer > * {
+  position: relative;
+  z-index: 1;
+}
+
+.shimmer:hover::before,
+.shimmer:focus-visible::before,
+.shimmer:has(:focus-visible)::before {
+  opacity: 0.45;
+}
+
+.shimmer:hover::after,
+.shimmer:focus-visible::after,
+.shimmer:has(:focus-visible)::after {
+  opacity: 1;
+}
+
+/* 60 position points at 300% size is exactly one 40% period, so the last
+   frame lands on the first with no jump. */
+@keyframes shimmer-travel {
+  from {
+    background-position: 15% 15%;
+  }
+  to {
+    background-position: 75% 75%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::before,
+  .shimmer::after {
+    animation: none;
+  }
+}

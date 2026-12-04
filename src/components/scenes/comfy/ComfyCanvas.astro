@@ -1,0 +1,41 @@
+---
+/*
+ * Simplified ComfyUI window: the dark canvas, the top menu and the queue
+ * button. Source labels: comfyui-dev commands-CLUVntPw.js (`Save Workflow`,
+ * `Queue Prompt`, `Manager`) and GraphView-BwbV8WcU.js.
+ */
+interface Props {
+  title: string
+  save?: boolean
+  saveFocus?: boolean
+  manager?: boolean
+}
+
+const { title, save = false, saveFocus = false, manager = false } = Astro.props
+---
+
+<div class="comfy-canvas">
+  <div class="comfy-bar">
+    <span class="comfy-brand" aria-hidden="true">ComfyUI</span>
+    <span class="comfy-workflow">{title}</span>
+    <span class="comfy-actions">
+      {manager && <span class="comfy-menu-item">Manager</span>}
+      {save && (
+        <span
+          class="comfy-menu-item"
+          data-focus-id="workflow-menu"
+          data-focus-target={saveFocus ? 'workflow-menu' : undefined}
+        >
+          Save Workflow
+        </span>
+      )}
+      <span class="comfy-queue">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor" /></svg>
+        Queue Prompt
+      </span>
+    </span>
+  </div>
+  <div class="comfy-body">
+    <slot />
+  </div>
+</div>

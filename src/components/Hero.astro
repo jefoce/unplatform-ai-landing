@@ -1,0 +1,130 @@
+---
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import { Button } from '@/ui/Button'
+import { SegmentedControl } from '@/ui/SegmentedControl'
+
+import {
+  appName,
+  closeLabel,
+  copyLabel,
+  downloadToastText,
+  installCommandLine,
+  macQuarantineCommand,
+  mediaSoonLabels,
+  mediaTabs,
+  platformsLabel,
+  platformsLine,
+  releasesUrl,
+  subline,
+  tagline,
+} from '../content/site'
+import { loadInstallAssets } from '../lib/release-assets'
+import { loadRelease } from '../lib/release'
+import AppMark from './AppMark.astro'
+import CardLinks from './CardLinks.astro'
+import ModelStrip from './ModelStrip.astro'
+import AppScreenVideo from './scenes/AppScreenVideo.astro'
+import { appRef } from './scenes/render'
+
+// Plain JS source, inlined so it adds no second script request.
+import screenScaleScript from '../scripts/screen-scale.ts?raw'
+
+const release = await loadRelease()
+const assets = await loadInstallAssets()
+
+const hrefs = {
+  mac: assets.macos?.url ?? releasesUrl,
+  windows: assets.windows?.url ?? releasesUrl,
+  linux: assets.deb?.url ?? releasesUrl,
+}
+
+const tabsHtml = appRef(
+  renderToStaticMarkup(
+    createElement(SegmentedControl, {
+      options: [...mediaTabs],
+      value: mediaTabs[0].value,
+      onChange: () => {},
+      size: 'sm',
+      className: 'hero-tabs',
+    }),
+  ),
+  'ui/SegmentedControl.tsx#SegmentedControl',
+)
+
+const copyButtonHtml = appRef(
+  renderToStaticMarkup(
+    createElement(Button, { variant: 'secondary', size: 'sm', id: 'copy-command' }, copyLabel),
+  ),
+  'ui/Button.tsx#Button',
+)
+
+---
+
+<div class="hero-shell">
+  <article class="glass-card hero-card">
+    <AppMark />
+    <CardLinks />
+    <header class="hero-head">
+      <p class="hero-name">
+        <span class="hero-name-text">{appName}{release.version ? <span class="hero-version">v{release.version}</span> : null}</span>
+      </p>
+    </header>
+
+    <h1 class="hero-tagline">{tagline}</h1>
+    <p class="hero-sub">{subline}</p>
+
+    <div class="hero-media">
+      <div class="hero-tabs-row glass-control">
+        <Fragment set:html={tabsHtml} />
+        <span class="hero-tabs-divider" aria-hidden="true"></span>
+        {mediaSoonLabels.map((label) => (
+          <span class="hero-tabs-soon" aria-disabled="true">{label}</span>
+        ))}
+      </div>
+
+      <div class="hero-shot" data-app-screen data-app="true">
+        <AppScreenVideo downloadLinks={hrefs} />
+      </div>
+    </div>
+
+    <div class="hero-install" data-install-command>
+      <div class="rounded-panel border border-line bg-page-2 p-4">
+        <p class="text-xs text-fg-2">{installCommandLine}</p>
+        <div class="mt-2 flex items-center justify-between gap-3">
+          <code class="min-w-0 break-all font-mono text-sm text-fg">{macQuarantineCommand}</code>
+          <Fragment set:html={copyButtonHtml} />
+        </div>
+      </div>
+    </div>
+
+    <p class="hero-platforms">
+      <span>{platformsLabel}</span> <a href={releasesUrl}>{platformsLine}</a>
+    </p>
+  </article>
+
+  <ModelStrip />
+
+  <div
+    class="download-toast"
+    data-download-toast
+    data-message={downloadToastText}
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <p data-download-message></p>
+    <button
+      type="button"
+      class="download-toast-close"
+      aria-label={closeLabel}
+      data-download-close
+    >
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+
+  <script src="../scripts/hero.ts"></script>
+  <script is:inline set:html={screenScaleScript}></script>
+</div>

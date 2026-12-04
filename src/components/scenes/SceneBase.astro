@@ -1,0 +1,19 @@
+---
+/*
+ * The base behind an app overlay: the studio for a video step, the image
+ * workspace for an image step, rendered without the overlay focus.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import ImageBar from './ImageBar.astro'
+import WindowBody from './parts/WindowBody.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const baseStep = step.focus === undefined ? step : { ...step, focus: undefined }
+const isImage = (step.kind ?? 'video') === 'image'
+---
+
+{isImage ? <ImageBar step={baseStep} /> : <WindowBody step={baseStep} />}

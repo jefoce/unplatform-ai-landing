@@ -1,0 +1,77 @@
+---
+import { faqItems, faqTitle } from '../content/site'
+---
+
+<section id="faq" class="block" aria-labelledby="faq-title">
+  <div class="block-inner">
+    <h2 id="faq-title" class="block-title">{faqTitle}</h2>
+
+    <div class="faq-list">
+      {
+        faqItems.map((item) => (
+          <details class="faq-item">
+            <summary class="faq-question" tabindex="-1">
+              {item.question}
+              <svg class="faq-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              {item.answer ?? null}
+              {item.link ? <a href={item.link.href}>{item.link.label}</a> : null}
+              {
+                item.command ? (
+                  <div class="flow-command mt-3">
+                    <pre><code>{item.command}</code></pre>
+                  </div>
+                ) : null
+              }
+              {
+                item.table ? (
+                  <div>
+                    <table class="faq-table" data-faq={item.table.id}>
+                      <thead>
+                        <tr>
+                          {item.table.headers.map((header) => (
+                            <th scope="col">{header}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {item.table.rows.map((row) => (
+                          <tr>
+                            {row.map((cell, index) => (
+                              <td data-label={item.table?.headers[index]}>
+                                {cell.map((part) =>
+                                  typeof part === 'string' ? (
+                                    part
+                                  ) : (
+                                    <a href={part.href}>{part.label}</a>
+                                  ),
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null
+              }
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const faqItems = document.querySelectorAll<HTMLDetailsElement>('.faq-item')
+  for (const item of faqItems) {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return
+      for (const other of faqItems) if (other !== item) other.open = false
+    })
+  }
+</script>

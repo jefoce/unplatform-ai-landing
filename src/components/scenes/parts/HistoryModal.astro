@@ -1,0 +1,67 @@
+---
+/*
+ * History record modal: the app's HistoryModal.tsx at 24deb5a5, a centered
+ * dialog with the media stage on the left and DetailsPanel on the right.
+ */
+import { X } from 'lucide-react'
+import type { FlowStep } from '../../../data/flows/types'
+import { dialogSizes } from '../../../data/flows/window'
+import { mapViewportUnits } from '../../../lib/app-viewport'
+import VideoDetails from '../app-video/VideoDetails.astro'
+import { ico } from '../render'
+import { focusRoot } from '../shared'
+import PreviewStage from './PreviewStage.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window
+---
+
+<div
+  class="tour-screen relative"
+  data-render="features/history/list/HistoryModal.tsx#HistoryModal"
+  {...focusRoot(step)}
+>
+  <div
+    class="tour-dialog relative z-50 m-auto flex min-h-0 flex-col overflow-hidden rounded-panel glass glass-solid p-0"
+    style={{ width: `${dialogSizes.preview.width}px`, height: `${dialogSizes.preview.height}px` }}
+  >
+    <div class="flex h-full min-h-0 flex-col gap-3 compact:flex-row p-3" data-src="features/history/list/HistoryModal.tsx:149">
+      <div
+        class={mapViewportUnits('flex min-h-[50vh] min-w-0 flex-1 compact:min-h-0')}
+        data-src="features/history/list/HistoryModal.tsx:150"
+      >
+        <div class="contents" data-src="features/history/list/HistoryModal.tsx:151">
+          <PreviewStage step={step} />
+        </div>
+      </div>
+      <div
+        class="group/card min-h-0 w-80 shrink-0 overflow-hidden"
+        data-src="features/history/list/HistoryModal.tsx:160"
+      >
+        <div class="h-full min-h-0" data-src="features/history/list/HistoryModal.tsx:164">
+          <VideoDetails
+            step={step}
+            model={state.model}
+            price={state.price}
+            prompt={state.prompt}
+            settings={state.settings}
+            versions={state.preview?.versions}
+            topRightInset
+          />
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Close"
+      class="absolute top-3 right-3 z-30 flex size-9 items-center justify-center rounded-full glass text-fg"
+    >
+      <span set:html={ico(X, 18)} />
+    </button>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+---
+// App source: src/features/history/details/InputThumb.tsx, the 40px reference thumb.
+import { heroRefs } from './refs'
+
+interface Props {
+  index: 0 | 1
+  class?: string
+}
+
+const { index, class: className = '' } = Astro.props
+const base = `/app/hero/ref-image-${index + 1}`
+const ref = heroRefs[index]
+---
+
+<picture>
+  <source type="image/avif" srcset={`${base}-1x.avif 48w, ${base}-2x.avif 96w`} sizes="48px" />
+  <source type="image/webp" srcset={`${base}-1x.webp 48w, ${base}-2x.webp 96w`} sizes="48px" />
+  <img
+    src={`${base}-1x.webp`}
+    width={ref.size}
+    height={ref.size}
+    alt={ref.alt}
+    loading="lazy"
+    decoding="async"
+    class={className}
+  />
+</picture>

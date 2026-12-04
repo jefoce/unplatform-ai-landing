@@ -1,0 +1,163 @@
+import { z } from 'zod'
+
+import { IMAGE_COUNT_MAX, MASK_LIMIT, SEED_MAX } from '../constants'
+import { MaskRegionSchema } from '../mask/regions'
+import { MASK_TRANSPORTS } from '../mask/transport'
+import { IMAGE_BACKGROUNDS, IMAGE_COMPLEXITIES, IMAGE_QUALITIES } from '../presets/image/types'
+import { PRICE_UNITS } from '../pricing/types'
+import { PROVIDER_KIND_IDS } from '../providers/types'
+import { ToolOriginSchema } from '../tools/tool-origin'
+import { EditsSummarySchema } from './edit-stack'
+import {
+  InputSnapshotSchema,
+  PRICE_SOURCES,
+  RecordJobSchema,
+  RecordPresetSchema,
+  RecordSubmitSchema,
+} from './generation-record'
+import { PresetSnapshotSchema } from './preset-snapshot'
+import { RecordSourceSchema } from './record-source'
+
+export const IMAGE_RECORD_STATUSES = [
+  'submitting',
+  'saving',
+  'completed',
+  'partial',
+  'failed',
+  'cancelled',
+] as const
+
+export type ImageRecordStatus = (typeof IMAGE_RECORD_STATUSES)[number]
+
+export const IMAGE_OUTPUT_STATUSES = ['pending', 'saved', 'failed'] as const
+export type ImageOutputStatus = (typeof IMAGE_OUTPUT_STATUSES)[number]
+
+export const IMAGE_OUTPUT_MEDIA_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
+export type ImageOutputMediaType = (typeof IMAGE_OUTPUT_MEDIA_TYPES)[number]
+
+const ImageOutputBaseSchema = z.object({
+  id: z.uuid(),
+  index: z.number().int().min(0),
+})
+
+const ImagePendingOutputSchema = ImageOutputBaseSchema.extend({
+  status: z.literal('pending'),
+})
+
+const ImageSavedOutputSchema = ImageOutputBaseSchema.extend({
+  status: z.literal('saved'),
+  file: z.string(),
+  mediaType: z.enum(IMAGE_OUTPUT_MEDIA_TYPES),
+  width: z.number(),
+  height: z.number(),
+  bytes: z.number(),
+  favorite: z.boolean(),
+  seed: z.number().nullable().default(null),
+  hasAlpha: z.boolean().optional(),
+})
+
+export type ImageSavedOutput = z.infer<typeof ImageSavedOutputSchema>
+
+const ImageFailedOutputSchema = ImageOutputBaseSchema.extend({
+  status: z.literal('failed'),
+  error: z.string(),
+  errorStatus: z.number().optional(),
+})
+
+const ImageOutputSchema = z.discriminatedUnion('status', [
+  ImagePendingOutputSchema,
+  ImageSavedOutputSchema,
+  ImageFailedOutputSchema,
+])
+
+export type ImageOutput = z.infer<typeof ImageOutputSchema>
+
+const ImageMaskModeSchema = z.object({
+  regions: z.array(MaskRegionSchema).max(MASK_LIMIT),
+  transport: z.enum(MASK_TRANSPORTS),
+  feather: z.number().int().min(0).optional(),
+})
+
+export type ImageMaskMode = z.infer<typeof ImageMaskModeSchema>
+
+export const ImageInputSchema = z.object({
+  presetId: z.string().min(1),
+  prompt: z.string(),
+  count: z.number().int().min(1).max(IMAGE_COUNT_MAX),
+  aspectRatio: z.string(),
+  resolution: z.string().nullable(),
+  quality: z.enum(IMAGE_QUALITIES).nullable(),
+  background: z.enum(IMAGE_BACKGROUNDS).nullable(),
+  complexity: z.enum(IMAGE_COMPLEXITIES).nullable().optional(),
+  references: z.array(z.string()),
+  maskPrimaryImageId: z.string().nullable().optional(),
+  maskRefIds: z.array(z.string()).optional(),
+  masks: z.array(z.string()).optional(),
+  maskMode: ImageMaskModeSchema.optional(),
+  maskSourceRecordId: z.string().nullable().optional(),
+  seed: z.number().int().min(0).max(SEED_MAX).nullable(),
+})
+
+export type ImageGenerationInput = z.infer<typeof ImageInputSchema>
+
+const ImageCostSchema = z.object({
+  currency: z.literal('USD'),
+  unit: z.enum(PRICE_UNITS),
+  estimatedUsd: z.number(),
+  actualUsd: z.number().nullable(),
+  priceSource: z.enum(PRICE_SOURCES),
+  billed: z.boolean().nullable(),
+  perImageUsd: z.number().optional(),
+  isApproximate: z.boolean().optional(),
+
+  /**
+   * True when an uncertain call may have reached the provider.
+   */
+  mayHaveBeenCharged: z.boolean().optional(),
+})
+
+export type ImageCost = z.infer<typeof ImageCostSchema>
+
+/** One image generation stored in `images/<uuid>.json`. */
+export const ImageRecordSchema = z.object({
+  id: z.uuid(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  status: z.enum(IMAGE_RECORD_STATUSES),
+  provider: z.enum(PROVIDER_KIND_IDS).default('openrouter'),
+  source: RecordSourceSchema.optional(),
+  preset: RecordPresetSchema,
+  presetSnapshot: PresetSnapshotSchema.optional(),
+  input: ImageInputSchema,
+  inputsSnapshot: InputSnapshotSchema.optional(),
+  submit: RecordSubmitSchema.optional(),
+  job: RecordJobSchema.optional(),
+  outputs: z.array(ImageOutputSchema),
+  seedUsed: z.number().nullable(),
+
+  /**
+   * True when the requested seed is kept on regenerate.
+   */
+  seedLocked: z.boolean().optional(),
+
+  /**
+   * Version stack summary, kept in sync under the record lock.
+   */
+  edits: EditsSummarySchema.optional(),
+
+  /**
+   * Source record id when this card was saved from one of its versions.
+   */
+  derivedFrom: z.string().optional(),
+  origin: ToolOriginSchema.optional(),
+  cost: ImageCostSchema,
+  error: z.string().optional(),
+  errorStatus: z.number().optional(),
+})
+
+export type ImageRecord = z.infer<typeof ImageRecordSchema>
+
+/** True while a record still runs and cannot be deleted. */
+export function isImageActive(record: ImageRecord): boolean {
+  return record.status === 'submitting' || record.status === 'saving'
+}

@@ -1,0 +1,40 @@
+---
+import { tourPauseLabel, tourPlayLabel, tourWindowTitle } from '../data/flows/window'
+
+interface Props {
+  count: number
+}
+
+const { count } = Astro.props
+---
+
+<div class="tour-window" aria-hidden="true">
+  <div class="tour-frame" data-frame>
+    <div class="tour-chrome" data-chrome aria-hidden="true" data-render="components/TourShell.astro#TourChrome">
+      <span class="tour-chrome-dots"><i></i><i></i><i></i></span>
+      <span class="tour-chrome-title">{tourWindowTitle}</span>
+    </div>
+    <div class="tour-slides" data-slides></div>
+  </div>
+</div>
+
+<div class="tour-controls" aria-keyshortcuts="Space ArrowLeft ArrowRight">
+  <button
+    type="button"
+    class="tour-toggle"
+    data-toggle
+    data-play={tourPlayLabel}
+    data-pause={tourPauseLabel}
+    aria-pressed="false"
+  >
+    {tourPlayLabel}
+  </button>
+  <span class="tour-keys" aria-hidden="true">
+    <kbd class="tour-key">Space</kbd>
+    <kbd class="tour-key">←</kbd>
+    <kbd class="tour-key">→</kbd>
+  </span>
+  <p class="tour-counter" aria-hidden="true">
+    <span data-count>1 / {count}</span>
+  </p>
+</div>

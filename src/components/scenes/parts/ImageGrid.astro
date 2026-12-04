@@ -1,0 +1,52 @@
+---
+/*
+ * Full-width masonry feed of the Image tab. Three columns at the default zoom,
+ * 4 px gaps, square tiles, matching FeedSection and MasonryGrid.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+type MediaKey = keyof typeof tourMedia
+
+const { step } = Astro.props
+
+const rows: MediaKey[][] = [
+  ['snowboard', 'cabin', 'snowboard'],
+  ['cabin', 'snowboard', 'snowboard'],
+  ['snowboard', 'cabin', 'cabin'],
+  ['cabin', 'snowboard', 'cabin'],
+]
+---
+
+<div class="tour-image-grid" {...focusProps(step, 'history')}>
+  {rows.map((row) => (
+    <div class="tour-image-row">
+      {row.map((key) => {
+        const media = tourMedia[key]
+        const aspect = media.width / media.height
+        return (
+          <div
+            class="tour-image-tile"
+            style={`flex-grow:${aspect};aspect-ratio:${media.width} / ${media.height}`}
+          >
+            <img
+              src={media.src}
+              width={media.width}
+              height={media.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="relative z-10 size-full object-cover"
+              data-src="features/history/list/ImageTileMedia.tsx:45"
+            />
+          </div>
+        )
+      })}
+    </div>
+  ))}
+</div>

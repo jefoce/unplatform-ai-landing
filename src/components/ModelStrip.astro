@@ -1,0 +1,18 @@
+---
+import { MODEL_TITLES } from '../content/site'
+---
+
+<div class="model-strip" aria-hidden="true" data-pause-offscreen>
+  <div class="model-strip-band">
+    <div class="model-strip-track">
+      <ul class="model-strip-list">
+        {[...MODEL_TITLES, ...MODEL_TITLES].map((title) => (
+          <li class="model-strip-item">
+            {title}
+            <span class="model-strip-dot"></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>

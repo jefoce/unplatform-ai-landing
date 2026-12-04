@@ -1,0 +1,128 @@
+---
+/*
+ * Mirrors src/features/tools/matting-popover.tsx, matting-options.tsx,
+ * matting-preview.tsx and model-select.tsx in VideoGen at 24deb5a5.
+ * Refine appears only after a version exists. Apply lives in the mask editor.
+ */
+import { ChevronDown } from 'lucide-react'
+import type { FlowStep } from '../../data/flows/types'
+import { mattingCopy, mattingTiers, tourMedia } from '../../data/flows/window'
+import { ico, spinner } from './render'
+import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+import ToolChoice from './parts/ToolChoice.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.matting ?? { edge: 'soft' }
+const isRunning = state.isRunning === true
+const isDone = state.isDone === true
+const tier = state.tier ?? 'fast'
+const tierLabel = mattingTiers.find((entry) => entry.value === tier)?.label ?? 'Fast'
+const isTierOpen = state.isTierOpen === true
+const media = step.result ?? tourMedia.snowboard
+---
+
+<PreviewShell step={step}>
+  <div
+    role="dialog"
+    aria-label={mattingCopy.label}
+    class={`absolute top-16 right-3 z-20 w-72 space-y-2 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'matting-popover')}
+  >
+    <!-- model-select.tsx: the tier picker lists the sources in rank order. -->
+    <div
+      class="flex items-center justify-between gap-2 px-2"
+      {...(isTierOpen ? {} : focusProps(step, 'tier'))}
+    >
+      <span data-text class="text-xs font-medium text-fg-2">{mattingCopy.modelLabel}</span>
+      <span
+        class="inline-flex h-6 items-center gap-1.5 rounded-lg bg-page-2 px-1.5 text-xs/4 font-medium text-fg"
+      >
+        <span data-text>{tierLabel}</span>
+        <span set:html={ico(ChevronDown, 12)} />
+      </span>
+    </div>
+    {
+      isTierOpen && (
+        <div
+          role="radiogroup"
+          aria-label="Background remover model"
+          class={`absolute top-10 right-2 z-60 w-72 space-y-1 rounded-popover p-2 shadow-float ${popoverSurfaceClass()}`}
+          {...focusProps(step, 'tier')}
+        >
+          {mattingTiers.map((entry) => (
+            <ToolChoice
+              step={step}
+              id={`tier-${entry.value}`}
+              label={entry.label}
+              isChecked={entry.value === tier}
+            />
+          ))}
+        </div>
+      )
+    }
+
+    <div role="radiogroup" aria-label="Edge" class="space-y-1">
+      {
+        mattingCopy.edges.map((edge) => {
+          return (
+            <ToolChoice
+              step={step}
+              id={`edge-${edge.value}`}
+              label={edge.label}
+              detail={edge.detail}
+              isChecked={state.edge === edge.value}
+            />
+          )
+        })
+      }
+    </div>
+
+    {
+      isDone && (
+        <div
+          class="relative aspect-square overflow-hidden rounded-xl bg-page-2 bg-[repeating-conic-gradient(var(--color-surface-2)_0%_25%,var(--color-page-2)_0%_50%)] bg-[length:16px_16px]"
+          {...focusProps(step, 'preview')}
+        >
+          <img
+            src={media.src}
+            alt="Background removed"
+            width={media.width}
+            height={media.height}
+            class="size-full object-contain"
+          />
+        </div>
+      )
+    }
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" data-text class={buttonClass('ghost')}>
+        {isDone ? mattingCopy.close : mattingCopy.cancel}
+      </button>
+      {
+        isDone && (
+          <button type="button" data-text class={buttonClass('secondary')} {...focusProps(step, 'refine')}>
+            {mattingCopy.refine}
+          </button>
+        )
+      }
+      {
+        !isDone && (
+          <button
+            type="button"
+            data-text
+            class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
+            disabled={isRunning}
+            {...focusProps(step, 'run')}
+          >
+            {isRunning && <Fragment set:html={spinner()} />}
+            {mattingCopy.run}
+          </button>
+        )
+      }
+    </div>
+  </div>
+</PreviewShell>

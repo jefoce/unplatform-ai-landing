@@ -1,0 +1,50 @@
+---
+// App sources: src/features/studio/Studio.tsx:75, GeneratorPanel.tsx:138.
+import type { FlowStep } from '../../../data/flows/types'
+import { focusProps } from '../shared'
+import type { SceneState } from '../shared'
+import VideoAction from './VideoAction.astro'
+import VideoGenerate from './VideoGenerate.astro'
+import type { PanelAction } from './types'
+import VideoIsland from './VideoIsland.astro'
+import VideoPrompt from './VideoPrompt.astro'
+import VideoReferences from './VideoReferences.astro'
+import VideoToolSlot from './VideoToolSlot.astro'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+  action?: PanelAction
+  downloadLinks?: { mac: string; windows: string; linux: string }
+}
+
+const { step, state, action = 'generate', downloadLinks } = Astro.props
+const toolMode = step?.window.toolMode
+const pickerOpen = step?.window.isToolPickerOpen === true
+---
+
+<aside
+  class="flex max-h-full w-80 shrink-0 flex-col self-start overflow-hidden rounded-panel border border-line bg-page-2 [--inset:0.5rem] [--r-outer:var(--radius-panel)]"
+  data-src="features/studio/Studio.tsx:75"
+  data-tool-picker-open={pickerOpen ? '' : undefined}
+  {...step ? focusProps(step, 'params-panel') : {}}
+>
+  <VideoIsland step={step} state={state} />
+  <div
+    class="flex max-h-full min-h-0 flex-col overflow-hidden rounded-panel"
+    data-src="features/generator/panel/GeneratorPanel.tsx:138"
+  >
+    <div
+      class="min-h-0 flex-1 overflow-y-auto px-2 pt-3"
+      aria-hidden="true"
+      data-region="generator"
+      data-src="features/generator/panel/GeneratorPanel.tsx:143"
+      {...step ? focusProps(step, 'generator') : {}}
+    >
+      {toolMode ? <VideoToolSlot step={step} /> : <VideoReferences step={step} state={state} />}
+      {!toolMode && <VideoPrompt step={step} state={state} />}
+      <VideoGenerate step={step} state={state} />
+    </div>
+    <VideoAction step={step} action={action} tool={toolMode} downloadLinks={downloadLinks} />
+  </div>
+</aside>

@@ -1,0 +1,16 @@
+---
+import { FIELD_MIN_WIDTH, layoutWords } from '../lib/words'
+
+const words = layoutWords(FIELD_MIN_WIDTH)
+---
+
+<div class="word-field" aria-hidden="true">
+  {words.map((word) => (
+    <span
+      class:list={['word', `word-${word.side}`]}
+      style={`--gap:${word.cssNear};--top:${word.cssTop};--rot:${word.rotation}deg;--size:${word.fontSize};--opacity:${word.opacity}`}
+    >
+      {word.text}
+    </span>
+  ))}
+</div>

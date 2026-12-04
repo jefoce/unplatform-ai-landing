@@ -1,0 +1,69 @@
+---
+/*
+ * Reference row of the prompt bar: attached images, or the primary mask card.
+ * Sources: VideoGen/src/features/image-generator/ImageReferences.tsx and
+ * ImageReferenceItem.tsx, features/generator/references/MaskReferenceCard.tsx.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { maskCardLabel, tourMedia } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+import VersionChip from './VersionChip.astro'
+
+interface Props {
+  step: FlowStep
+  count: number
+  isMask: boolean
+}
+
+const { step, count, isMask } = Astro.props
+const version = step.window.references?.version
+const tiles = isMask
+  ? []
+  : Array.from({ length: count }, (_, index) => {
+      return index === 0 ? tourMedia.snowboard : tourMedia.cabin
+    })
+---
+
+{isMask || tiles.length > 0 ? (
+  <div class="flex h-16 shrink-0 items-center gap-2" {...focusProps(step, 'references')}>
+    {isMask && (
+      <div class="flex h-16 w-32 shrink-0 overflow-hidden rounded-md bg-surface-2 ring-1 ring-line-strong">
+        <span class="relative block w-1/2 overflow-hidden bg-scrim/40">
+          <img
+            src={tourMedia.snowboard.src}
+            width={tourMedia.snowboard.width}
+            height={tourMedia.snowboard.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover"
+          />
+        </span>
+        <span class="relative flex w-1/2 items-center justify-center bg-accent/20 ring-1 ring-accent/30 ring-inset">
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 bg-linear-to-br from-accent/40 via-accent/15 to-accent/5"
+          >
+          </span>
+          <span class="relative text-xs font-semibold tracking-wide text-accent">{maskCardLabel}</span>
+        </span>
+      </div>
+    )}
+    {tiles.map((media, index) => (
+      <span class="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-surface-2 ring-1 ring-white/10 ring-inset">
+        <img
+          src={media.src}
+          width={media.width}
+          height={media.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover"
+        />
+        {index === 0 && version !== undefined && (
+          <VersionChip step={step} version={version} id="reference-version" />
+        )}
+      </span>
+    ))}
+  </div>
+) : null}

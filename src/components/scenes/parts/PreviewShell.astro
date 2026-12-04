@@ -1,0 +1,61 @@
+---
+/*
+ * Modal shell shared by the preview, Tools menu and tool popover scenes.
+ * Mirrors MediaPreviewModal.tsx, src/ui/Modal.tsx and the docked details panel
+ * at 24deb5a5: calc(100vw - 48px) wide, calc(100vh - 48px) tall.
+ */
+import { X } from 'lucide-react'
+import type { FlowStep } from '../../../data/flows/types'
+import { dialogSizes } from '../../../data/flows/window'
+import { ico } from '../render'
+import { focusRoot } from '../shared'
+import PreviewHeader from './PreviewHeader.astro'
+import PreviewSide from './PreviewSide.astro'
+import PreviewStage from './PreviewStage.astro'
+
+interface Props {
+  step: FlowStep
+  isToolsOpen?: boolean
+  showBackdrop?: boolean
+}
+
+const { step, isToolsOpen = false, showBackdrop = false } = Astro.props
+---
+
+<div
+  class="tour-screen relative"
+  data-render="features/preview/MediaPreviewModal.tsx#MediaPreviewModal"
+  {...focusRoot(step)}
+>
+  {
+    showBackdrop && (
+      <div
+        aria-hidden="true"
+        data-src="ui/Modal.tsx:50"
+        class="pointer-events-none fixed inset-0 z-50 bg-backdrop bg-scrim/80"
+      />
+    )
+  }
+  <div
+    class="tour-dialog relative z-50 m-auto flex min-h-0 flex-col overflow-hidden rounded-panel glass glass-solid p-0"
+    style={{ width: `${dialogSizes.preview.width}px`, height: `${dialogSizes.preview.height}px` }}
+  >
+    <div class="flex min-h-0 flex-1 flex-col gap-3 p-3" data-src="features/preview/MediaPreviewModal.tsx:255">
+      <PreviewHeader step={step} />
+      <div class="flex min-h-0 flex-1 gap-3">
+        <PreviewStage step={step} isToolsOpen={isToolsOpen}>
+          <slot />
+        </PreviewStage>
+        <PreviewSide step={step} />
+      </div>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Close"
+      class="absolute top-3 right-3 z-30 flex size-9 items-center justify-center rounded-full glass text-fg"
+    >
+      <span set:html={ico(X, 18)} />
+    </button>
+  </div>
+</div>

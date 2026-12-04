@@ -1,0 +1,29 @@
+---
+/*
+ * Result still for a tools or generated step. The picture is display contents so
+ * the img sizes against the surrounding flex or grid cell.
+ */
+import type { FlowResult } from '../../../data/flows/types'
+
+interface Props {
+  result: FlowResult
+  class?: string
+  loading?: 'lazy' | 'eager'
+}
+
+const { result, class: className = 'size-full object-contain', loading = 'lazy' } = Astro.props
+---
+
+<picture class="contents">
+  {result.avifSrcSet && <source srcset={result.avifSrcSet} type="image/avif" />}
+  {result.webpSrcSet && <source srcset={result.webpSrcSet} type="image/webp" />}
+  <img
+    src={result.src}
+    alt={result.alt}
+    width={result.width}
+    height={result.height}
+    loading={loading}
+    decoding="async"
+    class={className}
+  />
+</picture>

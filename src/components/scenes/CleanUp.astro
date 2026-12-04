@@ -1,0 +1,113 @@
+---
+/*
+ * Mirrors src/features/tools/clean-up/clean-up-body.tsx, clean-up-stage.tsx,
+ * clean-up-footer.tsx and clean-up-engine-picker.tsx in VideoGen at 24deb5a5.
+ * The brush mask is the same translucent region the mask editor paints.
+ */
+import { ChevronDown } from 'lucide-react'
+import type { FlowStep } from '../../data/flows/types'
+import { cleanUpCopy, tourMedia } from '../../data/flows/window'
+import { mapViewportUnits } from '../../lib/app-viewport'
+import MaskStage from './parts/MaskStage.astro'
+import MaskToolbar from './parts/MaskToolbar.astro'
+import { ico, spinner } from './render'
+import { buttonClass, focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.cleanUp ?? { engine: 'fast' as const }
+const isRunning = state.isRunning === true
+const media = step.result ?? tourMedia.snowboard
+const engineLabel = cleanUpCopy.engines.find((entry) => entry.value === state.engine)?.label ?? 'Fast'
+---
+
+<div
+  class="tour-screen relative"
+  {...focusRoot(step)}
+>
+  <div aria-hidden="true" class="absolute inset-0 bg-backdrop"></div>
+  <div
+    class={mapViewportUnits('tour-dialog relative z-50 m-auto flex h-[calc(100vh-48px)] max-h-275 w-[calc(100vw-48px)] max-w-450 flex-col overflow-hidden rounded-panel glass glass-solid p-3')}
+  >
+    <div
+      class="flex size-full min-h-0 flex-col gap-2"
+      data-clean-up-editor
+      data-src="features/tools/clean-up/clean-up-body.tsx:68"
+      data-render="features/tools/clean-up/clean-up-body.tsx#CleanUpBody"
+    >
+      <div
+        class="flex min-h-0 flex-1 flex-col gap-2"
+        data-src="features/tools/clean-up/clean-up-stage.tsx:43"
+        data-render="features/tools/clean-up/clean-up-stage.tsx#CleanUpStage"
+      >
+        <div class="relative min-h-0 flex-1" data-src="features/tools/clean-up/clean-up-stage.tsx:44">
+          <MaskStage
+            step={step}
+            src={media.src}
+            alt={media.alt}
+            width={media.width}
+            height={media.height}
+            isDirty={true}
+            isHand={false}
+          />
+          {
+            isRunning && (
+              <div
+                data-clean-up-progress
+                class="pointer-events-none absolute inset-0 flex items-center justify-center"
+                data-src="features/tools/clean-up/clean-up-stage.tsx:48"
+              >
+                <div class="flex items-center gap-2 rounded-control glass px-3 py-2 text-sm">
+                  <Fragment set:html={spinner()} />
+                  Cleaning up
+                </div>
+              </div>
+            )
+          }
+        </div>
+
+        <div
+          data-mask-bar
+          class="flex w-full shrink-0 flex-wrap items-center justify-center gap-2"
+          data-src="features/tools/mask/mask-action-bar.tsx:17"
+          data-render="features/tools/mask/mask-action-bar.tsx#MaskActionBar"
+        >
+          <MaskToolbar step={step} tool="brush" mode="clean-up" />
+        </div>
+      </div>
+
+      <div
+        class="flex items-center justify-between gap-3 px-1"
+        data-mask-actions
+        data-src="features/tools/clean-up/clean-up-footer.tsx:24"
+        data-render="features/tools/clean-up/clean-up-footer.tsx#CleanUpFooter"
+      >
+        <div class="flex min-w-0 items-center gap-2" {...focusProps(step, 'engine')} data-src="features/tools/clean-up/clean-up-engine-picker.tsx:62">
+          <span data-text class="text-xxs text-fg-3">{cleanUpCopy.engineLabel}</span>
+          <span
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-page-2 px-2.5 text-xs font-medium text-fg"
+          >
+            <span data-text>{engineLabel}</span>
+            <span set:html={ico(ChevronDown, 12)} />
+          </span>
+        </div>
+        <div class="flex items-center gap-2" data-src="features/tools/clean-up/clean-up-footer.tsx:33">
+          <button type="button" data-text class={buttonClass('ghost', 'md')}>{cleanUpCopy.cancel}</button>
+          <button
+            type="button"
+            data-text
+            class={buttonClass('primary', 'md', isRunning ? 'opacity-60' : '')}
+            disabled={isRunning}
+            {...focusProps(step, 'run')}
+          >
+            {isRunning && <Fragment set:html={spinner()} />}
+            {isRunning ? cleanUpCopy.running : cleanUpCopy.run}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

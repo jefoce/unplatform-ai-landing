@@ -1,0 +1,1104 @@
+/*
+ * Tour scenes: the slides injected after the first fragment is requested.
+ * The frame, rail and controls stay in flows.css with the page.
+ */
+
+.tour-slides,
+.tour-slide {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.tour-slide {
+  flex-direction: column;
+  contain: layout paint style;
+}
+
+.tour-slide[hidden] {
+  display: none;
+}
+
+/* One transform wrapper per slide, so a zoom never touches the layout. */
+.tour-zoom-layer {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  transform-origin: top left;
+}
+
+/* The camera move and the motion blur share one animation on this layer. */
+.tour-zoom-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  contain: paint;
+}
+
+/* Promote only the small-zoom wrapper. Above LOW_ZOOM_MAX the layer is too large. */
+.tour-zoom-layer[data-low-zoom='true'] {
+  will-change: transform, filter;
+}
+
+/*
+ * The focus ring is an SVG child of the zoom layer. The non-scaling stroke
+ * keeps its 2px line at any zoom while the parent transform moves it.
+ */
+.tour-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tour-ring-rect {
+  stroke: var(--color-accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent));
+}
+
+.tour-ring[hidden] {
+  display: none;
+}
+
+/* The studio shell: px-4 py-2 gap-2 over the remaining height. */
+.tour-screen {
+  display: flex;
+  flex: 1;
+  gap: var(--tour-shell-gap);
+  min-block-size: 0;
+  padding: var(--tour-shell-y) var(--tour-shell-x);
+  overflow: hidden;
+}
+
+/*
+ * An overlay scene sits on its own layer above the base, as the app's Modal
+ * (src/ui/Modal.tsx at 24deb5a5) stacks its content over the workspace.
+ */
+.tour-zoom-content > .tour-screen {
+  position: relative;
+  z-index: 2;
+}
+
+/* The model picker is a portal in the app. Let it escape the panel clip. */
+.tour-window [data-tool-picker-open],
+.tour-window [data-tool-picker-open] > div,
+.tour-window [data-tool-picker-open] [data-region='generator'] {
+  overflow: visible;
+}
+
+/* Dialog frame: app proportions from dialogSizes, kept inside the screen. */
+.tour-dialog {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+
+/*
+ * External scene: one plain box, no title bar. The box is authored at 640 wide
+ * and scaled to fill the window, so a 12 px label renders near 15 px at 1440.
+ */
+.tour-plain {
+  --tour-plain-w: 640;
+  --tour-plain-scale: calc(1590 / var(--tour-plain-w));
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+  background-color: var(--color-page);
+}
+
+.tour-plain-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: calc(var(--tour-plain-w) * 1px);
+  block-size: calc(var(--tour-h) / var(--tour-plain-scale));
+  overflow: hidden;
+  background-color: var(--color-page-2);
+  transform: scale(var(--tour-plain-scale));
+  transform-origin: top left;
+}
+
+.tour-plain-scene {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: 0;
+  padding: 24px;
+  background-color: var(--color-page);
+}
+
+/* The server's startup line appears 300 ms after the command. */
+.comfy-terminal-line {
+  animation: comfy-terminal-line 0.01s 300ms both;
+}
+
+@keyframes comfy-terminal-line {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comfy-terminal-line {
+    animation: none;
+  }
+}
+
+/* A simplified external page: the box keeps only the named controls. */
+.tour-ext {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 18px 24px;
+}
+
+.tour-ext-site {
+  font-family: var(--font-meta);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--color-fg-3);
+}
+
+.tour-ext-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-block-size: 0;
+  padding: 16px 20px;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-page);
+}
+
+.tour-plain .flow-command-hint {
+  font-size: 12px;
+}
+
+@media (max-width: 1023px) {
+  .tour-plain {
+    justify-content: center;
+  }
+
+  .tour-plain-box {
+    block-size: var(--tour-h);
+    transform: none;
+  }
+}
+
+/* The portrait hides every scrollbar: the app scrolls, the miniature cannot. */
+.tour-window .tour-scroll {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.tour-window .tour-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * The landing redefines .glass and .glass-control for its own cards. Inside the
+ * window the app definitions win: tint, 1px inset rim, no backdrop filter.
+ */
+.tour-window .glass {
+  background-color: var(--glass-tint);
+  box-shadow:
+    var(--glass-rim),
+    var(--shadow-toolbar);
+  backdrop-filter: none;
+}
+
+.tour-window .glass-control {
+  background-color: var(--glass-control-tint);
+  box-shadow: var(--glass-control-rim);
+}
+
+/*
+ * Opaque glass for the app surfaces inside the window: the same rim and sheen,
+ * the solid token at alpha 1, and no backdrop filter.
+ */
+.tour-window .glass.glass-solid,
+.tour-window .glass-control.glass-solid {
+  background-color: var(--color-solid-overlay);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.tour-zoom {
+  display: block;
+  inline-size: 96px;
+  block-size: 2px;
+  border-radius: 1px;
+  background-color: var(--color-hover-strong);
+}
+
+.tour-zoom i {
+  display: block;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-block-start: -4px;
+  margin-inline-start: 60%;
+  border-radius: 50%;
+  background-color: var(--color-fg-2);
+}
+
+/*
+ * Dummy regions: glossy neutral blocks, one per real element, at the measured
+ * footprint. Never accent, never text. Toolbar blocks are the widths read from
+ * the reference toolbar: History pill 89, zoom 106, three views 224, Filter 89.
+ */
+.tour-blocks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: 0 var(--tour-params-pad) var(--tour-b-footer);
+}
+
+.tour-b {
+  display: block;
+  border: 1px solid var(--color-line-strong);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.tour-b-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--tour-b-header);
+}
+
+.tour-b-switch {
+  inline-size: 144px;
+  block-size: 32px;
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-gear {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-chip);
+}
+
+.tour-b-credits {
+  inline-size: 48px;
+  block-size: 28px;
+  border-radius: var(--radius-chip);
+}
+
+.tour-b-modes {
+  margin-block-start: var(--tour-b-header-gap);
+  block-size: var(--tour-b-modes);
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-upload {
+  margin-block-start: var(--tour-b-modes-gap);
+  border-radius: var(--tour-r-tile);
+}
+
+.tour-b-upload[data-shape='references'] {
+  block-size: var(--tour-b-upload-references);
+}
+
+.tour-b-upload[data-shape='frames'] {
+  block-size: var(--tour-b-upload-frames);
+}
+
+.tour-b-prompt {
+  margin-block-start: var(--tour-b-upload-gap);
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-prompt[data-fill='true'] {
+  block-size: var(--tour-b-prompt-filled);
+}
+
+.tour-b-prompt[data-fill='false'] {
+  block-size: var(--tour-b-prompt-empty);
+}
+
+.tour-b-model {
+  margin-block-start: var(--tour-b-model-gap);
+  block-size: var(--tour-b-model);
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-settings {
+  margin-block-start: var(--tour-b-settings-gap);
+  block-size: var(--tour-b-settings);
+  border-radius: 6px;
+}
+
+.tour-b-generate {
+  margin-block-start: var(--tour-b-footer);
+  block-size: var(--tour-b-generate);
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-feed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.tour-b-row-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--tour-toolbar);
+  padding-inline: var(--tour-feed-pad);
+}
+
+.tour-b-pill {
+  inline-size: 89px;
+  block-size: 32px;
+  border-radius: var(--radius-chip);
+}
+
+/* Track plus knob, the footprint of the live zoom control. */
+.tour-b-slider {
+  inline-size: 106px;
+  block-size: 10px;
+  border-radius: 5px;
+}
+
+.tour-b-views {
+  inline-size: 224px;
+  block-size: 32px;
+  border-radius: var(--radius-popover);
+}
+
+.tour-b-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tour-row-gap);
+  padding: var(--tour-row-pt) var(--tour-feed-pad) 0;
+  overflow: hidden;
+}
+
+.tour-b-row {
+  display: flex;
+  gap: 12px;
+  padding-inline-start: var(--tour-row-pl);
+}
+
+.tour-card-media {
+  aspect-ratio: 16 / 9;
+  max-inline-size: calc(100% - var(--tour-meta-w) - 0.75rem);
+}
+
+.tour-b-tile {
+  flex-shrink: 0;
+  inline-size: var(--tour-media-w);
+  aspect-ratio: var(--tour-media-aspect);
+  border-radius: var(--tour-r-tile);
+}
+
+.tour-b-details {
+  inline-size: var(--tour-meta-w);
+  align-self: stretch;
+  border-radius: var(--tour-r-tile);
+}
+
+
+/*
+ * Image tab: the full-width feed, the floating workspace island and the prompt
+ * bar. No left generator panel. Sizes from FeedSection and ImagePromptBar.
+ */
+.tour-image-screen {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+/* Feed padding: island top 8 + height 48 + gap 8, side px-1 + p-1, bottom pb-60. */
+.tour-image-grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-block-size: 0;
+  padding: 64px 8px 244px;
+  overflow: hidden;
+}
+
+.tour-image-row {
+  display: flex;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.tour-image-tile {
+  min-inline-size: 0;
+  overflow: hidden;
+  background-color: var(--color-surface-2);
+}
+
+.tour-image-tile img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.tour-image-island {
+  position: absolute;
+  inset-inline: 0;
+  top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+.tour-image-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+.tour-image-bar-shell {
+  inline-size: 100%;
+  max-inline-size: 880px;
+}
+
+.tour-image-zoom i {
+  margin-inline-start: calc(100% - 10px);
+}
+
+/*
+ * ComfyUI canvas. Colours from the comfyui-dev Dark (Default) theme:
+ * canvas #171718, menu #202020, input #222, border #4e4e4e, node fill #262729
+ * (charcoal-600), title bar #202121 (charcoal-700), node border #55565e,
+ * queue #0b8ce9 (azure-600). Slot colours come from graphs.ts.
+ */
+.comfy-scene {
+  justify-content: stretch;
+  padding: 0;
+  background-color: #171718;
+}
+
+.comfy-canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  background-color: #171718;
+  font-size: 11px;
+}
+
+.comfy-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  block-size: 26px;
+  padding-inline: 8px;
+  border-block-end: 1px solid #4e4e4e;
+  background-color: #202020;
+  color: #dddddd;
+}
+
+.comfy-brand {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.comfy-workflow {
+  color: #999999;
+}
+
+.comfy-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.comfy-menu-item {
+  color: #dddddd;
+}
+
+.comfy-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  block-size: 18px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  background-color: #0b8ce9;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.comfy-queue svg {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+.comfy-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 0;
+  padding: 8px;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* One node fills the canvas crop at 1:1, so the tall graph is shifted. */
+.comfy-viewport {
+  position: relative;
+  flex: none;
+  inline-size: calc(var(--graph-w, 596) * 1px);
+  block-size: calc(var(--viewport-h, 382) * 1px);
+  overflow: hidden;
+}
+
+.comfy-graph {
+  position: relative;
+  flex: none;
+  inline-size: calc(var(--graph-w, 596) * 1px);
+  block-size: calc(var(--graph-h) * 1px);
+  transform: translateY(calc(var(--shift, 0) * -1px));
+}
+
+.comfy-links {
+  position: absolute;
+  inset: 0;
+  inline-size: calc(var(--graph-w, 596) * 1px);
+  block-size: 100%;
+  overflow: visible;
+}
+
+.comfy-link {
+  stroke-linecap: round;
+}
+
+.comfy-node {
+  position: absolute;
+  left: calc(var(--nx) * 1px);
+  top: calc(var(--ny) * 1px);
+  inline-size: calc(var(--nw) * 1px);
+  block-size: calc(var(--nh) * 1px);
+  border: 1px solid #55565e;
+  border-radius: 8px;
+  background-color: #262729;
+  color: #a0a0a0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.comfy-node-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 30px;
+  padding-inline: 6px;
+  border-radius: 7px 7px 0 0;
+  background-color: #202121;
+}
+
+.comfy-collapse {
+  flex: none;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 999px;
+  background-color: #55565e;
+}
+
+.comfy-node-title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: #d9d9d9;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 30px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comfy-node-badge {
+  flex: none;
+  margin-inline-start: auto;
+  color: #8bd47a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comfy-node-count {
+  flex: none;
+  min-inline-size: 16px;
+  block-size: 16px;
+  margin-inline-start: auto;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background-color: #3a3b3f;
+  color: #d9d9d9;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.comfy-node-body {
+  padding: 4px 6px;
+}
+
+.comfy-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 20px;
+}
+
+.comfy-in,
+.comfy-out {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comfy-out {
+  margin-inline-start: auto;
+}
+
+.comfy-socket {
+  position: absolute;
+  top: 50%;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+
+.comfy-socket-in {
+  left: -2px;
+}
+
+.comfy-socket-out {
+  right: -2px;
+}
+
+.comfy-widget {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 20px;
+  margin-block-end: 4px;
+}
+
+.comfy-widget-label {
+  overflow: hidden;
+  color: #999999;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comfy-widget-value {
+  flex: none;
+  margin-inline-start: auto;
+  overflow: hidden;
+  padding-inline: 4px;
+  border: 1px solid #4e4e4e;
+  border-radius: 3px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comfy-node[data-upai] .comfy-node-title,
+.comfy-node[data-upai] .comfy-widget-value {
+  text-overflow: clip;
+}
+
+.comfy-publish {
+  position: absolute;
+  inset-inline: 6px;
+  inset-block-end: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 20px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.comfy-manager {
+  inline-size: 420px;
+  max-inline-size: 100%;
+  padding: 12px 14px;
+  border: 1px solid #4e4e4e;
+  border-radius: 6px;
+  background-color: #202020;
+  color: #dddddd;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.comfy-manager-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+
+.comfy-manager-title {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.comfy-chip,
+.comfy-install {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 11px;
+}
+
+.comfy-install {
+  border-color: #0b8ce9;
+  background-color: #0b8ce9;
+  color: #ffffff;
+}
+
+.comfy-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 24px;
+  margin-block-end: 8px;
+  padding-inline: 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+}
+
+.comfy-search-icon {
+  inline-size: 9px;
+  block-size: 9px;
+  border: 1px solid #999999;
+  border-radius: 999px;
+}
+
+.comfy-search-text {
+  color: #dddddd;
+}
+
+.comfy-package {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 10px;
+  padding: 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #262729;
+}
+
+.comfy-package-name {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: #ffffff;
+}
+
+.comfy-package-url {
+  overflow: hidden;
+  color: #999999;
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comfy-hint {
+  color: #a0a0a0;
+}
+
+.comfy-code {
+  margin-block-start: 6px;
+  padding: 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comfy-node-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-block-start: 10px;
+}
+
+.comfy-node-menu li {
+  padding: 6px 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #262729;
+  color: #dddddd;
+  list-style: none;
+}
+
+@media (max-width: 679px) {
+  .comfy-body {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .comfy-graph {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    inline-size: 320px;
+    block-size: auto;
+    margin-inline: auto;
+    max-block-size: 100%;
+    overflow: hidden;
+  }
+
+  .comfy-links {
+    display: none;
+  }
+
+  .comfy-viewport {
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .comfy-graph {
+    transform: none;
+  }
+
+  .comfy-node {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  .comfy-publish {
+    position: static;
+    margin: 0 4px 2px;
+  }
+
+  .comfy-manager {
+    inline-size: 320px;
+  }
+}
+
+/* Simplified Finder after Reveal in Finder. */
+.finder-scene {
+  align-items: center;
+  justify-content: center;
+}
+
+.finder-window {
+  overflow: hidden;
+  inline-size: 560px;
+  max-inline-size: 100%;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  background-color: var(--color-page);
+  opacity: 1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    var(--glass-rim),
+    0 18px 40px var(--color-backdrop);
+}
+
+.finder-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 28px;
+  padding-inline: 10px;
+  border-block-end: 1px solid var(--color-line);
+  background-color: var(--color-surface-2);
+  opacity: 1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.finder-lights {
+  display: flex;
+  gap: 6px;
+}
+
+.finder-light {
+  display: block;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+}
+
+.finder-light-close {
+  background-color: var(--color-danger);
+}
+
+.finder-light-min {
+  background-color: var(--color-amber);
+}
+
+.finder-light-max {
+  background-color: var(--color-accent);
+}
+
+.finder-title {
+  color: var(--color-fg-2);
+  font-size: 11px;
+}
+
+.finder-body {
+  display: flex;
+  block-size: 320px;
+}
+
+.finder-side {
+  flex: none;
+  inline-size: 140px;
+  padding: 10px 8px;
+  border-inline-end: 1px solid var(--color-line);
+  background-color: var(--color-page-2);
+}
+
+.finder-side-head {
+  margin: 0 0 4px;
+  padding-inline: 6px;
+  color: var(--color-fg-3);
+  font-size: 10px;
+}
+
+.finder-side ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.finder-side-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 20px;
+  padding-inline: 6px;
+  border-radius: 4px;
+  color: var(--color-fg-2);
+  font-size: 11px;
+}
+
+.finder-side-row.is-active {
+  background-color: var(--color-hover-strong);
+  color: var(--color-fg);
+}
+
+.finder-main {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 10px 12px;
+}
+
+.finder-path {
+  margin: 0 0 10px;
+  color: var(--color-fg-3);
+  font-size: 10px;
+}
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+  align-content: start;
+}
+
+.finder-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 6px;
+}
+
+.finder-file.is-selected {
+  background-color: var(--color-subtle);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.finder-file-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-fg-3);
+}
+
+.finder-file-video {
+  color: var(--color-fg);
+}
+
+.finder-file-name {
+  overflow-wrap: anywhere;
+  color: var(--color-fg);
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.finder-file-placeholder {
+  inline-size: 32px;
+  block-size: 5px;
+  border-radius: 3px;
+  background-color: var(--color-divider);
+}

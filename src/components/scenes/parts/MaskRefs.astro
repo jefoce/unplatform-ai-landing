@@ -1,0 +1,44 @@
+---
+/*
+ * Mirrors src/features/tools/mask/mask-ref-panel.tsx in VideoGen at 24deb5a5.
+ * Thumbnails are draggable refs. Each one shows the area it points at.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { maskCopy, tourMedia } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const thumbs = [tourMedia.snowboard, tourMedia.cabin]
+---
+
+<div
+  data-mask-ref-panel
+  class="absolute top-16 right-3 z-20 flex w-32 flex-col gap-2 rounded-xl glass glass-solid p-2"
+  {...focusProps(step, 'refs')}
+>
+  {
+    maskCopy.refs.map((ref, index) => {
+      const thumb = thumbs[index % thumbs.length]
+      return (
+        <button type="button" class="flex items-center gap-2 rounded-md p-1 text-left hover:bg-fg/10">
+          <img
+            src={thumb.src}
+            alt=""
+            width={thumb.width}
+            height={thumb.height}
+            draggable="true"
+            class="size-8 shrink-0 rounded-md object-cover"
+          />
+          <span class="flex min-w-0 flex-col text-xxs">
+            <span data-text class="truncate text-fg-2">{ref.label}</span>
+            <span data-text class="truncate">{ref.area}</span>
+          </span>
+        </button>
+      )
+    })
+  }
+</div>

@@ -1,0 +1,55 @@
+---
+// App sources: src/features/generator/panel/PanelHeader.tsx,
+// src/features/generator/panel/WorkspaceSwitch.tsx,
+// src/features/generator/credits/CreditsBadge.tsx.
+import { Settings, Wallet } from 'lucide-react'
+
+import type { FlowStep } from '../../../data/flows/types'
+import { creditsLabel, workspaceTabs } from '../../../data/flows/window'
+import { ico, segmented } from '../render'
+import type { SceneState } from '../shared'
+import { focusProps } from '../shared'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+}
+
+const { step, state } = Astro.props
+const focus = (id: string) => step ? focusProps(step, id) : {}
+const tabs = segmented(workspaceTabs, state?.kind ?? 'video', 'sm', 'ml-1 w-36')
+---
+
+<div
+  class="flex h-12 items-center justify-between px-2"
+  aria-hidden="true"
+  data-region="island"
+  data-src="features/generator/panel/PanelHeader.tsx:25"
+>
+  <div class="tour-focus" {...focus('workspace')}>
+    <Fragment set:html={tabs} />
+  </div>
+  <div class="flex items-center gap-1.5" data-src="features/generator/panel/PanelHeader.tsx:27">
+    <button
+      type="button"
+      aria-label="Settings"
+      class="relative inline-flex size-7 items-center justify-center rounded-control glass-control text-fg-2 hover:bg-hover hover:text-fg"
+      data-src="features/generator/panel/PanelHeader.tsx:30"
+      {...focus('settings-button')}
+    >
+      <Fragment set:html={ico(Settings, 14)} />
+    </button>
+    <button
+      type="button"
+      aria-label={`${creditsLabel} credits`}
+      aria-busy="false"
+      data-credits-state="signed-out"
+      class="inline-flex h-7 items-center gap-1.5 rounded-control glass-control px-2 text-xs font-medium"
+      data-src="features/generator/credits/CreditsBadge.tsx:82"
+      {...focus('credits')}
+    >
+      <Fragment set:html={ico(Wallet, 12, 'text-fg-2')} />
+      <span class="text-fg-2" data-src="features/generator/credits/CreditsBadge.tsx:43">{creditsLabel}</span>
+    </button>
+  </div>
+</div>

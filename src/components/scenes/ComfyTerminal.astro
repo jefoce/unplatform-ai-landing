@@ -1,0 +1,31 @@
+---
+/*
+ * ComfyUI startup terminal. The command and the printed URL come from
+ * comfyui-dev/comfy/cli_args.py:63 and comfyui-dev/server.py:1577.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div class="tour-plain-scene" {...focusRoot(step)}>
+  <div class="w-full overflow-hidden rounded-panel border border-line bg-page">
+    <div class="flex h-7 items-center gap-2 border-b border-line px-3">
+      <span class="tour-chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="text-xs text-fg-2">ComfyUI</span>
+    </div>
+    <div class="p-4 font-mono text-sm">
+      <p class="w-fit text-fg" {...focusProps(step, 'comfy-terminal-command')}>
+        <span class="text-fg-3">$ </span>python main.py --listen
+      </p>
+      <p class="comfy-terminal-line mt-1 text-fg-2">
+        To see the GUI go to: http://0.0.0.0:8188
+      </p>
+    </div>
+  </div>
+</div>

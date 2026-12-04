@@ -1,0 +1,101 @@
+---
+/*
+ * Mirrors src/features/tools/blur-panel.tsx, blur-focus-row.tsx,
+ * panels/use-blur-panel.ts and ui/Slider.tsx in VideoGen at 24deb5a5.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { blurCopy } from '../../data/flows/window'
+import { spinner } from './render'
+import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.blur ?? { strength: 50 }
+const isRunning = state.isRunning === true
+const focus = state.focus ?? 50
+const isAutoFocus = state.isAutoFocus === true
+---
+
+<PreviewShell step={step}>
+  <div
+    role="dialog"
+    aria-label={blurCopy.label}
+    class={`absolute top-16 right-3 z-20 w-72 space-y-3 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'blur-panel')}
+  >
+    <div class="space-y-1 px-2 pt-1" {...focusProps(step, 'strength')}>
+      <div class="flex items-center justify-between text-xs" data-src="features/tools/blur-panel.tsx:63">
+        <span data-text class="font-medium text-fg" data-src="features/tools/blur-panel.tsx:64">{blurCopy.strengthLabel}</span>
+        <span data-text class="text-fg-2 tabular-nums" data-src="features/tools/blur-focus-row.tsx:52">{state.strength}</span>
+      </div>
+      <div class="relative flex h-8 w-full items-center">
+        <span class="relative h-1 w-full overflow-hidden rounded-full bg-hover shadow-pill">
+          <span
+            class="absolute h-full rounded-full bg-hover-strong"
+            style={{ width: `${state.strength}%` }}
+          >
+          </span>
+        </span>
+        <span
+          class="absolute block size-3 rounded-full bg-white"
+          style={{ left: `calc(${state.strength}% - 6px)` }}
+        >
+        </span>
+      </div>
+      <div
+        class="space-y-2"
+        data-src="features/tools/blur-focus-row.tsx:48"
+        {...focusProps(step, 'focus')}
+      >
+        <div class="flex items-center justify-between text-xs">
+          <span data-text class="font-medium text-fg" data-src="features/tools/blur-focus-row.tsx:50">Focus</span>
+          <div class="flex items-center gap-2">
+            <span
+              data-text
+              class="text-fg-2 tabular-nums"
+              data-blur-focus-value
+              data-src="features/tools/blur-focus-row.tsx:52"
+            >
+              {isAutoFocus ? 'Auto' : String(focus)}
+            </span>
+            <button
+              type="button"
+              data-text
+              class={buttonClass('ghost', 'sm')}
+              data-blur-auto
+              disabled={isAutoFocus}
+            >
+              Auto
+            </button>
+          </div>
+        </div>
+        <div class="relative flex h-8 w-full items-center">
+          <span class="relative h-1 w-full overflow-hidden rounded-full bg-hover shadow-pill">
+            <span class="absolute h-full rounded-full bg-hover-strong" style={{ width: `${focus}%` }}>
+            </span>
+          </span>
+          <span class="absolute block size-3 rounded-full bg-white" style={{ left: `calc(${focus}% - 6px)` }}>
+          </span>
+        </div>
+      </div>
+      {isRunning && <p data-text class="text-xxs text-fg-3">Rendering preview...</p>}
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" data-text class={buttonClass('ghost')}>{blurCopy.cancel}</button>
+      <button
+        type="button"
+        data-text
+        class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
+        disabled={isRunning}
+        {...focusProps(step, 'run')}
+      >
+        {isRunning && <Fragment set:html={spinner()} />}
+        {blurCopy.run}
+      </button>
+    </div>
+  </div>
+</PreviewShell>

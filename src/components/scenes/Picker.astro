@@ -1,0 +1,168 @@
+---
+/*
+ * Media picker: the docked panel, 4 up tiles at 12 px gap, upload tile first,
+ * numbered selection badges and no footer. The Image tab centres it on the
+ * prompt bar. Mirrors MediaPicker.tsx, DockedPanel.tsx and UploadsGrid.tsx.
+ */
+import { CloudUpload, Plus, X } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { PICKER_GRID_CLASSES } from '@/features/media-picker/tiles/tile-classes'
+import type { FlowStep } from '../../data/flows/types'
+import { dialogSizes, imagePickerBox, tourMedia } from '../../data/flows/window'
+import { ico, mediaTileBadges, mediaTilePreview } from './render'
+import { focusProps, focusRoot, popoverSurfaceClass } from './shared'
+import VersionChip from './parts/VersionChip.astro'
+import VersionPopover from './parts/VersionPopover.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const picker = step.window.picker
+
+if (!picker) {
+  throw new Error(`picker scene needs picker state for step ${step.id}`)
+}
+
+const tabs =
+  step.kind === 'video'
+    ? ['Uploads', 'Image generations', 'Video generations', 'Liked']
+    : ['Uploads', 'Generations', 'Liked']
+
+const selected = picker.selected ?? []
+const pending = picker.pending ?? []
+const uploads = [tourMedia.snowboard, tourMedia.cabin]
+const versions = picker.versions
+const isGenerations = picker.tab === 'generations'
+const activeTab = isGenerations ? 1 : 0
+const generations = [tourMedia.snowboard, tourMedia.cabin, tourMedia.snowboard, tourMedia.cabin]
+// PICKER_TILE_PX in tiles/tile-classes.ts, at the scene's dialog scale.
+const tile = (dialogSizes.picker.width - 2 * (1 + 8 + 12) - 3 * 12) / 4
+// Video pickers dock right of the 320 px generator panel.
+const panel =
+  step.kind === 'image'
+    ? {
+        marginInlineStart: `${imagePickerBox.x}px`,
+        marginBlockStart: `${imagePickerBox.y}px`,
+        width: `${imagePickerBox.width}px`,
+        height: `${imagePickerBox.height}px`,
+      }
+    : {
+        marginInlineStart: '344px',
+        marginBlockStart: '8px',
+        width: `${dialogSizes.picker.width}px`,
+        height: `${dialogSizes.picker.height}px`,
+      }
+// The version popover keeps its offset from the panel when the panel moves.
+const popoverTop = step.kind === 'image' ? 280 + imagePickerBox.y - 8 : 280
+---
+
+<div
+  class="pointer-events-none absolute inset-0"
+  data-render="features/media-picker/picker/PickerBody.tsx#PickerBody"
+  {...focusRoot(step)}
+>
+  <div
+    class={`pointer-events-auto relative z-50 flex flex-col overflow-hidden rounded-panel border border-line p-2 shadow-panel ${popoverSurfaceClass()}`}
+    style={panel}
+    {...focusProps(step, 'picker')}
+  >
+      <div class="flex h-12 shrink-0 items-center gap-2 rounded-xl glass px-2" {...focusProps(step, 'picker-tabs')}>
+        <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          {tabs.map((label, index) => (
+            <span
+              data-text
+              class={cn(
+                'inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-xs font-medium',
+                index === activeTab ? 'bg-fg text-page' : 'text-fg',
+              )}
+            >
+              {label}
+            </span>
+          ))}
+          <span data-text class="flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-xs text-fg-2">
+            <Fragment set:html={ico(Plus, 16)} /> Add folder
+          </span>
+        </div>
+        <span class="flex size-7 shrink-0 items-center justify-center rounded-full text-fg-2">
+          <Fragment set:html={ico(X, 14)} />
+        </span>
+      </div>
+
+      <div class="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl glass-control">
+        <div class="flex h-14 shrink-0 items-center px-4 text-sm font-medium text-fg-2">
+          {isGenerations ? 'Generations' : 'Uploads'}
+        </div>
+
+        {isGenerations && versions && (
+          <div class={cn('overflow-y-auto', PICKER_GRID_CLASSES)} style={`grid-template-columns: repeat(4, ${tile}px)`}>
+            {generations.map((media, index) => (
+              <div
+                class="group relative aspect-square overflow-hidden rounded-control border border-line glass-control"
+                {...focusProps(step, `generation-${index}`)}
+              >
+                <Fragment set:html={mediaTilePreview(media.src, picker.kind ?? 'image', picker.durationSec)} />
+                <VersionChip
+                  step={step}
+                  version={versions.chipVersion}
+                  id={index === 0 ? 'version-chip' : `version-chip-${index}`}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div hidden={isGenerations} class={cn('overflow-y-auto', PICKER_GRID_CLASSES)} style={`grid-template-columns: repeat(4, ${tile}px)`}>
+          {pending.map((item) => (
+            <div class="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg border border-line glass-control p-2 text-center">
+              <span class="relative flex size-9 items-center justify-center">
+                <svg viewBox="0 0 36 36" class="absolute inset-0 -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke-width="3" class="stroke-white/10" />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    pathLength="100"
+                    stroke-dasharray={`${item.progress} 100`}
+                    class="stroke-accent"
+                  />
+                </svg>
+                <span data-text class="text-xxs font-medium text-fg tabular-nums">{item.progress}%</span>
+              </span>
+              <span data-text class="line-clamp-2 break-all text-xxs text-fg-2">{item.name}</span>
+            </div>
+          ))}
+
+          <div class="relative aspect-square rounded-lg border border-line glass-control" {...focusProps(step, 'tile-upload')}>
+            <span class="flex size-full flex-col items-center justify-center gap-2 rounded-lg text-xs font-medium text-fg-2">
+              <span class="flex size-10 items-center justify-center rounded-full bg-surface-2">
+                <Fragment set:html={ico(CloudUpload, 20)} />
+              </span>
+              <span data-text>Upload file</span>
+            </span>
+          </div>
+
+          {uploads.map((media, index) => (
+            <div
+              class={cn(
+                'group relative aspect-square overflow-hidden rounded-lg border border-line bg-surface',
+                selected.includes(index) && 'ring-2 ring-accent ring-offset-2 ring-offset-surface',
+              )}
+              {...focusProps(step, `tile-${index}`)}
+            >
+              <Fragment set:html={mediaTilePreview(media.src, picker.kind ?? 'image', picker.durationSec)} />
+              {selected.includes(index) && (
+                <Fragment set:html={mediaTileBadges(false, false, true, selected.indexOf(index) + 1)} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+  {isGenerations && versions?.isOpen && <VersionPopover step={step} rows={versions.rows} top={popoverTop} />}
+</div>

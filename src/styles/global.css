@@ -1,0 +1,97 @@
+@import 'tailwindcss' source(none);
+@import './tokens.css';
+@import './glass.css';
+
+/* The hero card's inner content box is the width every block copies.
+   Page inset and card padding are summed so text starts on the card edge. */
+:root {
+  --content-width: 58.5rem;
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+  --card-gutter: clamp(1.25rem, 4.5vw, 2.75rem);
+}
+
+/* Text is read, not selected. The command blocks opt back in. */
+body {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Only real controls show the pointer. */
+a[href],
+button,
+summary {
+  cursor: pointer;
+}
+
+/* The hero quarantine command stays selectable. */
+[data-install-command] code {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Landing sources plus the vendored app snapshot imported through "@". */
+@source '../pages';
+@source '../components';
+@source '../app-snapshot';
+
+/* App viewport classes the build maps from vh/vw to container units. */
+@source inline("w-[min(440px,92cqw)] max-h-[70cqh] max-h-[min(70cqh,var(--radix-popover-content-available-height))] min-h-[50cqh] max-h-[20cqh] h-[calc(100cqh-48px)] w-[calc(100cqw-48px)]");
+
+/* App utility the sync skips but the scenes use. Value from the pinned globals.css. */
+@utility concentric {
+  border-radius: max(var(--radius-control), calc(var(--r-outer) - var(--inset)));
+}
+
+/* One fill and one rim for the generate silhouette. Values from the pinned globals.css. */
+@utility liquid-fill {
+  fill: url(#liquid-fill-gradient);
+}
+
+@utility liquid-rim {
+  stroke: var(--liquid-rim, var(--color-line-strong));
+}
+
+/* Bottom-right bloom that sweeps from the button corner into the field glass. */
+@utility liquid-blend {
+  background: conic-gradient(
+    from var(--ring-angle),
+    transparent 200deg,
+    var(--liquid-tone, var(--color-fg-3)) 250deg,
+    transparent 300deg
+  );
+  -webkit-mask-image: radial-gradient(
+    120% 120% at 100% 100%,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0 / 0.55) 26%,
+    transparent 68%
+  );
+  mask-image: radial-gradient(
+    120% 120% at 100% 100%,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0 / 0.55) 26%,
+    transparent 68%
+  );
+  opacity: 0.6;
+  transition: opacity 180ms ease;
+  filter: blur(6px);
+}
+
+[data-landmark='prompt-bar-body']:has([data-landmark='generate-action'] button:hover)
+  [data-liquid-blend] {
+  opacity: 0.85;
+}
+
+[data-landmark='prompt-bar-body']:has([data-landmark='generate-action'] button:active)
+  [data-liquid-blend] {
+  opacity: 1;
+}
+
+[data-liquid-disabled] > .liquid-blend {
+  background: var(--color-disabled-surface);
+  animation: none;
+  opacity: 0.12;
+  filter: none;
+  transition: none;
+}

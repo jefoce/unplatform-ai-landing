@@ -1,0 +1,13 @@
+---
+import comfyui from '../../public/app/logos/comfyui.svg?raw'
+
+const MARKS = { comfyui } as const
+
+interface Props {
+  name: keyof typeof MARKS
+}
+
+const { name } = Astro.props
+---
+
+<Fragment set:html={MARKS[name]} />

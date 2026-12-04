@@ -1,0 +1,16 @@
+---
+/*
+ * History scene: the generator shell with the toolbar, the filter popover and
+ * the selection bar. Mirrors VideoGen history filters and selection at 24deb5a5.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import WindowBody from './parts/WindowBody.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<WindowBody step={step} />

@@ -1,0 +1,63 @@
+---
+/*
+ * Mirrors src/features/tools/restore-panel.tsx, restore-rows.tsx, restore-row.tsx,
+ * option-row.tsx and tool-panel-footer.tsx in VideoGen at 24deb5a5.
+ * A row downloads its model the first time it runs.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { builtinModelBytes, formatMib, restoreCopy } from '../../data/flows/window'
+import { spinner } from './render'
+import DownloadDialog from './DownloadDialog.astro'
+import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+import ToolChoice from './parts/ToolChoice.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.restore ?? { kind: 'faces' as const }
+const isRunning = state.isRunning === true
+---
+
+<PreviewShell step={step}>
+  <div
+    role="dialog"
+    aria-label={restoreCopy.label}
+    class={`absolute top-16 right-3 z-20 w-80 space-y-2 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'restore-panel')}
+  >
+    <div role="radiogroup" aria-label={restoreCopy.label} class="space-y-1" data-src="features/tools/restore-rows.tsx:62">
+      {
+        restoreCopy.rows.map((row) => {
+          const detail = `${row.description} · Download ${formatMib(builtinModelBytes(row.modelId))}`
+          return (
+            <ToolChoice
+              step={step}
+              id={`row-${row.value}`}
+              label={row.title}
+              detail={detail}
+              isChecked={state.kind === row.value}
+            />
+          )
+        })
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" data-text class={buttonClass('ghost')}>{restoreCopy.cancel}</button>
+      <button
+        type="button"
+        data-text
+        class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
+        disabled={isRunning}
+        {...focusProps(step, 'run')}
+      >
+        {isRunning && <Fragment set:html={spinner()} />}
+        {restoreCopy.run}
+      </button>
+    </div>
+  </div>
+</PreviewShell>
+
+{step.window.download && <DownloadDialog step={step} />}

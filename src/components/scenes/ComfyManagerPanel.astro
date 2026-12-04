@@ -1,0 +1,79 @@
+---
+/*
+ * ComfyUI install scene: the Manager panel or the custom_nodes folder plus a
+ * restart. Strings from VideoGen/docs/user/COMFYUI.md:
+ * - line 17: ComfyUI 0.43.0 or newer.
+ * - line 18: ComfyUI Manager, search "Unplatform AI Provider", install it, then restart ComfyUI (the restart panel shows "Restart ComfyUI").
+ * - line 19: Without the registry, clone it into custom_nodes/unplatform-ai-provider-node:
+ * - lines 22-23: git clone https://github.com/jefoce/unplatform-ai-provider-node custom_nodes/unplatform-ai-provider-node
+ * Node names from unplatform-ai-provider-node/upai_provider/nodes.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusRoot } from './shared'
+import ComfyCanvas from './comfy/ComfyCanvas.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.canvas
+
+if (!state?.panel) {
+  throw new Error(`comfy-manager scene needs a panel for step ${step.id}`)
+}
+
+const isManager = state.panel === 'manager'
+const packageUrl = 'https://github.com/jefoce/unplatform-ai-provider-node'
+const cloneCommand = `git clone ${packageUrl} \\\n  custom_nodes/unplatform-ai-provider-node`
+---
+
+<div class="tour-plain-scene comfy-scene" {...focusRoot(step)}>
+  <ComfyCanvas title="ComfyUI 0.43.0 or newer" manager>
+    <div class="comfy-manager" data-focus-id={state.panel}>
+      {isManager ? (
+        <>
+          <div class="comfy-manager-head">
+            <span class="comfy-manager-title">Manager</span>
+            <span class="comfy-chip">Install</span>
+          </div>
+          <div class="comfy-search">
+            <span class="comfy-search-icon" aria-hidden="true"></span>
+            <span class="comfy-search-text">Unplatform AI Provider</span>
+          </div>
+          <div class="comfy-package">
+            <div class="comfy-package-name">
+              <span>Unplatform AI Provider</span>
+              <span class="comfy-package-url">{packageUrl}</span>
+            </div>
+            <span
+              class="comfy-install"
+              data-focus-id="install-chip"
+              data-focus-target={step.focus === 'install-chip' ? 'install-chip' : undefined}
+            >Install</span>
+          </div>
+          <p class="comfy-hint">Without the registry, clone it into custom_nodes/unplatform-ai-provider-node:</p>
+          <pre class="comfy-code">{cloneCommand}</pre>
+        </>
+      ) : (
+        <>
+          <div class="comfy-manager-head">
+            <span class="comfy-manager-title">ComfyUI Manager</span>
+            <span
+              class="comfy-install"
+              data-focus-id="restart-chip"
+              data-focus-target={step.focus === 'restart-chip' ? 'restart-chip' : undefined}
+            >Restart</span>
+          </div>
+          <p class="comfy-hint">Restart ComfyUI.</p>
+          <ul class="comfy-node-menu">
+            <li>UPAI Settings</li>
+            <li>UPAI Model</li>
+            <li>UPAI Prompt</li>
+            <li>UPAI Output</li>
+          </ul>
+        </>
+      )}
+    </div>
+  </ComfyCanvas>
+</div>

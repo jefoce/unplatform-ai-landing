@@ -1,0 +1,26 @@
+---
+import { ChevronDown } from 'lucide-react'
+import type { FlowStep } from '../../../data/flows/types'
+import { ico } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  id: string
+  label: string
+  value: string
+}
+
+const { step, id, label, value } = Astro.props
+---
+
+<div class="flex items-center justify-between gap-2" {...focusProps(step, id)}>
+  <span data-text class="text-xs font-medium text-fg-2">{label}</span>
+  <span
+    data-text
+    class="inline-flex h-6 max-w-[220px] items-center gap-1.5 truncate rounded-lg bg-page-2 px-1.5 text-xs/4 font-medium text-fg"
+  >
+    <span class="truncate">{value}</span>
+    <span class="shrink-0" set:html={ico(ChevronDown, 12)} />
+  </span>
+</div>

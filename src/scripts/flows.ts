@@ -1,0 +1,903 @@
+import './liquid'
+import { parseHash } from '../data/flows/hash'
+import {
+  blurAt,
+  CAMERA_DELAY_MS,
+  CAMERA_FRAME_STEPS,
+  CAMERA_SETTLE_MS,
+  cameraProgress,
+  DEAD_ZONE,
+  LOW_ZOOM_MAX,
+  READ_MS_BASE,
+  READ_MS_PER_WORD,
+  TARGET_PADDING,
+  TYPE_MS_MAX,
+  TYPE_MS_MIN,
+  TYPE_MS_PER_CHAR,
+  ZOOM_MAX,
+  ZOOM_MIN,
+} from '../lib/motion-spec'
+import { now as clockNow, start as clockStart, stop as clockStop, subscribe } from '../lib/frame-clock'
+
+interface Camera {
+  x: number
+  y: number
+  scale: number
+}
+
+const root = document.querySelector<HTMLElement>('[data-flows]')
+
+if (root) {
+  const inner = root.querySelector<HTMLElement>('.flows-inner')
+  if (!inner) throw new Error('flows markup is missing .flows-inner')
+
+  const topicButtons = [...root.querySelectorAll<HTMLElement>('[data-topics] [data-topic]')]
+  const flowButtons = [...root.querySelectorAll<HTMLElement>('[data-flows] button[data-flow]')]
+  const flowNavs = [...root.querySelectorAll<HTMLElement>('[data-flows]')]
+  const shell = root.querySelector<HTMLElement>('[data-panel]')
+  if (!shell) throw new Error('flows markup is missing the tour shell')
+  const slidesHost = shell.querySelector<HTMLElement>('[data-slides]')
+  if (!slidesHost) throw new Error('flows markup is missing the slide host')
+  const staticChrome = shell.querySelector<HTMLElement>('[data-chrome]')
+  const sides = [...root.querySelectorAll<HTMLElement>('[data-side]')]
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const mobile = matchMedia('(max-width: 1023px)')
+
+  interface PendingCamera {
+    active: HTMLElement
+    layer: HTMLElement
+    from: Camera
+    at: number
+  }
+
+  let topic = shell.dataset.topic ?? ''
+  let flow = shell.dataset.flow ?? ''
+  let side = sides.find((item) => item.dataset.topic === topic && item.dataset.flow === flow) ?? null
+  let activeKey = `${topic}/${flow}`
+  let loadedKey = ''
+  let index = 0
+  let playing = false
+  let typing = false
+  let full = ''
+  let typed: HTMLElement | null = null
+  let typeMs = 0
+  let duration = 0
+  let start = 0
+  let unsubscribe: (() => void) | null = null
+  let visible = true
+  let request = 0
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
+  const cameraAnimations = new Map<HTMLElement, Animation>()
+  let pendingCamera: PendingCamera | null = null
+  let moveEnd = 0
+  let holdStart = 0
+  let cameraKey = ''
+
+  // Each flow's slides are fetched once. The promise is the cache entry, so a
+  // click during a prefetch waits for the same request instead of fetching twice.
+  const fragments = new Map<string, Promise<string>>()
+
+  // The scene stylesheet is requested with the first fragment, not at first paint.
+  let tourCssLinked = false
+  const loadTourCss = (): void => {
+    if (tourCssLinked) return
+    tourCssLinked = true
+    const href = root.dataset.tourCss
+    if (!href) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    document.head.append(link)
+  }
+
+  // Every control is a picture. The hero Download stays the only tab stop.
+  // Chrome also makes scroll containers tabbable, so they get -1 too.
+  const removeTabStops = (): void => {
+    const candidates = document.querySelectorAll<HTMLElement>(
+      'a[href], area[href], button, input, select, textarea, summary, iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]',
+    )
+    for (const control of candidates) {
+      if (control.hasAttribute('data-download')) continue
+      control.tabIndex = -1
+    }
+    for (const control of document.querySelectorAll<HTMLElement>('*')) {
+      if (control === document.body || control === document.documentElement) continue
+      if (control.hasAttribute('data-download') || control.hasAttribute('tabindex')) continue
+      const { overflowX, overflowY } = getComputedStyle(control)
+      if (!/^(auto|scroll)$/.test(overflowX) && !/^(auto|scroll)$/.test(overflowY)) continue
+      control.tabIndex = -1
+    }
+  }
+
+  removeTabStops()
+
+  const badgeTopic = (button: HTMLElement): string => {
+    return button.closest<HTMLElement>('[data-flows]')?.dataset.topic ?? button.dataset.topic ?? ''
+  }
+
+  const firstFlowOf = (nextTopic: string): string => {
+    return flowButtons.find((button) => badgeTopic(button) === nextTopic)?.dataset.flow ?? ''
+  }
+
+  const load = (nextTopic: string, nextFlow: string): Promise<string> => {
+    const key = `${nextTopic}/${nextFlow}`
+    const cached = fragments.get(key)
+    if (cached) return cached
+
+    loadTourCss()
+    const url = `${import.meta.env.BASE_URL}flows/${nextTopic}/${nextFlow}.html`
+    const pending = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`flow fragment ${key} returned ${response.status}`)
+        return response.text()
+      })
+      .catch((error: unknown) => {
+        // Drop the entry so a later click retries instead of reusing the failure.
+        fragments.delete(key)
+        throw error
+      })
+    fragments.set(key, pending)
+    return pending
+  }
+
+  const prefetch = (nextTopic: string, nextFlow: string): void => {
+    if (!nextTopic || !nextFlow) return
+    void load(nextTopic, nextFlow).catch((error: unknown) => {
+      console.warn(`flow prefetch failed for ${nextTopic}/${nextFlow}`, error)
+    })
+  }
+
+  const injectSlides = (html: string): void => {
+    const template = document.createElement('template')
+    template.innerHTML = html
+    const slides = [...template.content.querySelectorAll<HTMLElement>('[data-slide]')]
+    slidesHost.replaceChildren(...slides)
+    if (staticChrome) staticChrome.hidden = slides.length > 0
+    removeTabStops()
+  }
+
+  const ensureLoaded = async (): Promise<void> => {
+    const key = `${topic}/${flow}`
+    if (loadedKey === key) return
+    const html = await load(topic, flow)
+    if (`${topic}/${flow}` !== key) return
+    injectSlides(html)
+    loadedKey = key
+  }
+
+  const idle = (run: () => void): void => {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2000 })
+    else setTimeout(run, 200)
+  }
+
+  const prefetchNextFlow = (): void => {
+    const flows = flowButtons.filter((button) => badgeTopic(button) === topic)
+    const at = flows.findIndex((button) => button.dataset.flow === flow)
+    const next = flows[at + 1]
+    if (!next) return
+    const nextFlow = next.dataset.flow ?? ''
+    idle(() => prefetch(topic, nextFlow))
+  }
+
+  for (const button of topicButtons) {
+    const nextTopic = button.dataset.topic ?? ''
+    const nextFlow = firstFlowOf(nextTopic)
+    const run = (): void => prefetch(nextTopic, nextFlow)
+    button.addEventListener('pointerenter', run)
+    button.addEventListener('focus', run)
+  }
+  for (const button of flowButtons) {
+    const nextTopic = badgeTopic(button)
+    const nextFlow = button.dataset.flow ?? ''
+    const run = (): void => prefetch(nextTopic, nextFlow)
+    button.addEventListener('pointerenter', run)
+    button.addEventListener('focus', run)
+  }
+
+  const find = (selector: string): HTMLElement | null => {
+    return side?.querySelector<HTMLElement>(selector) ?? shell.querySelector<HTMLElement>(selector)
+  }
+
+  const steps = (): HTMLElement[] => {
+    return side ? [...side.querySelectorAll<HTMLElement>('[data-step]')] : []
+  }
+
+  const syncToggle = (): void => {
+    const button = shell.querySelector<HTMLElement>('[data-toggle]')
+    if (!button) return
+    button.setAttribute('aria-pressed', String(playing))
+    button.textContent = playing ? (button.dataset.pause ?? '') : (button.dataset.play ?? '')
+  }
+
+  const toggle = (): void => {
+    playing = !playing
+    if (playing) {
+      start = clockNow()
+      holdStart = Math.max(start, moveEnd)
+      if (reduce) scheduleHold()
+      else wake()
+    } else if (!typing) {
+      clearHold()
+      sleep()
+    }
+    syncToggle()
+  }
+
+  const wake = (): void => {
+    if (reduce || unsubscribe || !visible) return
+    unsubscribe = subscribe(onTick)
+    clockStart()
+  }
+
+  const sleep = (): void => {
+    unsubscribe?.()
+    unsubscribe = null
+    clockStop()
+  }
+
+  const clearHold = (): void => {
+    clearTimeout(holdTimer)
+    holdTimer = undefined
+  }
+
+  // Reduced motion keeps the clock paused, so autoplay advances on a plain timer.
+  const scheduleHold = (): void => {
+    clearHold()
+    if (!reduce || !playing || !visible) return
+    holdTimer = setTimeout(() => {
+      if (!playing || !visible) return
+      const list = steps()
+      show((index + 1) % list.length)
+    }, duration)
+  }
+
+  const onTick = (time: number): void => {
+    if (!visible) {
+      sleep()
+      return
+    }
+
+    if (pendingCamera && time >= pendingCamera.at) {
+      const pending = pendingCamera
+      pendingCamera = null
+      const to = computeCamera(pending.active, pending.layer)
+      if (to) {
+        markZoom(pending.layer, to)
+        updateRing(pending.active, pending.layer, to)
+        startCamera(pending.layer, pending.from, to)
+      }
+    }
+
+    if (typing) {
+      const count = Math.min(full.length, Math.ceil(((time - start) / typeMs) * full.length))
+      typed!.textContent = full.slice(0, count)
+      typing = count < full.length
+    }
+
+    if (playing && time - holdStart >= duration) {
+      const list = steps()
+      show((index + 1) % list.length)
+      return
+    }
+
+    if (!pendingCamera && !typing && !playing) sleep()
+  }
+
+  const focusTarget = (slide: HTMLElement): HTMLElement | null => {
+    const targets = slide.querySelectorAll<HTMLElement>('[data-focus-target]')
+    return targets[targets.length - 1] ?? null // nested targets resolve to the innermost one
+  }
+
+  const REST_CAMERA: Camera = { x: 0, y: 0, scale: 1 }
+
+  /**
+   * Reads the camera a slide renders now, in unscaled layer pixels.
+   */
+  const readCamera = (active: HTMLElement, layer: HTMLElement): Camera | null => {
+    const slide = active.getBoundingClientRect()
+    const box = layer.getBoundingClientRect()
+    if (slide.width === 0 || layer.offsetWidth === 0) return null
+    const base = slide.width / active.offsetWidth
+    return {
+      x: (box.left - slide.left) / base,
+      y: (box.top - slide.top) / base,
+      scale: box.width / layer.offsetWidth / base,
+    }
+  }
+
+  /**
+   * Frames the focus target inside the visible window, from the live camera.
+   */
+  const computeCamera = (active: HTMLElement, layer: HTMLElement): Camera | null => {
+    const windowEl = layer.closest<HTMLElement>('.tour-window')
+    const target = focusTarget(active)
+    if (!windowEl || !target) return null
+    const slide = active.getBoundingClientRect()
+    if (slide.width === 0 || layer.offsetWidth === 0) return null
+    const base = slide.width / active.offsetWidth
+    const layerBox = layer.getBoundingClientRect()
+    const scaleNow = layerBox.width / layer.offsetWidth / base
+    if (scaleNow === 0) return null
+    const view = windowEl.getBoundingClientRect()
+    const box = target.getBoundingClientRect()
+    // Target and window in the layer's unscaled coordinates.
+    const realW = box.width / base / scaleNow
+    const realH = box.height / base / scaleNow
+    const realX = (box.left - layerBox.left) / base / scaleNow
+    const realY = (box.top - layerBox.top) / base / scaleNow
+    const viewX = (view.left - slide.left) / base
+    const viewY = (view.top - slide.top) / base
+    const viewW = view.width / base
+    const viewH = view.height / base
+    const fit = Math.min(
+      (viewW - TARGET_PADDING * 2) / realW,
+      (viewH - TARGET_PADDING * 2) / realH,
+    )
+    const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, fit))
+    const width = layer.offsetWidth
+    const height = layer.offsetHeight
+    const idealX = viewX + viewW / 2 - scale * (realX + realW / 2)
+    const idealY = viewY + viewH / 2 - scale * (realY + realH / 2)
+    // Keep TARGET_PADDING around the target so the ring is never clipped. When
+    // the target is larger than the padded frame, keep the layer in view.
+    const frameAxis = (
+      ideal: number,
+      start: number,
+      size: number,
+      viewStart: number,
+      viewSize: number,
+      layerSize: number,
+    ): number => {
+      const min = viewStart + TARGET_PADDING - scale * start
+      const max = viewStart + viewSize - TARGET_PADDING - scale * (start + size)
+      if (min <= max) return Math.min(max, Math.max(min, ideal))
+      return Math.min(viewStart, Math.max(viewStart + viewSize - scale * layerSize, ideal))
+    }
+    const x = frameAxis(idealX, realX, realW, viewX, viewW, width)
+    const y = frameAxis(idealY, realY, realH, viewY, viewH, height)
+    return { x, y, scale }
+  }
+
+  /**
+   * True when the target already sits inside the inner 70% of the frame.
+   */
+  const insideDeadZone = (active: HTMLElement): boolean => {
+    const windowEl = active.closest<HTMLElement>('.tour-window')
+    const target = focusTarget(active)
+    if (!windowEl || !target) return false
+    const view = windowEl.getBoundingClientRect()
+    const box = target.getBoundingClientRect()
+    const insetX = (view.width * (1 - DEAD_ZONE)) / 2
+    const insetY = (view.height * (1 - DEAD_ZONE)) / 2
+    return (
+      box.left >= view.left + insetX &&
+      box.right <= view.right - insetX &&
+      box.top >= view.top + insetY &&
+      box.bottom <= view.bottom - insetY
+    )
+  }
+
+  const applyCamera = (layer: HTMLElement, camera: Camera): void => {
+    layer.style.transform =
+      camera.scale === 1 && camera.x === 0 && camera.y === 0
+        ? 'none'
+        : `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`
+  }
+
+  const applyBlur = (content: HTMLElement | null, px: number): void => {
+    if (!content) return
+    if (px > 0.01) content.style.filter = `blur(${px.toFixed(2)}px)`
+    else content.style.removeProperty('filter')
+  }
+
+  const lerpCamera = (from: Camera, to: Camera, progress: number): Camera => ({
+    x: from.x + (to.x - from.x) * progress,
+    y: from.y + (to.y - from.y) * progress,
+    scale: from.scale + (to.scale - from.scale) * progress,
+  })
+
+  const cameraTransform = (camera: Camera): string =>
+    `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`
+
+  const cancelCameraAnimation = (layer: HTMLElement): void => {
+    const running = cameraAnimations.get(layer)
+    if (!running) return
+    cameraAnimations.delete(layer)
+    running.cancel()
+  }
+
+  const clearCameras = (): void => {
+    for (const animation of cameraAnimations.values()) animation.cancel()
+    cameraAnimations.clear()
+  }
+
+  /**
+   * Runs the move on the compositor, with keyframes sampled from cameraProgress.
+   * The same animation carries the motion blur, so no clock writes it.
+   */
+  const startCamera = (layer: HTMLElement, from: Camera, to: Camera): void => {
+    cancelCameraAnimation(layer)
+    const keyframes: Keyframe[] = []
+    for (let at = 0; at <= CAMERA_FRAME_STEPS; at += 1) {
+      const t = at / CAMERA_FRAME_STEPS
+      const blur = blurAt(t)
+      keyframes.push({
+        offset: t,
+        transform: cameraTransform(lerpCamera(from, to, cameraProgress(t * CAMERA_SETTLE_MS))),
+        filter: blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : 'none',
+      })
+    }
+    const animation = layer.animate(keyframes, {
+      duration: CAMERA_SETTLE_MS,
+      easing: 'linear',
+      fill: 'forwards',
+    })
+    cameraAnimations.set(layer, animation)
+    animation.onfinish = () => {
+      if (cameraAnimations.get(layer) !== animation) return
+      cameraAnimations.delete(layer)
+      applyCamera(layer, to)
+      layer.style.removeProperty('filter')
+      animation.cancel()
+    }
+  }
+
+  const markZoom = (layer: HTMLElement, camera: Camera): void => {
+    layer.dataset.lowZoom = camera.scale <= LOW_ZOOM_MAX ? 'true' : 'false'
+  }
+
+  const ringVisible = (svg: SVGSVGElement, visibleRing: boolean): void => {
+    if (visibleRing) svg.removeAttribute('hidden')
+    else svg.setAttribute('hidden', '')
+  }
+
+  /**
+   * Places the SVG ring once per step, in the zoom layer's own pixels.
+   * The layer transform moves it from here, so no frame reads geometry.
+   */
+  const updateRing = (active: HTMLElement, layer: HTMLElement, camera: Camera | null): void => {
+    const svg = active.querySelector<SVGSVGElement>('[data-ring]')
+    const rect = svg?.querySelector<SVGRectElement>('[data-ring-rect]') ?? null
+    const target = focusTarget(active)
+    if (!svg || !rect || !target || !camera) {
+      if (svg) ringVisible(svg, false)
+      return
+    }
+    const slide = active.getBoundingClientRect()
+    const box = layer.getBoundingClientRect()
+    if (slide.width === 0 || box.width === 0 || active.offsetWidth === 0) {
+      ringVisible(svg, false)
+      return
+    }
+    const base = slide.width / active.offsetWidth
+    const scaleTotal = box.width / layer.offsetWidth
+    if (scaleTotal === 0 || camera.scale === 0) {
+      ringVisible(svg, false)
+      return
+    }
+    const targetBox = target.getBoundingClientRect()
+    const toLocal = (value: number): number => value / scaleTotal
+    const left = toLocal(targetBox.left - box.left)
+    const top = toLocal(targetBox.top - box.top)
+    const width = toLocal(targetBox.width)
+    const height = toLocal(targetBox.height)
+    const pad = 8 / (base * camera.scale)
+    const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0
+    // Shrink the pad on an edge the frame cannot hold so the ring stays whole.
+    const viewLeft = -camera.x / camera.scale
+    const viewTop = -camera.y / camera.scale
+    const viewRight = viewLeft + layer.offsetWidth / camera.scale
+    const viewBottom = viewTop + layer.offsetHeight / camera.scale
+    const padX = Math.max(0, Math.min(pad, left - viewLeft, viewRight - (left + width)))
+    const padY = Math.max(0, Math.min(pad, top - viewTop, viewBottom - (top + height)))
+    // A target already past the frame is clamped so the box stays in view.
+    const ringLeft = Math.max(left - padX, viewLeft)
+    const ringTop = Math.max(top - padY, viewTop)
+    const ringRight = Math.min(left + width + padX, viewRight)
+    const ringBottom = Math.min(top + height + padY, viewBottom)
+    const ringW = Math.max(0, ringRight - ringLeft)
+    const ringH = Math.max(0, ringBottom - ringTop)
+    const round = Math.max(0, Math.min(radius + pad, ringH / 2, ringW / 2))
+    rect.setAttribute('x', String(ringLeft))
+    rect.setAttribute('y', String(ringTop))
+    rect.setAttribute('width', String(ringW))
+    rect.setAttribute('height', String(ringH))
+    rect.setAttribute('rx', String(round))
+    rect.setAttribute('ry', String(round))
+    ringVisible(svg, true)
+  }
+
+  /**
+   * Frames the new slide. Returns how long autoplay waits for the camera.
+   */
+  const stageCamera = (carried: Camera | null, sameScreen: boolean, inMotion: boolean): number => {
+    pendingCamera = null
+    moveEnd = clockNow()
+    const active = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')[index]
+    const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
+    if (!active || !layer) return 0
+    const content = layer.querySelector<HTMLElement>('[data-zoom-content]')
+    // Below 1024 the whole window is scaled, so the camera stays at rest and the
+    // ring still lands on its target.
+    if (mobile.matches) {
+      applyCamera(layer, REST_CAMERA)
+      applyBlur(content, 0)
+      markZoom(layer, REST_CAMERA)
+      updateRing(active, layer, REST_CAMERA)
+      return 0
+    }
+    // Plain boxes render at full view. Their ring still marks the target.
+    const zooms = active.dataset.app === 'true'
+    if (!zooms || !focusTarget(active)) {
+      applyCamera(layer, REST_CAMERA)
+      applyBlur(content, 0)
+      markZoom(layer, REST_CAMERA)
+      updateRing(active, layer, REST_CAMERA)
+      return 0
+    }
+
+    const from = sameScreen || inMotion ? (carried ?? REST_CAMERA) : REST_CAMERA
+    applyCamera(layer, from)
+    applyBlur(content, 0)
+    void layer.offsetWidth
+
+    if (reduce) {
+      const camera = computeCamera(active, layer)
+      if (camera) {
+        applyCamera(layer, camera)
+        markZoom(layer, camera)
+        updateRing(active, layer, camera)
+      }
+      return 0
+    }
+
+    if (sameScreen && !inMotion && insideDeadZone(active)) {
+      markZoom(layer, from)
+      updateRing(active, layer, from)
+      return 0
+    }
+
+    const delay = sameScreen || inMotion ? 0 : CAMERA_DELAY_MS
+    if (delay > 0) {
+      pendingCamera = { active, layer, from, at: clockNow() + delay }
+      moveEnd = clockNow() + delay + CAMERA_SETTLE_MS
+      wake()
+      return delay + CAMERA_SETTLE_MS
+    }
+
+    const to = computeCamera(active, layer)
+    if (!to) return 0
+    markZoom(layer, to)
+    updateRing(active, layer, to)
+    startCamera(layer, from, to)
+    moveEnd = clockNow() + CAMERA_SETTLE_MS
+    wake()
+    return CAMERA_SETTLE_MS
+  }
+
+  const show = (next: number): void => {
+    const list = steps()
+    if (list.length === 0) return
+    const slides = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')
+    const previous = slides[index] ?? null
+    const previousLayer = previous?.querySelector<HTMLElement>('[data-zoom]') ?? null
+    const carried = previous && previousLayer ? readCamera(previous, previousLayer) : null
+    const inMotion = activeKey === cameraKey && (cameraAnimations.size > 0 || pendingCamera !== null)
+    const targetIndex = Math.min(Math.max(next, 0), list.length - 1)
+    const screen = slides[targetIndex]?.dataset.screen ?? ''
+    const sameScreen =
+      activeKey === cameraKey && previous !== null && screen !== '' && previous.dataset.screen === screen
+    cameraKey = activeKey
+    index = targetIndex
+    // A run of steps shares one base node. Move it into the step on show so the
+    // same element carries across the cut instead of a second copy of it.
+    const targetSlide = slides[index]
+    const slot = targetSlide?.querySelector<HTMLElement>('[data-base-slot][data-base-run]') ?? null
+    if (targetSlide && slot) {
+      const run = slot.dataset.baseRun ?? ''
+      const base = slidesHost.querySelector<HTMLElement>(`[data-base-run="${run}"] [data-base]`)
+      if (base && base.parentElement !== slot) slot.append(base)
+    }
+    const step = list[index]
+
+    list.forEach((item, at) => {
+      if (at === index) item.setAttribute('aria-current', 'step')
+      else item.removeAttribute('aria-current')
+    })
+    slides.forEach((slide, at) => {
+      if (at === index) {
+        slide.hidden = false
+        return
+      }
+      const layer = slide.querySelector<HTMLElement>('[data-zoom]')
+      if (layer) cancelCameraAnimation(layer)
+      slide.hidden = true
+    })
+    const rings = slidesHost.querySelectorAll<SVGSVGElement>('[data-ring]')
+    rings.forEach((ring, at) => {
+      ringVisible(ring, at === index)
+    })
+    const holdDelay = stageCamera(carried, sameScreen, inMotion)
+    holdStart = clockNow() + holdDelay
+
+    find('[data-fill]')?.style.setProperty('--tour-progress', String((index + 1) / list.length))
+
+    const counter = shell.querySelector<HTMLElement>('[data-count]')
+    if (counter) counter.textContent = `${index + 1} / ${list.length}`
+
+    const need = find('[data-need]')
+    const needValue = find('[data-need-value]')
+    if (need && needValue) {
+      needValue.textContent = step.dataset.need ?? ''
+      need.classList.toggle('is-blank', !step.dataset.need)
+    }
+
+    full = step.dataset.cap ?? ''
+    const words = full.split(/\s+/).filter(Boolean).length
+    typeMs = Math.min(TYPE_MS_MAX, Math.max(TYPE_MS_MIN, full.length * TYPE_MS_PER_CHAR))
+    const readMs = READ_MS_BASE + words * READ_MS_PER_WORD
+    duration = typeMs + readMs
+    const sr = find('[data-full]')
+    if (sr) sr.textContent = full
+
+    typed = find('[data-typed]')
+    if (typed) {
+      if (reduce) {
+        typed.textContent = full
+        typing = false
+      } else {
+        typed.textContent = ''
+        typing = true
+      }
+    }
+    start = clockNow()
+
+    const rail = find('[data-list]')
+    if (rail && rail.scrollWidth > rail.clientWidth) {
+      const left = step.offsetLeft - (rail.clientWidth - rail.offsetWidth) / 2
+      rail.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' })
+    }
+    wake()
+    if (reduce) scheduleHold()
+  }
+
+  const apply = async (nextTopic: string, nextFlow: string, nextStep: number): Promise<void> => {
+    const serial = ++request
+    const topicSlug =
+      topicButtons.find((button) => button.dataset.topic === nextTopic)?.dataset.topic ??
+      topicButtons[0]?.dataset.topic ??
+      ''
+    const flows = flowButtons.filter((button) => badgeTopic(button) === topicSlug)
+    const flowSlug =
+      flows.find((button) => button.dataset.flow === nextFlow)?.dataset.flow ?? flows[0]?.dataset.flow ?? ''
+    const key = `${topicSlug}/${flowSlug}`
+    const changed = key !== activeKey
+
+    topic = topicSlug
+    flow = flowSlug
+    activeKey = key
+    shell.dataset.topic = topic
+    shell.dataset.flow = flow
+
+    topicButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.topic === topic))
+    })
+    flowButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(badgeTopic(button) === topic && button.dataset.flow === flow))
+    })
+    flowNavs.forEach((nav) => {
+      nav.hidden = nav.dataset.topic !== topic
+    })
+
+    side = sides.find((item) => item.dataset.topic === topic && item.dataset.flow === flow) ?? null
+    sides.forEach((item) => {
+      item.hidden = item !== side
+    })
+
+    if (changed) {
+      playing = false
+      clearHold()
+      sleep()
+      pendingCamera = null
+      clearCameras()
+      cameraKey = ''
+      slidesHost.replaceChildren()
+      if (staticChrome) staticChrome.hidden = false
+      loadedKey = ''
+      syncToggle()
+    }
+
+    try {
+      await ensureLoaded()
+    } catch (error) {
+      console.error(`flow fragment failed to load for ${topic}/${flow}`, error)
+      return
+    }
+    if (serial !== request) return
+
+    show(nextStep - 1)
+    prefetchNextFlow()
+  }
+
+  root.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement
+    // The tour screen is inert. Only the step list, arrows and play button act.
+    if (target.closest('.tour-window')) return
+    const stepButton = target.closest<HTMLElement>('[data-step]')
+    if (stepButton) {
+      if (!side?.contains(stepButton)) return
+      const next = steps().indexOf(stepButton)
+      if (next < 0) return
+      show(next)
+      history.replaceState(null, '', `#${topic}/${flow}/${next + 1}`)
+      return
+    }
+
+    const toggleButton = target.closest<HTMLElement>('[data-toggle]')
+    if (toggleButton) {
+      if (toggleButton.closest('[data-panel]') !== shell) return
+      toggle()
+      return
+    }
+
+    const topicButton = target.closest<HTMLElement>('[data-topics] [data-topic]')
+    if (topicButton) {
+      const next = topicButton.dataset.topic ?? ''
+      const nextFlow = firstFlowOf(next)
+      history.pushState(null, '', `#${next}${nextFlow ? `/${nextFlow}` : ''}`)
+      void apply(next, nextFlow, 0)
+      return
+    }
+
+    const flowButton = target.closest<HTMLElement>('[data-flows] button[data-flow]')
+    if (flowButton) {
+      const next = badgeTopic(flowButton)
+      const nextFlow = flowButton.dataset.flow ?? ''
+      history.pushState(null, '', `#${next}/${nextFlow}`)
+      void apply(next, nextFlow, 0)
+    }
+  })
+
+  const fromHash = async (): Promise<void> => {
+    const { topic: nextTopic, flow: nextFlow, step: nextStep } = parseHash(location.hash)
+    await apply(nextTopic, nextFlow, nextStep)
+  }
+
+  addEventListener('hashchange', () => {
+    void fromHash()
+  })
+
+  const move = (delta: number): void => {
+    const next = index + delta
+    if (next < 0 || next >= steps().length) return
+    show(next)
+    history.replaceState(null, '', `#${topic}/${flow}/${next + 1}`)
+  }
+
+  const isTextEntry = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false
+    if (target.isContentEditable) return true
+    return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
+  }
+
+  // A mouse click on a tour control must not leave focus behind. An arrow key
+  // would then switch Chrome to keyboard modality and draw the double ring.
+  root.addEventListener('mousedown', (event) => {
+    const target = event.target
+    if (!(target instanceof Element)) return
+    if (target.closest('[data-topics] [data-topic], [data-flows] button[data-flow], [data-step], [data-toggle]')) {
+      event.preventDefault()
+    }
+  })
+
+  const blurTourControl = (): void => {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.matches('[data-topic], [data-flow], [data-step], [data-toggle]')) {
+      active.blur()
+    }
+  }
+
+  /*
+   * Tour keys follow the section: they work while it is in view, unless focus
+   * sits on another control so Space and the arrows keep their native meaning.
+   */
+  addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+    if (isTextEntry(event.target)) return
+
+    const isTourFocused = root.contains(document.activeElement)
+    if (!isTourFocused && !visible) return
+    const target = event.target instanceof Element ? event.target : null
+    if (!isTourFocused && target?.closest('a, button, summary, input, textarea, select, [contenteditable]')) return
+
+    if (event.key === ' ') {
+      if (event.repeat) return
+      event.preventDefault()
+      blurTourControl()
+      toggle()
+      return
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      blurTourControl()
+      move(event.key === 'ArrowLeft' ? -1 : 1)
+    }
+  })
+
+  const relayout = (): void => {
+    pendingCamera = null
+    moveEnd = clockNow()
+    const active = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')[index]
+    const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
+    const content = layer?.querySelector<HTMLElement>('[data-zoom-content]') ?? null
+    const zooms = active?.dataset.app === 'true'
+    if (active && layer && !mobile.matches && zooms && focusTarget(active)) {
+      const camera = computeCamera(active, layer)
+      if (camera) {
+        markZoom(layer, camera)
+        updateRing(active, layer, camera)
+        if (reduce) {
+          clearCameras()
+          applyCamera(layer, camera)
+          applyBlur(content, 0)
+        } else {
+          const from = readCamera(active, layer) ?? REST_CAMERA
+          clearCameras()
+          applyCamera(layer, from)
+          startCamera(layer, from, camera)
+          moveEnd = clockNow() + CAMERA_SETTLE_MS
+          wake()
+        }
+      }
+    } else if (active && layer) {
+      clearCameras()
+      applyCamera(layer, REST_CAMERA)
+      applyBlur(content, 0)
+      markZoom(layer, REST_CAMERA)
+      updateRing(active, layer, REST_CAMERA)
+    }
+    if (reduce) scheduleHold()
+  }
+
+  mobile.addEventListener('change', relayout)
+  addEventListener('resize', relayout, { passive: true })
+
+  new IntersectionObserver((entries) => {
+    visible = entries[0]?.isIntersecting ?? false
+    if (visible) {
+      if (playing && !typing) {
+        start = clockNow()
+        holdStart = Math.max(start, moveEnd)
+      }
+      wake()
+      if (reduce) scheduleHold()
+      return
+    }
+    clearHold()
+    sleep()
+  }).observe(root)
+
+  const loader = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      loader.disconnect()
+      if (loadedKey === `${topic}/${flow}`) return
+      void ensureLoaded()
+        .then(() => {
+          if (loadedKey !== `${topic}/${flow}`) return
+          show(index)
+          prefetchNextFlow()
+        })
+        .catch((error: unknown) => {
+          console.error(`flow fragment failed to load for ${topic}/${flow}`, error)
+        })
+    },
+    { rootMargin: '100% 0px' },
+  )
+  loader.observe(root)
+
+  if (location.hash.length > 1) void fromHash()
+  else show(0)
+}
+

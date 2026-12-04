@@ -1,0 +1,29 @@
+---
+import {
+  appName,
+  disclaimer,
+  footerLinks,
+  license,
+  projectLinksLabel,
+} from '../content/site'
+import { loadRelease } from '../lib/release'
+
+const release = await loadRelease()
+---
+
+<footer id="footer" class="footer">
+  <div class="footer-inner">
+    <p class="footer-meta">
+      <span>{appName}{release.version ? ` v${release.version}` : ''}</span>
+      <span>{license}</span>
+    </p>
+
+    <nav class="footer-links" aria-label={projectLinksLabel}>
+      {footerLinks.map((link) => (
+        <a href={link.href} rel="noopener">{link.label}</a>
+      ))}
+    </nav>
+
+    <p class="footer-disclaimer">{disclaimer}</p>
+  </div>
+</footer>

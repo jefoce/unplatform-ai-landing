@@ -1,0 +1,543 @@
+/*
+ * Hero composition: saturated green field, one glass card, media strip.
+ * Imported after global.css so these page rules win.
+ */
+
+/* The field is a page-level colour, not an app token. It never animates. */
+.hero-field {
+  background-color: rgb(38 92 28);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 40%),
+    radial-gradient(circle at 85% 90%, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(135deg, rgb(96 173 33) 0%, rgb(55 99 43) 55%, rgb(38 92 28) 100%);
+  background-repeat: no-repeat;
+  color: #fff;
+}
+
+/* Static paper grain from an inline SVG, so the page makes no image request. */
+.hero-field::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* global.css locks the document to the viewport. This page scrolls. */
+html,
+body {
+  height: auto;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+/* Thin scrollbar in both engines. The standard pair wins where supported. */
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background-color: var(--color-line-strong);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-jobs-trigger] svg {
+    animation: none;
+  }
+}
+
+/* Skip link hidden until it takes keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  transform: translateY(-250%);
+  border-radius: var(--radius-chip);
+  background-color: rgb(8 26 12 / 0.94);
+  color: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/*
+ * One keyboard focus treatment for every control: a 2 px accent ring just
+ * outside the box, clear of the accent CTA fill.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.hero-shell {
+  /* Modular steps, five sizes for the whole hero. */
+  --fs-1: 0.6875rem;
+  --fs-2: 0.8125rem;
+  --fs-3: 0.9375rem;
+  --fs-4: clamp(1.125rem, 0.95rem + 0.85vw, 1.375rem);
+  --fs-5: clamp(2.125rem, 1.35rem + 3.2vw, 3.5rem);
+  --hero-pad-bottom: clamp(1.5rem, 2.4vw, 2rem);
+  --notch-half: 3.625rem; /* half the notch height: card clearance and text offset */
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: max(clamp(1.75rem, 5vw, 4.5rem), var(--notch-half)) var(--page-gutter)
+    clamp(2.5rem, 6vw, 4rem);
+}
+
+/* The notch straddles the top edge, so the card keeps its content clear of it. */
+.hero-card {
+  overflow: visible;
+  padding: calc(var(--notch-half) + 0.5rem) var(--card-gutter) var(--hero-pad-bottom);
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Top-right links on the card's edge line, level with the notch's lower half.
+   Absolute so they never push the name, which starts below the notch. */
+.card-links {
+  position: absolute;
+  inset-block-start: 22px;
+  inset-inline-end: 32px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1.1rem;
+  font-family: var(--font-meta);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.card-links a {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 0.25rem;
+  color: rgb(255 255 255 / 0.78);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.card-links a:hover {
+  color: #fff;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+}
+
+/* Star and count sit next to the label in the link's own color. */
+.card-link-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-inline-start: 0.3rem;
+  text-transform: none;
+}
+
+.card-link-stars svg {
+  display: block;
+}
+
+/* App icon notch: a glass bubble straddling the card's top edge. Light rim,
+   top highlight and one soft lift. No dark fill and no dark ring. */
+.app-mark {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 31px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 116px;
+  block-size: 116px;
+  padding: 6px;
+  border-radius: 31px;
+  background-color: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 24px 60px -24px rgb(0 0 0 / 0.5);
+  transform: translateY(-50%);
+}
+
+.app-mark-chip {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  inline-size: 104px;
+  block-size: 104px;
+  overflow: hidden;
+  border-radius: 24.96px;
+  /* Clip the glass overlay to the icon's sphere, not its square box. */
+  -webkit-mask-image: url('/app/icon/icon-mask.png');
+  mask-image: url('/app/icon/icon-mask.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.app-mark-chip picture {
+  display: contents;
+}
+
+.app-mark-img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Glass sits above the keyed icon: specular highlight, top rim and a bottom
+   recession read as depth. The chip mask keeps it on the sphere. */
+.app-mark-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 48%, rgb(0 0 0 / 0.2)),
+    linear-gradient(135deg, rgb(255 255 255 / 0.28), transparent 55%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -8px 14px rgb(0 0 0 / 0.28);
+}
+
+@media (max-width: 639px) {
+  .app-mark {
+    inset-inline-start: 19px;
+    inline-size: 88px;
+    block-size: 88px;
+    padding: 5px;
+    border-radius: 24px;
+  }
+
+  .app-mark-chip {
+    inline-size: 78px;
+    block-size: 78px;
+    border-radius: 18.72px;
+  }
+
+  .card-links {
+    inset-block-start: 18px;
+    inset-inline-end: 20px;
+    max-inline-size: 13.5rem;
+  }
+}
+
+.hero-name {
+  font-family: var(--font-app);
+  font-size: var(--fs-5);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* The title text is the anchor for the absolute chip, so the chip takes no
+   space in the line. */
+.hero-name-text {
+  position: relative;
+  display: inline-block;
+}
+
+/* Glass-free superscript chip, accent text only. The centre sits on the
+   title cap-top line, 4px right of the last glyph. */
+.hero-version {
+  position: absolute;
+  inset-block-start: calc(var(--fs-5) * 0.13);
+  inset-inline-start: calc(100% + 4px);
+  transform: translateY(-50%);
+  padding: 0.1rem 0.45rem;
+  border: 1px solid rgb(168 255 62 / 0.45);
+  border-radius: var(--glass-pill);
+  font-family: var(--font-meta);
+  font-size: var(--fs-1);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.hero-tagline {
+  margin-top: clamp(1rem, 2.2vw, 1.5rem);
+  max-width: 46ch;
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  font-weight: 400;
+  color: #fff;
+  text-wrap: pretty;
+}
+
+.hero-sub {
+  margin-top: 0.5rem;
+  font-size: var(--fs-2);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.82);
+  text-wrap: pretty;
+}
+
+.hero-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.hero-tabs-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-self: start;
+  max-inline-size: 100%;
+  height: 2.25rem;
+  padding: 3px;
+  border-radius: var(--glass-pill);
+}
+
+/* The pill lives on the row, so the tablist itself is transparent and narrow. */
+.hero-tabs {
+  display: flex;
+  width: auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.hero-tabs-divider {
+  inline-size: 1px;
+  block-size: 1rem;
+  margin-inline: 0.25rem;
+  background-color: var(--color-line-strong);
+}
+
+.hero-tabs-soon {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.5rem;
+  color: #fff;
+  font-family: var(--font-meta);
+  font-size: var(--fs-2);
+  opacity: 0.45;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+
+.hero-tabs [role='tab'] {
+  height: 100%;
+  padding-inline: 0.7rem;
+  border-radius: var(--glass-pill);
+  font-family: var(--font-meta);
+  font-size: var(--fs-2);
+}
+
+.hero-tabs [role='tab'] > span:first-child {
+  border-radius: var(--glass-pill);
+}
+
+.hero-tabs [role='tab'][aria-selected='false'] {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.hero-tabs [role='tab'][aria-selected='false']:hover {
+  color: #fff;
+}
+
+/* At the narrowest width the four segments wrap inside the pill. */
+@media (max-width: 374px) {
+  .hero-tabs-row {
+    height: auto;
+    align-content: center;
+    row-gap: 2px;
+  }
+
+  .hero-tabs {
+    height: 1.875rem;
+  }
+}
+
+/* The app screen uses the app's 800 px height, widened to 1372 px so the
+   history row media and details land at the same height. Scaled to the card. */
+.hero-shot {
+  --screen-scale: 0.73;
+  position: relative;
+  inline-size: calc(1372px * var(--screen-scale));
+  block-size: calc(800px * var(--screen-scale));
+  max-inline-size: 100%;
+  overflow: hidden;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.45));
+}
+
+.hero-shot .app-video {
+  container-type: size;
+  inline-size: 1372px;
+  block-size: 800px;
+  overflow: hidden;
+  background-color: var(--color-page);
+  background-image: var(--workspace-air);
+  color: var(--color-fg);
+  border-radius: var(--radius-card);
+  transform: scale(var(--screen-scale));
+  transform-origin: top left;
+}
+
+@media (max-width: 1279px) {
+  .hero-shot {
+    --screen-scale: 0.68;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-shot {
+    --screen-scale: 0.62;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-shot {
+    --screen-scale: 0.55;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-shot {
+    inline-size: 100%;
+  }
+
+  .hero-shot .app-video {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform: scale(var(--screen-scale));
+    transform-origin: top left;
+  }
+}
+
+.hero-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.75rem;
+  font-size: var(--fs-2);
+  text-align: center;
+}
+
+.hero-platforms > span {
+  font-weight: 400;
+}
+
+.hero-platforms a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+}
+
+.hero-platforms a:hover {
+  text-decoration-color: #fff;
+}
+
+/* Command box under the app screen. It keeps the Download row's top gap. */
+.hero-install {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+/* Download toast, fixed to the viewport bottom and driven by the inline script. */
+.download-toast {
+  position: fixed;
+  inset-inline: 1rem;
+  inset-block-end: 1rem;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+}
+
+.download-toast.is-open {
+  display: flex;
+}
+
+.download-toast p {
+  flex: 1;
+  min-width: 0;
+}
+
+.download-toast-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background-color: var(--color-surface-2);
+  color: var(--color-fg);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.download-toast-close:hover {
+  background-color: var(--color-hover-strong);
+}

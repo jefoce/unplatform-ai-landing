@@ -1,0 +1,74 @@
+---
+// App sources: src/features/generator/panel/PanelPrompt.tsx,
+// src/features/generator/prompt/PromptField.tsx,
+// src/features/generator/prompt/ClearDraftButton.tsx,
+// src/features/generator/options/AudioChip.tsx,
+// src/features/generator/options/SeedChip.tsx.
+import { Dices, Eraser, Volume2 } from 'lucide-react'
+import { CONTROL_SQUARE_CLASSES } from '@/ui/control-size'
+import { cn } from '@/lib/cn'
+
+import type { FlowStep } from '../../../data/flows/types'
+import { audioOnLabel, promptLabel, randomLabel, snowboardPrompt } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+import type { SceneState } from '../shared'
+import { iconChip, ico, promptMarkup, refThumbMarkup } from '../render'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+}
+
+const { step, state } = Astro.props
+const focus = (id: string) => step ? focusProps(step, id) : {}
+const prompt = state?.prompt ?? snowboardPrompt
+const promptHtml = promptMarkup(prompt, (token) => {
+  if (!/Image/i.test(token)) return ''
+  return refThumbMarkup(/Image 2/i.test(token) ? 1 : 0)
+})
+const audioChip = iconChip(Volume2, audioOnLabel)
+const seedChip = iconChip(Dices, randomLabel)
+---
+
+<div
+  class="mt-4 min-h-40 concentric glass-control glass-solid"
+  data-region="prompt"
+  data-src="features/generator/prompt/PromptField.tsx:163"
+  {...focus('prompt')}
+>
+  <div class="max-h-50 overflow-y-auto" data-src="features/generator/prompt/PromptField.tsx:164">
+    <div class="px-3 pt-3 text-sm/5 font-medium text-fg-2" data-src="features/generator/prompt/PromptField.tsx:165">
+      {promptLabel}
+    </div>
+    <p
+      class={cn(
+        'min-h-33 w-full p-3 text-sm/5 wrap-break-word whitespace-pre-wrap outline-none',
+        state && !state.hasPrompt ? 'text-fg-2' : 'text-fg',
+      )}
+      data-src="features/generator/prompt/PromptField.tsx:35"
+      set:html={promptHtml}
+    ></p>
+  </div>
+  <div
+    class="flex items-center gap-1 rounded-b-[inherit] px-3 pt-2 pb-3"
+    data-src="features/generator/prompt/PromptField.tsx:168"
+    {...focus('prompt-actions')}
+  >
+    <Fragment set:html={audioChip} />
+    <Fragment set:html={seedChip} />
+    <div class="ml-auto flex min-w-0 items-center gap-1" data-src="features/generator/prompt/PromptField.tsx:174">
+      <button
+        type="button"
+        aria-label="Clear prompt and inputs"
+        class={cn(
+          'flex',
+          CONTROL_SQUARE_CLASSES.sm,
+          'shrink-0 items-center justify-center rounded-control text-fg-2 transition hover:bg-hover hover:text-fg',
+        )}
+        data-src="features/generator/prompt/ClearDraftButton.tsx:22"
+      >
+        <Fragment set:html={ico(Eraser, 14)} />
+      </button>
+    </div>
+  </div>
+</div>

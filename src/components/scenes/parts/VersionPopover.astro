@@ -1,0 +1,89 @@
+---
+/*
+ * Open version chip: preview plus the pinned version list, from
+ * ReferenceVersionChip.tsx, ReferenceVersionPreview.tsx,
+ * ReferenceVersionColumn.tsx and ReferenceVersionRow.tsx at 24deb5a5.
+ */
+import type { FlowStep, FlowVersionRow } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  rows: FlowVersionRow[]
+  top?: number
+}
+
+const { step, rows, top = 280 } = Astro.props
+const media = tourMedia.snowboard
+const used = rows[0]
+---
+
+<div
+  class="pointer-events-auto absolute z-50 w-auto max-w-none rounded-popover border-0 p-1.5 text-fg shadow-float outline-none glass [--glass-tint:var(--color-glass-menu)]"
+  style={`left: 8px; top: ${top}px`}
+  data-src="features/media-picker/references/ReferenceVersionChip.tsx:89"
+  {...focusProps(step, 'version-popover')}
+>
+  <div class="flex items-stretch gap-2">
+    <span
+      class="relative block shrink-0 overflow-hidden rounded-chip bg-vignette-mid"
+      style="width: 480px; height: 270px; max-width: min(480px, 45vw); max-height: min(480px, 75vh)"
+      data-src="features/media-picker/references/ReferenceVersionPreview.tsx:27"
+    >
+      <img
+        src={media.src}
+        width={media.width}
+        height={media.height}
+        alt={used?.label ?? ''}
+        class="size-full object-contain"
+      />
+    </span>
+
+    <div
+      class="relative w-56 shrink-0"
+      style="height: 270px"
+      data-src="features/media-picker/references/ReferenceVersionColumn.tsx:40"
+    >
+      <div class="flex size-full flex-col gap-0.5 overflow-y-auto pr-0.5">
+        {rows.map((row, index) => (
+          <button
+            type="button"
+            class={
+              index === 0
+                ? 'flex w-full items-center gap-2 rounded-chip bg-hover p-1 text-left transition-colors hover:bg-hover'
+                : 'flex w-full items-center gap-2 rounded-chip p-1 text-left transition-colors hover:bg-hover'
+            }
+            data-src={index === 0 ? 'features/media-picker/references/ReferenceVersionRow.tsx:43' : undefined}
+          >
+            <span
+              class="relative size-8 shrink-0 overflow-hidden rounded-chip bg-vignette-mid"
+              data-src="features/media-picker/references/ReferenceVersionRow.tsx:48"
+            >
+              <img
+                src={media.src}
+                width={media.width}
+                height={media.height}
+                alt=""
+                aria-hidden="true"
+                class="size-full object-cover"
+              />
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span
+                class="truncate text-xs font-medium text-fg"
+                data-text
+                data-src="features/media-picker/references/ReferenceVersionRow.tsx:58"
+              >
+                {row.label}
+              </span>
+              <span class="text-xxs text-fg-2 tabular-nums" data-text>
+                {row.size}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+---
+/*
+ * One ComfyUI link, drawn as a bezier from an output socket to an input socket.
+ * Type colours come from the Dark (Default) theme in ./graphs.ts.
+ */
+interface Props {
+  d: string
+  color: string
+}
+
+const { d, color } = Astro.props
+---
+
+<path class="comfy-link" d={d} stroke={color} fill="none" stroke-width="2" />

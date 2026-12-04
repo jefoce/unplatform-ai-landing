@@ -1,0 +1,25 @@
+---
+import { logoPath } from '../content/site'
+
+const png = logoPath ?? '/app/icon/icon.png'
+---
+
+<div class="app-mark" aria-hidden="true">
+  <span class="app-mark-chip">
+    <picture>
+      <source srcset="/app/icon/icon-180.avif" type="image/avif" />
+      <source srcset="/app/icon/icon-180.webp" type="image/webp" />
+      <img
+        src={png}
+        alt=""
+        aria-hidden="true"
+        width="104"
+        height="104"
+        class="app-mark-img"
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
+    <span class="app-mark-glass"></span>
+  </span>
+</div>

@@ -1,0 +1,43 @@
+---
+/*
+ * Layer list under the embedded picker, from mask-layers-list.tsx at 24deb5a5.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div
+  data-mask-layers
+  data-mask-refs-area
+  class="flex h-40 min-h-0 shrink-0 flex-col gap-1 rounded-control border border-line bg-surface-2 p-1"
+  data-src="features/tools/mask/mask-layers-list.tsx:40"
+  {...focusProps(step, 'refs')}
+>
+  <button
+    type="button"
+    data-text
+    data-mask-add-layer
+    class="self-start inline-flex h-6 items-center rounded-chip px-2 text-xxs font-medium text-fg hover:bg-hover"
+  >
+    + Layer
+  </button>
+  <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+    <div
+      class="group/row flex items-center gap-1.5 rounded-control bg-hover-strong px-2 py-1"
+      data-src="features/tools/mask/mask-layer-row.tsx:84"
+    >
+      <span
+        class="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-chip bg-surface-2"
+        data-src="features/tools/mask/mask-layer-row.tsx:97"
+      >
+      </span>
+      <span data-text class="truncate text-xs text-fg">Mask 1</span>
+    </div>
+  </div>
+</div>

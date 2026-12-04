@@ -1,0 +1,281 @@
+---
+// App sources: src/features/history/details/DetailsPanel.tsx,
+// src/features/history/details/DetailsPrompt.tsx,
+// src/features/history/details/InputThumbs.tsx,
+// src/features/history/details/DetailsSettings.tsx,
+// src/features/history/details/DetailsActions.tsx.
+import { Copy, Download, Heart, MoreHorizontal } from 'lucide-react'
+import { cn } from '@/lib/cn'
+
+import type { FlowStep } from '../../../data/flows/types'
+import { recordDate, recordDuration, tourMedia } from '../../../data/flows/window'
+import { ico, promptMarkup, refThumbMarkup, settingsMarkup } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step?: FlowStep
+  model: string
+  price: string
+  prompt: string
+  settings: string[]
+  versions?: string[]
+  favorite?: boolean
+  showActions?: boolean
+  topRightInset?: boolean
+}
+
+const {
+  step,
+  model,
+  price,
+  prompt,
+  settings,
+  versions = [],
+  favorite = false,
+  showActions = false,
+  topRightInset = false,
+} = Astro.props
+const hasVersions = versions.length > 1
+const thumbIndexes = [0, 1] as const
+const promptHtml = promptMarkup(prompt, (token) => {
+  if (!/Image/i.test(token)) return ''
+  return refThumbMarkup(/Image 2/i.test(token) ? 1 : 0)
+})
+---
+
+<div
+  class="relative flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden rounded-control border border-line bg-page-2 p-3 pb-4"
+  data-region="details"
+  data-details-panel
+  data-src="features/history/details/DetailsPanel.tsx:222"
+  {...(step ? focusProps(step, 'side') : {})}
+>
+  <div
+    class={cn('flex shrink-0 items-center justify-between gap-2', topRightInset && 'pr-10')}
+    data-details-header
+    data-src="features/history/details/DetailsPanel.tsx:223"
+  >
+    <span
+      class="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-fg"
+      data-model-title
+      data-src="features/history/details/DetailsPanel.tsx:229"
+      {...(step ? focusProps(step, 'model') : {})}
+    >
+      {model}
+    </span>
+    <span
+      class="inline-flex h-6 min-w-0 items-center truncate rounded-control border border-divider bg-transparent pr-2 pl-1.5 text-xxs font-semibold text-fg"
+      data-price-chip
+      data-src="features/history/details/DetailsPanel.tsx:235"
+    >
+      {price}
+    </span>
+  </div>
+
+  <div class="flex min-h-0 shrink flex-col" data-src="features/history/details/DetailsPrompt.tsx:31">
+    <div class="flex h-6 items-center justify-between" data-src="features/history/details/DetailsPrompt.tsx:32">
+      <span class="text-xs/4.5 text-fg-2" data-src="features/history/details/DetailsPrompt.tsx:33">Prompt</span>
+      <button
+        type="button"
+        aria-label="Copy prompt"
+        class="inline-flex size-6 items-center justify-center rounded-chip text-fg-2 transition hover:bg-hover hover:text-fg"
+        data-src="features/history/details/DetailsPrompt.tsx:35"
+      >
+        <Fragment set:html={ico(Copy, 13)} />
+      </button>
+    </div>
+    <div class="max-h-32 min-h-0 overflow-y-auto" data-src="features/history/details/DetailsPrompt.tsx:45">
+      <p
+        class="pt-1 text-sm whitespace-pre-wrap text-fg-2"
+        data-src="features/history/details/DetailsPrompt.tsx:46"
+        set:html={promptHtml}
+        {...(step ? focusProps(step, 'prompt') : {})}
+      ></p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2" data-src="features/history/details/InputThumbs.tsx:17">
+    {
+      thumbIndexes.map((index) => (
+        <div
+          class={cn(
+            'group relative size-10 cursor-pointer overflow-hidden rounded-control border border-line bg-subtle transition-transform hover:z-10 hover:scale-125 hover:rotate-0',
+            index % 2 === 0 && '-rotate-[5deg]',
+            !(index % 2 === 0) && 'rotate-[5deg]',
+          )}
+          data-src="features/history/details/InputThumb.tsx:63"
+        >
+          <picture>
+            <source type="image/avif" srcset={`/app/hero/ref-image-${index + 1}-1x.avif 48w, /app/hero/ref-image-${index + 1}-2x.avif 96w`} sizes="48px" />
+            <source type="image/webp" srcset={`/app/hero/ref-image-${index + 1}-1x.webp 48w, /app/hero/ref-image-${index + 1}-2x.webp 96w`} sizes="48px" />
+            <img
+              src={`/app/hero/ref-image-${index + 1}-1x.webp`}
+              width="48"
+              height="48"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="size-full rounded-[inherit] bg-scrim/40 object-cover"
+              data-src="features/history/details/InputThumb.tsx:89"
+            />
+          </picture>
+          <span
+            class="pointer-events-none absolute inset-0 bg-transparent transition-colors group-hover:bg-scrim/50"
+            data-src="features/history/details/InputThumb.tsx:93"
+            aria-hidden
+          ></span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="flex flex-wrap gap-2" data-src="features/history/details/DetailsSettings.tsx:69" {...(step ? focusProps(step, 'settings') : {})}>
+    <Fragment set:html={settingsMarkup(settings)} />
+  </div>
+
+  {hasVersions && (
+    <div
+      class="mt-3 flex shrink-0 flex-col border-t border-divider pt-2"
+      data-src="features/history/details/VersionList.tsx:147"
+      {...(step ? focusProps(step, 'versions') : {})}
+    >
+      <div
+        class="flex shrink-0 items-center justify-between px-2 pb-1"
+        data-src="features/history/details/VersionList.tsx:148"
+      >
+        <p
+          data-text
+          class="text-xxs font-medium tracking-wider text-fg-3 uppercase"
+          data-src="features/history/details/VersionList.tsx:149"
+        >
+          Versions
+        </p>
+      </div>
+      <div class="relative flex flex-col" data-src="features/history/details/EditStripList.tsx:88">
+        <ul
+          class="flex min-h-0 grow basis-0 flex-col gap-0.5 overflow-y-auto"
+          data-src="features/history/details/EditStripList.tsx:91"
+          style="min-height: 82px; max-height: 82px"
+        >
+          {versions.map((label, index) => (
+            <li
+              class={cn(
+                'group/row flex items-center gap-1.5 rounded-control px-2 py-1',
+                index === versions.length - 1 && 'bg-hover-strong',
+              )}
+              data-src="features/history/details/EditStripRow.tsx:44"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default"
+                data-src="features/history/details/EditStripOpenButton.tsx:66"
+              >
+                <span
+                  class="relative size-7 shrink-0 overflow-hidden rounded-chip"
+                  data-src="features/history/details/EditStripThumb.tsx:52"
+                >
+                  <img
+                    src={tourMedia.snowboard.src}
+                    width={tourMedia.snowboard.width}
+                    height={tourMedia.snowboard.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="relative z-10 size-full object-cover"
+                    data-src="features/history/details/EditStripThumb.tsx:41"
+                  />
+                </span>
+                <span
+                  aria-hidden
+                  class={cn('size-2 shrink-0 rounded-full', 'bg-fg-3')}
+                  data-src="features/history/details/EditStripOpenButton.tsx:69"
+                >
+                </span>
+                <span
+                  class="flex min-w-0 flex-1 flex-col"
+                  data-src="features/history/details/EditStripOpenButton.tsx:70"
+                >
+                  <span
+                    class="flex min-w-0 items-baseline gap-1"
+                    data-src="features/history/details/EditStripOpenButton.tsx:71"
+                  >
+                    <span
+                      class="truncate text-xs text-fg"
+                      data-src="features/history/details/EditStripOpenButton.tsx:72"
+                    >
+                      {label}
+                    </span>
+                  </span>
+                  <span
+                    class="block truncate text-xxs text-fg-3 tabular-nums"
+                    data-src="features/history/details/EditStripMeta.tsx:53"
+                  >
+                    {index === versions.length - 1 ? '1920×1080 · 5 s' : '1280×720 · 5 s'}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )}
+
+  <div
+    class="relative mt-auto h-6 shrink-0"
+    data-src="features/history/details/DetailsActions.tsx:89"
+    {...(step ? focusProps(step, 'actions') : {})}
+  >
+    <div
+      class="flex h-6 items-center justify-between text-xs text-fg-2 transition-opacity duration-150 group-hover/card:pointer-events-none group-hover/card:opacity-0 group-has-focus-visible/card:pointer-events-none group-has-focus-visible/card:opacity-0 group-has-data-[state=open]/card:pointer-events-none group-has-data-[state=open]/card:opacity-0"
+      data-src="features/history/details/DetailsActions.tsx:90"
+    >
+      {recordDate}
+      <span class="tabular-nums" data-src="features/history/details/DetailsActions.tsx:92">{recordDuration}</span>
+    </div>
+    {
+      showActions && (
+        <div
+          class="pointer-events-none absolute inset-0 flex h-6 items-center gap-1.5 opacity-0 transition-opacity duration-150 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-has-focus-visible/card:pointer-events-auto group-has-focus-visible/card:opacity-100 group-has-data-[state=open]/card:pointer-events-auto group-has-data-[state=open]/card:opacity-100"
+          data-src="features/history/details/DetailsActions.tsx:94"
+        >
+          <button
+            type="button"
+            class="h-5.5 rounded-chip px-4 text-xxs font-semibold text-fg hover:bg-hover"
+            data-src="features/history/details/DetailsActions.tsx:98"
+          >
+            Reuse
+          </button>
+          <button
+            type="button"
+            aria-label="Download"
+            class="inline-flex h-6 w-7.5 items-center justify-center rounded-control text-fg-2 transition hover:bg-hover"
+            data-src="features/history/details/DetailsActionButtons.tsx:28"
+          >
+            <Fragment set:html={ico(Download, 14)} />
+          </button>
+          <button
+            type="button"
+            aria-label={favorite ? 'Liked' : 'Like'}
+            class={cn(
+              'inline-flex h-6 w-7.5 items-center justify-center rounded-control text-fg-2 transition hover:bg-hover',
+              favorite && 'text-favorite',
+            )}
+            data-src="features/history/details/DetailsActionButtons.tsx:36"
+          >
+            <Fragment set:html={ico(Heart, 14, favorite ? 'fill-current' : '')} />
+          </button>
+          <button
+            type="button"
+            aria-label="More actions"
+            class="ml-auto h-6 w-7.5 rounded-control border-0"
+            style="display: inline-flex; align-items: center; justify-content: center"
+            data-src="features/history/details/DetailsActions.tsx:129"
+          >
+            <Fragment set:html={ico(MoreHorizontal, 14)} />
+          </button>
+        </div>
+      )
+    }
+  </div>
+</div>

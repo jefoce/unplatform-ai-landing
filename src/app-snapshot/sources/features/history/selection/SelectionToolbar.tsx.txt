@@ -1,0 +1,101 @@
+'use client'
+
+import { Trash2, X } from 'lucide-react'
+
+import type { RecordKind } from '@/core/feed/grid-item'
+import { cn } from '@/lib/cn'
+import type { HistoryItem } from '@/lib/feed/output-items'
+
+import { SelectionStack } from './SelectionStack'
+import { ACTION_BUTTON_CLASSES, SelectionToolbarActions } from './SelectionToolbarActions'
+
+const NOUN = {
+  image: 'images',
+  video: 'videos',
+} satisfies Record<RecordKind, string>
+
+interface SelectionToolbarProps {
+  isActive: boolean
+  count: number
+  kind: RecordKind
+  stack: string[]
+  byId: Map<string, HistoryItem>
+  completedCount: number
+  isBusy: boolean
+  canUpscale: boolean
+  isUpscaling: boolean
+  canRemoveBackground: boolean
+  isRemovingBackground: boolean
+  onUpscale: () => void
+  onRemoveBackground: () => void
+  onDownload: () => void
+  onDelete: () => void
+  onClear: () => void
+}
+
+/**
+ * Floating batch actions for the current selection.
+ */
+export function SelectionToolbar(props: SelectionToolbarProps) {
+  const { isActive, count, kind, stack, byId, isBusy } = props
+  const noun = NOUN[kind]
+
+  return (
+    <div
+      role="toolbar"
+      aria-label={`Selected ${noun}`}
+      data-glass-refract
+      inert={!isActive}
+      className={cn(
+        'absolute bottom-6 left-1/2 z-40 flex h-14 max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-card border border-line-strong glass p-2 shadow-selection transition duration-150 ease-out linux:bg-surface-2',
+        isActive && 'translate-y-0 opacity-100',
+        !isActive && 'translate-y-2 opacity-0',
+        !isActive && 'pointer-events-none',
+      )}
+    >
+      <SelectionStack stack={stack} byId={byId} />
+
+      <span
+        aria-live="polite"
+        className="w-24 shrink-0 text-sm font-medium whitespace-nowrap text-fg tabular-nums"
+      >
+        {count} selected
+      </span>
+
+      <SelectionToolbarActions
+        count={count}
+        noun={noun}
+        completedCount={props.completedCount}
+        isBusy={isBusy}
+        canUpscale={props.canUpscale}
+        isUpscaling={props.isUpscaling}
+        canRemoveBackground={props.canRemoveBackground}
+        isRemovingBackground={props.isRemovingBackground}
+        onUpscale={props.onUpscale}
+        onRemoveBackground={props.onRemoveBackground}
+        onDownload={props.onDownload}
+      />
+
+      <button
+        type="button"
+        className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
+        disabled={isBusy}
+        onClick={props.onDelete}
+        aria-label={`Delete selected ${noun}`}
+        title={`Delete selected ${noun}`}
+      >
+        <Trash2 size={15} aria-hidden />
+      </button>
+
+      <button
+        type="button"
+        aria-label="Clear selection"
+        title="Clear selection"
+        onClick={props.onClear}
+        className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
+      >
+        <X size={16} aria-hidden />
+      </button>
+    </div>
+  )
+}

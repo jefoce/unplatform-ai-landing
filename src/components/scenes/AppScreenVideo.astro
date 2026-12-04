@@ -1,0 +1,34 @@
+---
+// App sources: src/features/studio/Studio.tsx,
+// src/features/studio/layout.ts.
+import { workspaceTabs } from '../../data/flows/window'
+import VideoGenerator from './app-video/VideoGenerator.astro'
+import VideoHistory from './app-video/VideoHistory.astro'
+
+interface DownloadLinks {
+  mac: string
+  windows: string
+  linux: string
+}
+
+interface Props {
+  downloadLinks?: DownloadLinks
+}
+
+const { downloadLinks } = Astro.props
+const activeTab = workspaceTabs[0].value
+// The screen carries the app's workspace air over its page fill, so the glass
+// inside it blurs the same backdrop as the running window.
+---
+
+<div
+  class="app-video"
+  data-landmark="studio-main"
+  data-screen-tab={activeTab}
+  data-render="features/studio/Studio.tsx#Studio"
+>
+  <div class="flex h-full w-full gap-2 overflow-hidden px-4 py-2">
+    <VideoGenerator action="download" downloadLinks={downloadLinks} />
+    <VideoHistory />
+  </div>
+</div>

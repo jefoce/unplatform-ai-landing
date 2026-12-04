@@ -1,0 +1,19 @@
+---
+import type { FlowStep } from '../../../data/flows/types'
+import VideoGenerator from '../app-video/VideoGenerator.astro'
+import VideoHistory from '../app-video/VideoHistory.astro'
+import { focusRoot, sceneState } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = sceneState(step)
+const pickerOpen = step.window.isToolPickerOpen === true
+---
+
+<div class="tour-screen relative" data-base data-render="features/studio/Studio.tsx#Studio" data-tool-picker-open={pickerOpen ? '' : undefined} {...focusRoot(step)}>
+  <VideoGenerator step={step} state={state} action="generate" />
+  <VideoHistory step={step} state={state} />
+</div>

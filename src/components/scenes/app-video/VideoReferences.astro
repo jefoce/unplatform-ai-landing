@@ -1,0 +1,163 @@
+---
+// App sources: src/features/generator/panel/ModeTabs.tsx,
+// src/features/generator/references/ReferencesGrid.tsx,
+// src/features/generator/references/ReferenceCounters.tsx,
+// src/features/generator/references/AddReferenceTile.tsx,
+// src/features/generator/frames/FrameSlotCard.tsx.
+import { Image as ImageIcon, Plus } from 'lucide-react'
+import { cn } from '@/lib/cn'
+
+import type { FlowStep } from '../../../data/flows/types'
+import { generatorTabs, tourMedia, videoPreset } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+import type { SceneState } from '../shared'
+import { ico, referenceCounters, segmented } from '../render'
+import RefThumb from './RefThumb.astro'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+}
+
+const { step, state } = Astro.props
+const focus = (id: string) => step ? focusProps(step, id) : {}
+const tab = state?.tab ?? 'references'
+const refs = step && step.window.references === null ? { image: 0, video: 0, audio: 0 } : (step?.window.references ?? { image: 2, video: 0, audio: 0 })
+const frameCount = step?.window.references?.image ?? 0
+const pending = step?.window.referencesPending ?? 0
+const tabs = segmented(generatorTabs, tab, 'md')
+const thumbClass = 'pointer-events-none absolute inset-0 size-full rounded-[inherit] bg-scrim/40 object-cover'
+const frames = [
+  { id: 'start-frame', label: 'Start frame', media: tourMedia.snowboard, hasMedia: frameCount >= 1 },
+  { id: 'end-frame', label: 'End frame', media: tourMedia.cabin, hasMedia: frameCount >= 2 },
+] as const
+---
+
+<div class="mb-4 block" data-region="references" data-src="features/generator/panel/ModeTabs.tsx:50">
+  <div class="mb-4 tour-focus" {...focus('tabs')}>
+    <Fragment set:html={tabs} />
+  </div>
+
+  {tab === 'references' ? (
+    <div
+      class="min-h-36 concentric glass-control p-4 [--inset:1rem] [--r-outer:calc(var(--radius-panel)-0.5rem)]"
+      data-src="features/generator/references/ReferencesGrid.tsx:117"
+      {...focus('references')}
+    >
+      <div
+        class="mb-4 flex w-full items-center px-1.5"
+            data-src="features/generator/references/ReferenceCounters.tsx:25"
+            {...focus('reference-counts')}
+          >
+            <Fragment set:html={referenceCounters(refs, videoPreset, null)} />
+          </div>
+          <div
+            class="grid grid-cols-4 justify-center gap-2"
+            data-src="features/shared/references/ReferenceTileList.tsx:47"
+          >
+            <button
+              type="button"
+              aria-label="Add references"
+              class="flex aspect-square items-center justify-center concentric glass-control text-fg-2 hover:bg-hover-strong"
+              data-src="features/generator/references/AddReferenceTile.tsx:16"
+              {...focus('reference-add')}
+            >
+              <Fragment set:html={ico(Plus, 18)} />
+            </button>
+            {Array.from({ length: refs.image }).map((_, index) => (
+              <div
+                class="aspect-square"
+                data-src="features/generator/references/SortableReference.tsx:43"
+              >
+                <div
+                  class={cn(
+                    'group relative cursor-grab rounded-control active:cursor-grabbing',
+                    'aspect-square',
+                  )}
+                  data-src="features/generator/references/ReferenceThumb.tsx:108"
+                >
+                  <div
+                    class={cn(
+                      'absolute inset-0 overflow-hidden rounded-[inherit]',
+                      'bg-surface-2 ring-1 ring-white/10 ring-inset',
+                    )}
+                    data-src="features/generator/references/ReferenceThumbBody.tsx:55"
+                  >
+                    {step ? (
+                      <img
+                        class="pointer-events-none absolute inset-0 size-full rounded-[inherit] bg-scrim/40 object-cover"
+                        data-src="features/generator/references/ReferenceThumbBody.tsx:65"
+                        src={index === 0 ? tourMedia.snowboard.src : tourMedia.cabin.src}
+                        width={640}
+                        height={index === 0 ? 356 : 277}
+                        alt=""
+                        loading="lazy"
+                      />
+                    ) : (
+                      <RefThumb index={index === 0 ? 0 : 1} class={thumbClass} />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {Array.from({ length: pending }).map(() => (
+              <span class="tour-skeleton aspect-square animate-pulse rounded-xl bg-surface-2/70" />
+            ))}
+          </div>
+    </div>
+  ) : tab === 'frames' ? (
+    <div class="mb-4 concentric glass-control p-1" data-src="features/generator/frames/FrameSlots.tsx:42" {...focus('frames')}>
+      <div
+        class="grid grid-cols-2 gap-1 [--inset:0.25rem] [--r-outer:calc(var(--radius-panel)-0.5rem)]"
+        data-src="features/generator/frames/FrameSlots.tsx:43"
+      >
+        {frames.map((frame) => (
+          <div
+            class="group relative h-34 w-full concentric border border-line glass-control p-2"
+            data-src="features/generator/frames/FrameSlotCard.tsx:35"
+            {...focus(frame.id)}
+          >
+            <div
+              class="relative size-full overflow-hidden concentric [--inset:0.5rem] [--r-outer:calc(var(--radius-panel)-0.75rem)]"
+              data-src="features/generator/frames/FrameSlotCard.tsx:40"
+            >
+              {frame.hasMedia ? (
+                <img
+                  class="pointer-events-none absolute inset-0 size-full rounded-[inherit] bg-scrim/40 object-contain"
+                  src={frame.media.src}
+                  width={frame.media.width}
+                  height={frame.media.height}
+                  alt={frame.label}
+                  loading="lazy"
+                  data-src="features/generator/frames/FrameSlotCard.tsx:58"
+                />
+              ) : (
+                <>
+                  <div
+                    data-center-content
+                    class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2"
+                    data-src="features/generator/frames/FrameSlotCard.tsx:83"
+                  >
+                    <span
+                      class="flex size-10 items-center justify-center rounded-full bg-surface-2 text-fg-2 mix-blend-luminosity shadow-empty-icon"
+                      data-src="features/generator/frames/FrameSlotCard.tsx:85"
+                    >
+                      <Fragment set:html={ico(ImageIcon, 16)} />
+                    </span>
+                    <span class="cursor-default text-sm font-medium text-fg-2" data-src="features/generator/frames/FrameSlotCard.tsx:88">{frame.label}</span>
+                  </div>
+                  <span
+                    class="pointer-events-none absolute top-0 right-0 concentric bg-surface-2 px-1.5 py-1 text-3xs font-normal text-fg-2"
+                    data-src="features/generator/frames/FrameSlotCard.tsx:90"
+                  >
+                    Optional
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : null}
+</div>

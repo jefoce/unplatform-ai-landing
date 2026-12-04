@@ -1,0 +1,164 @@
+---
+// App sources: src/features/generator/model/ModelPickerTrigger.tsx,
+// src/features/generator/options/DurationPopover.tsx,
+// src/features/generator/options/AspectRatioPopover.tsx,
+// src/features/generator/options/ResolutionPopover.tsx.
+import { Activity, AudioLines, Check, ChevronRight, ImageUp, RefreshCw, Scissors, Sparkles } from 'lucide-react'
+
+import { VIDEO_PRESETS } from '@/core/presets'
+import type { FlowStep } from '../../../data/flows/types'
+import { modelLabel, panelToolCopy, videoPreset } from '../../../data/flows/window'
+import { mapViewportUnits } from '../../../lib/app-viewport'
+import { focusProps } from '../shared'
+import type { SceneState } from '../shared'
+import { aspectTrigger, durationTrigger, ico, resolutionTrigger, toolSettingsTrigger } from '../render'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+}
+
+const { step } = Astro.props
+const focus = (id: string) => step ? focusProps(step, id) : {}
+const settings = step?.window.settings ?? []
+const duration = settings.find((value) => /^\d+s$/.test(value)) ?? `${videoPreset.duration.default}s`
+const aspect = settings.find((value) => /^\d+:\d+$/.test(value)) ?? videoPreset.defaultAspectRatio
+const resolution = settings.find((value) => /^\d+p$/.test(value)) ?? videoPreset.defaultResolution
+const model = step?.window.model ?? videoPreset.title
+const tool = step?.window.toolMode
+const isToolPickerOpen = step?.window.isToolPickerOpen === true
+const modelTitle = tool ? panelToolCopy[tool.kind].label : model
+const toolRows = [
+  { kind: 'upscale', icon: ImageUp },
+  { kind: 'remove_background', icon: Scissors },
+  { kind: 'smooth_motion', icon: Activity },
+] as const
+const modelRows = VIDEO_PRESETS.map((preset) => {
+  return {
+    id: preset.id,
+    title: preset.title,
+    icon: preset.icon === 'audio-lines' ? AudioLines : Sparkles,
+    selected: preset.title === model,
+  }
+})
+---
+
+<div class="relative mt-4 tour-focus" data-region="generate">
+  <button
+    type="button"
+    class="flex w-full items-center justify-between rounded-xl glass-control px-4 py-3 text-left hover:bg-hover-strong"
+    data-src="features/generator/model/ModelPickerTrigger.tsx:59"
+    {...focus('model')}
+  >
+    <span class="flex flex-col" data-src="features/generator/model/ModelPickerTrigger.tsx:61">
+      <span class="flex items-center gap-2 text-xs text-fg-2" data-src="features/generator/model/ModelPickerTrigger.tsx:62">
+        {tool ? 'Tool' : modelLabel}
+      </span>
+      <span class="flex items-center gap-1.5 text-sm font-medium" data-src="features/generator/model/ModelPickerTrigger.tsx:66">
+        {modelTitle}
+      </span>
+    </span>
+    <Fragment set:html={ico(ChevronRight, 16, 'text-fg-2')} />
+  </button>
+
+  {isToolPickerOpen && (
+    <div
+      class={mapViewportUnits('tour-popover-panel absolute left-full top-0 z-50 ml-3 flex max-h-[min(70vh,var(--radix-popover-content-available-height))] w-80 flex-col gap-1 rounded-popover border-0 p-2 text-fg shadow-float outline-none glass [--glass-tint:var(--color-solid-overlay)]')}
+      data-src="features/generator/model/ModelPickerContent.tsx:43"
+      data-render="features/generator/model/ModelPickerContent.tsx#ModelPickerContent"
+      {...focus('tool-picker')}
+    >
+      <div class="relative shrink-0" data-src="features/generator/model/ModelPickerContent.tsx:47">
+        <input
+          type="text"
+          placeholder="Search..."
+          aria-label="Search models"
+          class="h-9 w-full rounded-control border border-line glass-control px-3 pr-9 text-sm text-fg outline-none placeholder:text-fg-2 disabled:opacity-50 aria-invalid:border-danger/60"
+          data-src="features/generator/model/ModelPickerContent.tsx:48"
+        />
+        <button
+          type="button"
+          aria-label="Refresh models"
+          class="absolute top-1 right-1 flex size-7 items-center justify-center rounded-chip text-fg-2 transition hover:bg-hover hover:text-fg"
+        >
+          <Fragment set:html={ico(RefreshCw, 14)} />
+        </button>
+      </div>
+      <div
+        class="@container min-h-0 flex-1 space-y-1 overflow-y-auto"
+        data-src="features/generator/model/ModelPickerContent.tsx:58"
+      >
+        <div class="space-y-1" data-src="features/generator/model/ModelGroupList.tsx:27">
+          <p class="px-2 pt-1 text-xs font-semibold text-fg-2" data-src="features/generator/model/ModelGroupList.tsx:28">
+            Tools
+          </p>
+          {toolRows.map((row) => (
+            <button
+              type="button"
+              data-tool-picker-row={row.kind}
+              class="flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-hover-strong"
+              {...focus(`tool-${row.kind}`)}
+            >
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-fg-2" data-model-icon>
+                <Fragment set:html={ico(row.icon, 18)} />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex w-full items-center gap-2">
+                  <span
+                    class="min-w-0 truncate text-sm font-medium whitespace-nowrap"
+                    data-src="features/generator/model/ModelToolRow.tsx:49"
+                  >
+                    {panelToolCopy[row.kind].label}
+                  </span>
+                </span>
+                <span
+                  class="mt-1 line-clamp-2 text-xs text-fg-2"
+                  data-src="features/generator/model/ModelDescription.tsx:14"
+                >
+                  {panelToolCopy[row.kind].description}
+                </span>
+              </span>
+              <span class="flex size-3.5 shrink-0 items-center justify-center">
+                <Fragment set:html={ico(Check, 14, 'text-accent invisible')} />
+              </span>
+            </button>
+          ))}
+        </div>
+        <div class="space-y-1">
+          <p class="px-2 pt-1 text-xs font-semibold text-fg-2">OpenRouter</p>
+          {modelRows.map((row) => (
+            <button
+              type="button"
+              data-demo-model={row.id}
+              class={`flex w-full items-center gap-3 rounded-control p-2 text-left hover:bg-hover-strong ${row.selected ? 'bg-hover-strong' : ''}`}
+            >
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-fg-2" data-model-icon>
+                <Fragment set:html={ico(row.icon, 18)} />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex w-full items-center gap-2">
+                  <span class="min-w-0 truncate text-sm font-medium whitespace-nowrap">{row.title}</span>
+                </span>
+              </span>
+              <span class="flex size-3.5 shrink-0 items-center justify-center">
+                <Fragment set:html={ico(Check, 14, row.selected ? 'text-accent' : 'text-accent invisible')} />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {tool ? (
+    <div class="mt-2 flex gap-2" data-video-tool-settings data-src="features/generator/panel/VideoToolSettings.tsx:121" {...focus('tool-settings')}>
+      <Fragment set:html={toolSettingsTrigger(panelToolCopy[tool.kind].optionLabel, panelToolCopy[tool.kind].optionValue, focus('tool-option'))} />
+    </div>
+  ) : (
+  <div class="mt-2 flex gap-2" data-src="features/generator/panel/SettingsRow.tsx:10" {...focus('settings')}>
+    <Fragment set:html={durationTrigger(duration, focus('setting-duration'))} />
+    <Fragment set:html={aspectTrigger(aspect, focus('setting-aspect'))} />
+    <Fragment set:html={resolutionTrigger(resolution, focus('setting-resolution'))} />
+  </div>
+  )}
+</div>

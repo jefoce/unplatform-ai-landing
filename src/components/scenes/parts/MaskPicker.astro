@@ -1,0 +1,58 @@
+---
+/*
+ * Embedded picker body for the mask editor, PickerBody variant="embedded" from
+ * PickerBody.tsx / PickerTabs.tsx / UploadsGrid.tsx at 24deb5a5.
+ */
+import { CloudUpload, Plus, X } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { PICKER_GRID_CLASSES } from '@/features/media-picker/tiles/tile-classes'
+import type { FlowStep } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { ico, mediaTilePreview } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const uploads = [tourMedia.snowboard, tourMedia.cabin]
+---
+
+<div
+  class="flex min-h-0 flex-1 flex-col"
+  data-render="features/media-picker/picker/PickerBody.tsx#PickerBody"
+>
+  <div class="flex h-12 shrink-0 items-center gap-2 rounded-xl glass px-2" {...focusProps(step, 'picker-tabs')}>
+    <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+      <span data-text class="inline-flex h-9 shrink-0 items-center rounded-lg bg-fg px-4 text-xs font-medium text-page">Uploads</span>
+      <span data-text class="inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-xs font-medium text-fg">Generations</span>
+      <span data-text class="inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-xs font-medium text-fg">Liked</span>
+      <span data-text class="flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-xs text-fg-2">
+        <Fragment set:html={ico(Plus, 16)} /> Add folder
+      </span>
+    </div>
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full text-fg-2">
+      <Fragment set:html={ico(X, 14)} />
+    </span>
+  </div>
+
+  <div class="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl glass-control">
+    <div class="flex h-14 shrink-0 items-center px-4 text-sm font-medium text-fg-2">Uploads</div>
+    <div class={cn('overflow-y-auto', PICKER_GRID_CLASSES)}>
+      <div class="relative aspect-square rounded-lg border border-line glass-control" {...focusProps(step, 'tile-upload')}>
+        <span class="flex size-full flex-col items-center justify-center gap-2 rounded-lg text-xs font-medium text-fg-2">
+          <span class="flex size-10 items-center justify-center rounded-full bg-surface-2">
+            <Fragment set:html={ico(CloudUpload, 20)} />
+          </span>
+          <span data-text>Upload file</span>
+        </span>
+      </div>
+      {uploads.map((media) => (
+        <div class="group relative aspect-square overflow-hidden rounded-lg border border-line bg-surface">
+          <Fragment set:html={mediaTilePreview(media.src)} />
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

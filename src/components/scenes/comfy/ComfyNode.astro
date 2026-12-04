@@ -1,0 +1,71 @@
+---
+/*
+ * ComfyUI node card: dark fill, title bar, socket rows and widget values.
+ * Geometry and slot colours come from ./graphs.ts.
+ */
+import type { ComfyNodeSpec } from './graphs'
+import { comfyNodeHeight, comfySlotColor } from './graphs'
+
+interface Props {
+  node: ComfyNodeSpec
+  focus?: string
+}
+
+const { node, focus } = Astro.props
+const height = comfyNodeHeight(node)
+const rows = Math.max(node.inputs.length, node.outputs.length)
+const isTarget = focus === node.id
+const isUpai = node.title.startsWith('UPAI') || node.count !== undefined
+---
+
+<div
+  class="comfy-node"
+  data-focus-id={node.id}
+  data-focus-target={isTarget ? node.id : undefined}
+  data-upai={isUpai ? 'true' : undefined}
+  style={`--nx:${node.x};--ny:${node.y};--nw:${node.width};--nh:${height}`}
+>
+  <div class="comfy-node-bar">
+    <span class="comfy-collapse" aria-hidden="true"></span>
+    <span class="comfy-node-title">{node.title}</span>
+    {node.count !== undefined && <span class="comfy-node-count">{node.count}</span>}
+    {node.badge && <span class="comfy-node-badge">{node.badge}</span>}
+  </div>
+  <div class="comfy-node-body">
+    {Array.from({ length: rows }, (_, index) => {
+      const input = node.inputs[index]
+      const output = node.outputs[index]
+      return (
+        <div class="comfy-row">
+          {input && (
+            <>
+              <span class="comfy-socket comfy-socket-in" style={`background-color:${comfySlotColor(input.type)}`} aria-hidden="true"></span>
+              <span class="comfy-in">{input.label}</span>
+            </>
+          )}
+          {output && (
+            <>
+              <span class="comfy-out">{output.label}</span>
+              <span class="comfy-socket comfy-socket-out" style={`background-color:${comfySlotColor(output.type)}`} aria-hidden="true"></span>
+            </>
+          )}
+        </div>
+      )
+    })}
+    {node.widgets.map((item) => (
+      <div class="comfy-widget">
+        <span class="comfy-widget-label">{item.label}</span>
+        <span class="comfy-widget-value">{item.value}</span>
+      </div>
+    ))}
+  </div>
+  {node.publish && (
+        <span
+          class="comfy-publish"
+          data-focus-id="publish"
+          data-focus-target={focus === 'publish' ? 'publish' : undefined}
+        >
+          Publish workflow
+        </span>
+      )}
+</div>

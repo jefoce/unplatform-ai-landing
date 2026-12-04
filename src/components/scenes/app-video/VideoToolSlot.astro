@@ -1,0 +1,59 @@
+---
+// App sources: src/features/generator/panel/VideoToolMode.tsx,
+// src/features/image-generator/ToolBarInput.tsx and ToolInputVersionBadge.tsx
+// in VideoGen at 24deb5a5.
+import { X } from 'lucide-react'
+
+import type { FlowStep } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { ico } from '../render'
+import { buttonClass, focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const thumb = tourMedia.snowboard
+---
+
+<div class="mb-4" data-src="features/generator/panel/VideoToolMode.tsx:46">
+  <div
+    data-tool-bar-input
+    class="flex h-22 w-full items-center gap-3 rounded-card p-2 glass-control"
+    data-src="features/image-generator/ToolBarInput.tsx:79"
+    {...focusProps(step, 'tool-input')}
+  >
+    <span class="relative size-16 shrink-0" data-src="features/image-generator/ToolBarInput.tsx:80">
+      <img
+        src={thumb.src}
+        alt=""
+        width={thumb.width}
+        height={thumb.height}
+        loading="lazy"
+        class="size-16 shrink-0 rounded-control object-cover"
+        data-src="features/image-generator/ToolBarInput.tsx:72"
+      />
+      <span
+        class="absolute right-1 bottom-1 z-20 h-5 bg-vignette px-1.5 text-xxs text-fg tabular-nums"
+        data-src="features/image-generator/ToolInputVersionBadge.tsx:12"
+      >
+        V1
+      </span>
+    </span>
+    <span class="min-w-0 flex-1" data-src="features/image-generator/ToolBarInput.tsx:84">
+      <span class="block truncate text-sm" data-src="features/image-generator/ToolBarInput.tsx:85">
+        snowboard-trick.mp4
+      </span>
+    </span>
+    <button type="button" class={buttonClass('ghost', 'sm')}>Replace</button>
+    <button
+      type="button"
+      aria-label="Remove input"
+      class="flex size-7 items-center justify-center rounded-chip text-fg-2 hover:bg-hover-strong"
+      data-src="features/image-generator/ToolBarInput.tsx:92"
+    >
+      <Fragment set:html={ico(X, 14)} />
+    </button>
+  </div>
+</div>

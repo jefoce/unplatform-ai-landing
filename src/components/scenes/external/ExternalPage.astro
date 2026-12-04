@@ -1,0 +1,22 @@
+---
+/*
+ * One plain box for an external site, from the 3.1 pattern. The small site
+ * caption makes it read as an illustration, not a fake page.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { focusRoot } from '../shared'
+
+interface Props {
+  step: FlowStep
+  site: string
+}
+
+const { step, site } = Astro.props
+---
+
+<div class="tour-plain-scene tour-ext" {...focusRoot(step)}>
+  <p data-text class="tour-ext-site">{site}</p>
+  <div class="tour-ext-page">
+    <slot />
+  </div>
+</div>

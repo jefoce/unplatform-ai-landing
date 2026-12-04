@@ -1,0 +1,61 @@
+---
+import ServiceLogo from './ServiceLogo.astro'
+import { captionLabel, flowStepsLabel, needLabel } from '../data/flows'
+import type { Flow } from '../data/flows/types'
+
+interface Props {
+  topic: string
+  flow: Flow
+  isVisible: boolean
+}
+
+const { topic, flow, isVisible } = Astro.props
+---
+
+<div class="flow-side" data-side data-topic={topic} data-flow={flow.slug} hidden={!isVisible}>
+  <div class="flow-head">
+    <p class:list={['flow-need', flow.steps[0]?.need ? '' : 'is-blank']} data-need>
+      <span class="flow-need-label">{needLabel}</span>
+      <span data-need-value>{flow.steps[0]?.need}</span>
+    </p>
+    <p class="flow-time">{flow.time}</p>
+  </div>
+
+  <nav class="tour-rail" aria-label={flowStepsLabel(flow.label)}>
+    <span class="tour-track"></span>
+    <span class="tour-fill" data-fill></span>
+    <ol class="tour-list" data-list>
+      {flow.steps.map((step, index) => (
+        <li class="tour-item">
+          <button
+            type="button"
+            class="tour-step"
+            data-step
+            data-cap={step.caption}
+            data-need={step.need}
+            aria-current={index === 0 ? 'step' : undefined}
+          >
+            <span class="tour-step-dot"></span>
+            <span class="tour-step-label">
+              <span class="tour-step-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {step.logo ? <ServiceLogo name={step.logo} /> : null}
+              {step.label}
+              {step.shortcut ? (
+                <kbd class="tour-step-key" aria-hidden="true">{step.shortcut}</kbd>
+              ) : null}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="tour-caption" role="group" aria-label={captionLabel}>
+    <p class="tour-caption-text" aria-hidden="true">
+      <span data-typed></span>
+    </p>
+    <p class="tour-sr" data-full>{flow.steps[0]?.caption}</p>
+  </div>
+</div>

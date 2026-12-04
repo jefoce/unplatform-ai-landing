@@ -1,0 +1,88 @@
+---
+import { cropForScreen, tourWindowTitle } from '../data/flows/window'
+import type { FlowStep } from '../data/flows/types'
+import { sceneForStep, sceneKind, sceneNameForStep, stepHasOverlay } from './scenes/registry'
+import SceneBase from './scenes/SceneBase.astro'
+
+interface Props {
+  steps: FlowStep[]
+}
+
+const { steps } = Astro.props
+---
+
+{steps.map((step, index) => {
+  const Scene = sceneForStep(step)
+  const isApp = sceneKind(step) === 'app'
+  const crop = cropForScreen(step.screen)
+  return (
+    <div
+      class="tour-slide"
+      data-slide
+      data-screen={step.screen}
+      data-label={step.label}
+      data-app={isApp ? 'true' : undefined}
+      data-kind={step.kind ?? 'video'}
+      data-scene={isApp ? sceneNameForStep(step) : undefined}
+      data-hold={step.isHold ? 'true' : undefined}
+      data-base-change={step.baseChange}
+      data-crop-x={crop.x}
+      data-crop-y={crop.y}
+      data-crop-w={crop.width}
+      data-crop-h={crop.height}
+      hidden={index > 0}
+    >
+      <div class="tour-zoom-layer" data-zoom>
+        <svg
+          class="tour-ring"
+          data-ring
+          aria-hidden="true"
+          preserveAspectRatio="none"
+          data-render="components/FocusRing.astro#FocusRing"
+        >
+          <rect
+            class="tour-ring-rect"
+            data-ring-rect
+            fill="none"
+            stroke-width="2"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <div class="tour-zoom-content" data-zoom-content>
+          {isApp && (
+            <div class="tour-chrome" aria-hidden="true" data-render="components/TourShell.astro#TourChrome">
+              <span class="tour-chrome-dots"><i></i><i></i><i></i></span>
+              <span class="tour-chrome-title">{tourWindowTitle}</span>
+            </div>
+          )}
+          {isApp ? (
+            <>
+              {stepHasOverlay(step) && (
+                <div
+                  class="absolute inset-0 flex isolate"
+                  aria-hidden="true"
+                  data-render="features/studio/Studio.tsx#Studio"
+                >
+                  <SceneBase step={step} />
+                </div>
+              )}
+              {stepHasOverlay(step) ? (
+                <div class="absolute inset-0 flex flex-col z-50 pointer-events-none" data-overlay>
+                  <Scene step={step} />
+                </div>
+              ) : (
+                <Scene step={step} />
+              )}
+            </>
+          ) : (
+            <div class="tour-plain">
+              <div class="tour-plain-box">
+                <Scene step={step} />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+})}

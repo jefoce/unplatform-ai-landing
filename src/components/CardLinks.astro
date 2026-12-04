@@ -1,0 +1,32 @@
+---
+import { Star } from 'lucide-react'
+import { projectLinksLabel, repoUrl, socialLinks } from '../content/site'
+import { loadStars } from '../lib/release'
+import { ico } from './scenes/render'
+
+const stars = await loadStars()
+
+/** Plain number to 999, then one decimal with a k. */
+const starCount = (count: number): string => {
+  if (count < 1000) return String(count)
+  return `${(count / 1000).toFixed(1).replace(/\.0$/, '')}k`
+}
+---
+
+<nav class="card-links" aria-label={projectLinksLabel}>
+  {socialLinks.map((link) => (
+    <a href={link.href} rel="noopener">
+      {link.href === repoUrl ? (
+        <>
+          <span class="card-link-stars">
+            <Fragment set:html={ico(Star, 14)} />
+            {stars !== null && <span>{starCount(stars)}</span>}
+          </span>{' '}
+          {link.label}
+        </>
+      ) : (
+        link.label
+      )}
+    </a>
+  ))}
+</nav>

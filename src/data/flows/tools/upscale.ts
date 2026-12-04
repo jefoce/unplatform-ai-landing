@@ -1,0 +1,173 @@
+/*
+ * Source: VideoGen/src/features/tools/upscale-panel.tsx, upscale-targets.tsx,
+ * model-select.tsx, version-rule.ts and tools-menu.tsx at 24deb5a5.
+ * Tiers are Fast, Quality and Anime. A 2x version offers only 2x.
+ */
+import type { Flow } from '../types'
+import {
+  imagePreset,
+  imagePrice,
+  imageSettings,
+  popoverCrop,
+  previewCopy,
+  upscaleCopy,
+  withCrop,
+} from '../window'
+import resultAvif1x from '../../../assets/flows/upscale-find-version-result-1x.avif'
+import resultAvif2x from '../../../assets/flows/upscale-find-version-result-2x.avif'
+import resultWebp1x from '../../../assets/flows/upscale-find-version-result-1x.webp'
+import resultWebp2x from '../../../assets/flows/upscale-find-version-result-2x.webp'
+
+const result = {
+  avifSrcSet: `${resultAvif1x.src} 1x, ${resultAvif2x.src} 2x`,
+  webpSrcSet: `${resultWebp1x.src} 1x, ${resultWebp2x.src} 2x`,
+  src: resultWebp1x.src,
+  width: resultWebp1x.width,
+  height: resultWebp1x.height,
+  alt: 'A snowboarder carving through powder at golden hour',
+}
+
+const base = {
+  model: imagePreset.title,
+  price: imagePrice(imagePreset),
+  prompt: 'A snowboarder carves fresh powder at sunrise.',
+  settings: imageSettings,
+  references: null,
+  listPrice: null,
+  discount: null,
+  progress: null,
+  preview: { versions: [previewCopy.versions[0]], version: 1 },
+}
+
+export const upscale: Flow = {
+  slug: 'upscale',
+  label: 'Upscale',
+  time: 'about 2 minutes',
+  verifiedAgainst: '24deb5a5',
+  steps: [
+    withCrop({
+      id: 'open-preview',
+      label: 'Open the preview',
+      need: 'Built-in models',
+      caption: 'Open a finished image. The stage carries the Tools control.',
+      region: 'window',
+      screen: 'app',
+      kind: 'image',
+      scene: 'preview',
+      focus: 'stage',
+      window: { ...base },
+    }),
+    withCrop({
+      id: 'open-tools',
+      label: 'Open Tools',
+      need: 'Built-in models',
+      caption: 'Press Tools on the stage, then pick Upscale from the menu.',
+      region: 'window',
+      screen: 'app',
+      kind: 'image',
+      scene: 'tools-menu',
+      focus: 'tools-menu',
+      window: { ...base },
+    }),
+    withCrop({
+      id: 'pick-tier',
+      label: 'Pick a tier',
+      need: 'Built-in models',
+      caption: 'Fast is the smallest model. Quality and Anime trade size for detail.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'upscale-popover',
+      window: { ...base, upscale: { scale: 2, tier: 'quality', isTierOpen: true } },
+    }),
+    withCrop({
+      id: 'pick-2x',
+      label: 'Pick 2x',
+      need: 'Built-in models',
+      caption: 'Pick 2x. The panel shows the result size before the run.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'upscale-popover',
+      window: { ...base, upscale: { scale: 2, tier: 'quality' } },
+    }),
+    withCrop({
+      id: 'pick-4x',
+      label: 'Pick 4x',
+      need: 'Built-in models',
+      caption: 'Pick 4x for four times the source size.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'upscale-popover',
+      window: { ...base, upscale: { scale: 4, tier: 'quality' } },
+    }),
+    withCrop({
+      id: 'capped-2x',
+      label: 'Stop at 4x in total',
+      need: 'Built-in models',
+      caption: 'A 2x version offers only 2x, so the run lands at 4x in total.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'upscale-popover',
+      window: {
+        ...base,
+        upscale: { scale: 2, tier: 'quality', isCapped: true },
+        preview: { versions: [previewCopy.versions[0], previewCopy.versions[1]], version: 2 },
+      },
+    }),
+    withCrop({
+      id: 'run-upscale',
+      label: 'Press Upscale',
+      need: 'Built-in models',
+      caption: `Press ${upscaleCopy.run}. The button shows a spinner until the new version is ready.`,
+      region: 'window',
+      screen: 'app',
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'run',
+      window: { ...base, upscale: { scale: 4, tier: 'quality', isRunning: true } },
+    }),
+    withCrop({
+      id: 'find-version',
+      label: 'Find the version',
+      need: 'Built-in models',
+      caption: `${previewCopy.versions[1]} joins the versions list. The record keeps the source.`,
+      region: 'window',
+      screen: 'app',
+      kind: 'image',
+      scene: 'preview',
+      focus: 'versions',
+      result,
+      window: {
+        ...base,
+        preview: { versions: [previewCopy.versions[0], previewCopy.versions[1]], version: 2 },
+      },
+    }),
+    withCrop({
+      id: 'see-row',
+      baseChange: 'versions',
+      label: 'See the versions',
+      need: 'Built-in models',
+      caption: 'The history row lists both versions of the record.',
+      region: 'feed',
+      screen: 'app',
+      kind: 'image',
+      scene: 'generator',
+      focus: 'card',
+      window: {
+        ...base,
+        preview: { versions: [previewCopy.versions[0], previewCopy.versions[1]], version: 2 },
+      },
+    }),
+  ],
+}

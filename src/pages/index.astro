@@ -1,0 +1,78 @@
+---
+import ComfyBlock from '../components/ComfyBlock.astro'
+import Faq from '../components/Faq.astro'
+import FlowsSection from '../components/FlowsSection.astro'
+import Footer from '../components/Footer.astro'
+import Hero from '../components/Hero.astro'
+import Releases from '../components/Releases.astro'
+import WordField from '../components/WordField.astro'
+import { appName, description, ogTitle } from '../content/site'
+import '../styles/fonts.css'
+import '../styles/global.css'
+import '../styles/hero.css'
+import '../styles/strip.css'
+import '../styles/words.css'
+import '../styles/shimmer.css'
+import '../styles/flows.css'
+import '../styles/blocks.css'
+import tourCss from '../styles/tour.css?url'
+
+const ogImage = new URL('/og.png', Astro.site).href
+---
+
+<!doctype html>
+<html lang="en" data-glass="full" data-os="other">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#265c1c" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/app/icon/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/app/icon/icon.png" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-100-900.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{ogTitle}</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={appName} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={description} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body class="hero-field min-h-svh">
+    <a href="#download" class="skip-link">Skip to download</a>
+
+    <main>
+      <section id="download" class="word-host">
+        <WordField />
+        <Hero />
+      </section>
+
+      <Releases />
+
+      <FlowsSection tourCss={tourCss} />
+
+      <ComfyBlock />
+
+      <Faq />
+    </main>
+
+    <Footer />
+
+    <script src="../scripts/flows.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+---
+/*
+ * Simplified macOS Finder after Reveal in Finder. The app stores videos in
+ * ~/.unplatform-ai/downloads as <record id>.mp4 (VideoGen src/server/paths.ts
+ * lines 12, 31 and src/server/jobs/download-output.ts line 35).
+ */
+import { cn } from '@/lib/cn'
+import { Clock, Cloud, Download, FileText, Film, Folder, Monitor } from 'lucide-react'
+import type { FlowStep } from '../../../data/flows/types'
+import { ico } from '../render'
+import { focusProps, focusRoot } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+
+const fileId = '8f14e45f-ceea-467a-9d1b-2c3a4b5c6d7e'
+const favorites = [
+  { icon: Clock, label: 'Recents', isActive: false },
+  { icon: Monitor, label: 'Applications', isActive: false },
+  { icon: Folder, label: 'Desktop', isActive: false },
+  { icon: Folder, label: 'Documents', isActive: false },
+  { icon: Download, label: 'Downloads', isActive: true },
+]
+const iCloud = [
+  { icon: Cloud, label: 'iCloud Drive' },
+  { icon: Folder, label: 'Shared' },
+]
+const siblings = [0, 1, 2, 3, 4]
+---
+
+<div class="tour-plain-scene finder-scene" {...focusRoot(step)}>
+  <div class="finder-window">
+    <div class="finder-bar">
+      <span class="finder-lights" aria-hidden="true">
+        <i class="finder-light finder-light-close"></i>
+        <i class="finder-light finder-light-min"></i>
+        <i class="finder-light finder-light-max"></i>
+      </span>
+      <span class="finder-title">downloads</span>
+    </div>
+    <div class="finder-body">
+      <aside class="finder-side">
+        <p class="finder-side-head">Favorites</p>
+        <ul>
+          {favorites.map((item) => (
+            <li class={cn('finder-side-row', item.isActive && 'is-active')}>
+              <Fragment set:html={ico(item.icon, 12)} />
+              <span>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="finder-side-head">iCloud</p>
+        <ul>
+          {iCloud.map((item) => (
+            <li class="finder-side-row">
+              <Fragment set:html={ico(item.icon, 12)} />
+              <span>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <div class="finder-main">
+        <p class="finder-path">~/.unplatform-ai/downloads</p>
+        <div class="finder-grid">
+          <div class="finder-file is-selected" {...focusProps(step, 'revealed-file')}>
+            <span class="finder-file-icon finder-file-video">
+              <Fragment set:html={ico(Film, 22)} />
+            </span>
+            <span class="finder-file-name">{fileId}.mp4</span>
+          </div>
+          {siblings.map(() => (
+            <div class="finder-file" aria-hidden="true">
+              <span class="finder-file-icon">
+                <Fragment set:html={ico(FileText, 22)} />
+              </span>
+              <span class="finder-file-placeholder"></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

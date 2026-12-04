@@ -1,0 +1,209 @@
+---
+/*
+ * Settings modal. Mirrors src/features/settings/SettingsModal.tsx and
+ * src/ui/Modal.tsx in VideoGen at 24deb5a5: 560 wide, 85vh cap.
+ * Fields from SecretField.tsx, rows from EndpointRow.tsx and EndpointBadge.tsx.
+ */
+import { MoreHorizontal, Settings, X } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { ACCENT_DISABLED_CLASSES } from '@/ui/accent-button'
+import type { FlowStep } from '../../data/flows/types'
+import { dialogSizes } from '../../data/flows/window'
+import { ico } from './render'
+import { focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const settings = step.window.setup
+
+const ENDPOINT_TONES = {
+  ok: 'text-accent',
+  warn: 'text-warn',
+  muted: 'text-fg-3',
+} as const
+
+if (!settings) {
+  throw new Error(`settings scene needs setup for step ${step.id}`)
+}
+---
+
+<div
+  class="tour-screen relative"
+  data-render="features/settings/SettingsModal.tsx#SettingsModal"
+  {...focusRoot(step)}
+>
+  <div class="absolute inset-0 grid place-items-center p-6">
+    <div
+      class="tour-dialog flex flex-col overflow-hidden rounded-2xl border border-line-strong glass [--glass-tint:var(--color-solid-overlay)] shadow-float"
+      style={{ width: `${dialogSizes.settings.width}px`, height: `${dialogSizes.settings.height}px` }}
+      {...focusProps(step, 'settings-dialog')}
+    >
+      <header class="flex shrink-0 items-center justify-between border-b border-line px-4 py-3" {...focusProps(step, 'settings-header')}>
+        <span data-text class="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Fragment set:html={ico(Settings, 16)} />
+          Settings
+        </span>
+        <span class="grid size-7 place-items-center rounded-lg text-fg-2">
+          <Fragment set:html={ico(X, 16)} />
+        </span>
+      </header>
+      <div class="min-h-0 flex-1 overflow-y-auto p-4">
+        <section class="space-y-3" {...focusProps(step, 'settings-panel')}>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 data-text class="text-xs font-semibold tracking-wide text-fg-2 uppercase">
+                {settings.title}
+              </h3>
+              {settings.badge && (
+                <span data-text class="inline-flex h-5 items-center rounded-md border border-divider px-1.5 text-xxs font-semibold text-fg-2">
+                  {settings.badge}
+                </span>
+              )}
+            </div>
+            {settings.links && (
+              <div class="flex items-baseline gap-3">
+                {settings.links.map((link) => (
+                  <span data-text class="text-xxs font-medium text-fg-2 underline underline-offset-2">
+                    {link}
+                  </span>
+                ))}
+              </div>
+            )}
+            {settings.addLabel && (
+              <span
+                data-text
+                class="inline-flex h-8 shrink-0 items-center rounded-lg border border-line-strong bg-transparent px-3 text-xs font-semibold text-fg"
+              >
+                {settings.addLabel}
+              </span>
+            )}
+          </div>
+          {settings.description && (
+            <p data-text class="text-xxs text-fg-3">{settings.description}</p>
+          )}
+          {settings.fields && (
+            <div class="space-y-2.5" {...focusProps(step, 'settings-fields')}>
+              {settings.fields.map((field) => (
+                <label class="flex flex-col gap-1">
+                  <span data-text class="text-xs font-medium text-fg">{field.label}</span>
+                  {field.hint && <span data-text class="text-xxs text-fg-2">{field.hint}</span>}
+                  <span
+                    data-text
+                    class={cn(
+                      'flex h-9 w-full items-center rounded-lg border border-line px-3 text-sm glass-control',
+                      field.value ? 'text-fg' : 'text-fg-3',
+                    )}
+                  >
+                    {field.value ?? field.placeholder}
+                  </span>
+                  {field.note && <span data-text class="text-xxs text-fg-2">{field.note}</span>}
+                </label>
+              ))}
+              {settings.note && <p data-text class="text-xxs text-fg-2">{settings.note}</p>}
+            </div>
+          )}
+          {settings.endpoints && (
+            <div class="space-y-2" {...focusProps(step, 'settings-endpoints')}>
+              {settings.endpoints.map((endpoint) => (
+                <div data-endpoint-row class="rounded-xl border border-line">
+                  <div class="flex items-center gap-3 px-3 py-2.5">
+                    <span
+                      data-text
+                      class="flex h-6 w-10 shrink-0 items-center justify-center rounded-md bg-hover font-mono text-xxs text-fg-2"
+                    >
+                      {endpoint.badge}
+                    </span>
+                    <span class="min-w-0 flex-1 space-y-0.5">
+                      <span class="flex items-center gap-2">
+                        <span data-text class="truncate text-sm font-medium text-fg">
+                          {endpoint.label}
+                        </span>
+                        <span
+                          data-text
+                          class={cn(
+                            'inline-flex shrink-0 items-center gap-1.5 text-xs',
+                            ENDPOINT_TONES[endpoint.tone],
+                          )}
+                        >
+                          <span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+                          {endpoint.status}
+                        </span>
+                      </span>
+                      <span data-text class="block truncate text-xs text-fg-2">
+                        {endpoint.summary}
+                      </span>
+                    </span>
+                    <span
+                      class="flex size-8 shrink-0 items-center justify-center rounded-lg text-fg-2"
+                      set:html={ico(MoreHorizontal, 15)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {!settings.fields && settings.note && <p data-text class="text-xxs text-fg-2">{settings.note}</p>}
+          {settings.warning && <p data-text class="text-xxs text-danger">{settings.warning}</p>}
+          {settings.testLines && (
+            <ul class="space-y-0.5 text-xs text-fg-2" {...focusProps(step, 'settings-test')}>
+              {settings.testLines.map((line) => (
+                <li data-text>{line}</li>
+              ))}
+            </ul>
+          )}
+          {settings.panel !== 'storage' && (
+            <div class="flex items-center gap-3">
+              <span data-text class="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-fg" {...focusProps(step, 'settings-test-button')}>
+                {settings.isTesting ? 'Testing' : 'Test'}
+              </span>
+            </div>
+          )}
+          {settings.rows && (
+            <div class="space-y-2" {...focusProps(step, 'settings-rows')}>
+              {settings.rows.map((row) => (
+                <div class="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <p data-text class="truncate text-xs font-semibold text-fg">{row.title}</p>
+                    <p data-text class="text-xxs text-fg-2">{row.meta}</p>
+                  </div>
+                  <p data-text class="shrink-0 text-xxs text-fg-2">{row.state}</p>
+                  <span data-text class="inline-flex h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-fg">
+                    {row.state === 'Installed' ? 'Delete' : 'Download'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {settings.summary && (
+            <dl class="grid grid-cols-3 gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xxs" {...focusProps(step, 'settings-summary')}>
+              {settings.summary.map((item) => (
+                <div class="space-y-0.5">
+                  <dt data-text class="text-fg-3">{item.label}</dt>
+                  <dd data-text class="text-fg-2">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      </div>
+      <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-3" {...focusProps(step, 'settings-save')}>
+        <span data-text class="inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-fg-2">
+          Cancel
+        </span>
+        <span
+          data-text
+          class={
+            settings.isSaveEnabled
+              ? 'inline-flex h-8 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent'
+              : cn('inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold', ACCENT_DISABLED_CLASSES)
+          }
+        >
+          Save
+        </span>
+      </footer>
+    </div>
+  </div>
+</div>

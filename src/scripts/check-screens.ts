@@ -1,0 +1,328 @@
+/*
+ * Checks the screen contract between neighbouring tour steps.
+ * 1. Steps on one screen keep one crop.
+ * 2. An app step keeps the base of the step before it unless it lists a baseChange.
+ * 3. Every ring target resolves as itself at the centre and four inset corners.
+ * 4. The ring target of an overlay step resolves inside the overlay.
+ * Prints the transition table so a cut is easy to spot.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { wait, withPage } from '../lib/cdp.ts'
+
+interface Slide {
+  html: string
+  screen: string
+  label: string
+  kind: string
+  app: boolean
+  baseChange: string
+  crop: string
+  target: string
+  baseRun: string
+  base: string | null
+  overlay: boolean
+}
+
+interface Panel {
+  topic: string
+  slug: string
+  slides: Slide[]
+}
+
+function findElementEnd(html: string, start: number): number {
+  const tags = /<div\b[^>]*>|<\/div>/g
+  tags.lastIndex = start
+  let depth = 0
+  let match = tags.exec(html)
+  while (match !== null) {
+    if (match[0].startsWith('</')) depth -= 1
+    else if (!match[0].endsWith('/>')) depth += 1
+    if (depth === 0) return match.index + match[0].length
+    match = tags.exec(html)
+  }
+  return -1
+}
+
+function findBlocks(html: string, marker: string): string[] {
+  const blocks: string[] = []
+  let cursor = 0
+  while (cursor < html.length) {
+    const at = html.indexOf(marker, cursor)
+    if (at === -1) break
+    const start = html.lastIndexOf('<div', at)
+    if (start === -1) {
+      cursor = at + marker.length
+      continue
+    }
+    const end = findElementEnd(html, start)
+    if (end === -1) break
+    blocks.push(html.slice(start, end))
+    cursor = end
+  }
+  return blocks
+}
+
+function readHtmlFiles(dir: string): string[] {
+  const files: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) files.push(...readHtmlFiles(path))
+    else if (entry.name.endsWith('.html')) files.push(path)
+  }
+  return files
+}
+
+function baseBlock(slide: string): string | null {
+  const at = slide.search(/\sdata-base(?:\s|>)/)
+  if (at === -1) return null
+  const start = slide.lastIndexOf('<div', at)
+  if (start === -1) return null
+  const end = findElementEnd(slide, start)
+  if (end === -1) return null
+  return slide.slice(start, end)
+}
+
+function normaliseBase(html: string): string {
+  return html
+    .replace(/\sdata-focus-id="[^"]*"/g, '')
+    .replace(/\sdata-focus-target="[^"]*"/g, '')
+    .replace(/\sdata-focus="[^"]*"/g, '')
+    .replace(/\sdata-dim(?:="[^"]*")?/g, '')
+    .replace(/\sdata-base-change="[^"]*"/g, '')
+    .replace(/\sstyle="[^"]*"/g, '')
+    .replace(/\shidden(?:="[^"]*")?/g, '')
+    .replace(/\saria-current="[^"]*"/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/>\s+</g, '><')
+    .trim()
+}
+
+function readSlide(html: string): Slide {
+  const screen = /data-screen="([^"]+)"/.exec(html)?.[1] ?? ''
+  const label = /data-label="([^"]*)"/.exec(html)?.[1] ?? ''
+  const kind = /data-kind="([^"]*)"/.exec(html)?.[1] ?? 'video'
+  const app = /data-app="true"/.test(html)
+  const baseChange = /data-base-change="([^"]*)"/.exec(html)?.[1] ?? ''
+  const crop = ['x', 'y', 'w', 'h']
+    .map((key) => new RegExp(`data-crop-${key}="([^"]*)"`).exec(html)?.[1] ?? '')
+    .join(',')
+  const target = /data-focus-target="([^"]*)"/.exec(html)?.[1] ?? ''
+  const block = baseBlock(html)
+  return {
+    html,
+    screen,
+    label,
+    kind,
+    app,
+    baseChange,
+    crop,
+    target,
+    baseRun: /data-base-run="([^"]+)"/.exec(html)?.[1] ?? '',
+    base: block === null ? null : normaliseBase(block),
+    overlay: /\sdata-overlay(?:\s|>)/.test(html),
+  }
+}
+
+const fullPanelCount = 146
+let steps = 0
+let detailsTitles = 0
+let detailsTitleIssues = 0
+const failures: string[] = []
+const rows: string[] = []
+const ringSteps: { topic: string; slug: string; index: number; target: string }[] = []
+
+const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
+const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
+const WIDTH = 1440
+const HEIGHT = 900
+const IMAGE_PRESET_FILE =
+  'src/app-snapshot/core/presets/image/gemini/gemini-3.1-flash-image.ts'
+const IMAGE_PRESET_TITLE =
+  /title:\s*'([^']+)'/.exec(readFileSync(IMAGE_PRESET_FILE, 'utf8'))?.[1] ?? ''
+
+interface RingHit {
+  target: string
+  overlay: boolean
+  inside: boolean | null
+  hits: { name: string; resolved: string; hit: boolean }[]
+}
+
+const PROBE = `(() => {
+  const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
+  if (!slide) return null
+  const overlay = slide.querySelector('[data-overlay]')
+  const target = (overlay && overlay.querySelector('[data-focus-target]')) || slide.querySelector('[data-focus-target]')
+  if (!target) return null
+  target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+  const style = document.createElement('style')
+  style.textContent = '.tour-window .tour-zoom-content, .tour-window .tour-zoom-content * { pointer-events: auto !important }'
+  document.head.appendChild(style)
+  const format = (node) => {
+    if (!node) return 'null'
+    const classes = typeof node.className === 'string' && node.className !== '' ? '.' + node.className.trim().split(/\\s+/).join('.') : ''
+    return node.tagName.toLowerCase() + classes
+  }
+  const rect = target.getBoundingClientRect()
+  const points = [
+    ['centre', 0.5, 0.5],
+    ['top-left', 0.25, 0.25],
+    ['top-right', 0.75, 0.25],
+    ['bottom-left', 0.25, 0.75],
+    ['bottom-right', 0.75, 0.75],
+  ]
+  const hits = points.map(([name, fx, fy]) => {
+    const node = document.elementFromPoint(rect.left + rect.width * fx, rect.top + rect.height * fy)
+    return { name: name, resolved: format(node), hit: node === target || target.contains(node) }
+  })
+  const centreNode = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+  style.remove()
+  return {
+    target: target.getAttribute('data-focus-target') || '',
+    overlay: overlay !== null,
+    inside: overlay ? overlay.contains(centreNode) : null,
+    hits: hits,
+  }
+})()`
+
+/**
+ * Loads every flow with a ring target and asserts the target wins the hit test
+ * at the centre and at four points a quarter in from each corner.
+ */
+async function checkRingTargets(): Promise<void> {
+  if (ringSteps.length === 0) return
+  const byFlow = new Map<string, typeof ringSteps>()
+  for (const step of ringSteps) {
+    const key = `${step.topic}/${step.slug}`
+    const list = byFlow.get(key) ?? []
+    list.push(step)
+    byFlow.set(key, list)
+  }
+  const table: string[] = []
+  const failed: string[] = []
+  await withPage(CDP, async (page) => {
+    for (const [key, list] of byFlow) {
+      const [topic, slug] = key.split('/')
+      const first = list[0]
+      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.index + 1}`, WIDTH, HEIGHT)
+      await wait(700)
+      for (const step of list) {
+        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.index + 1}'`)
+        await wait(700)
+        const hit = await page.evaluate<RingHit | null>(PROBE)
+        if (hit === null) {
+          failed.push(`${key} step ${step.index + 1}: no ring target found`)
+          table.push(`| ${key} | ${step.index + 1} | ${step.target || '-'} | no target | - |`)
+          continue
+        }
+        const missed = hit.hits.filter((one) => !one.hit)
+        const inside = hit.inside !== false
+        table.push(
+          `| ${key} | ${step.index + 1} | ${hit.target || step.target || '-'} | ${missed.length === 0 ? 'all five' : missed.map((one) => `${one.name} -> ${one.resolved}`).join(', ')} | ${inside ? 'yes' : 'no'} |`,
+        )
+        for (const one of missed) {
+          failed.push(`${key} step ${step.index + 1}: ${hit.target || 'no target'} misses at ${one.name} (${one.resolved})`)
+        }
+        if (!inside) {
+          failed.push(`${key} step ${step.index + 1}: ${hit.target || 'no target'} resolves outside the overlay`)
+        }
+      }
+    }
+  })
+  console.log(`ring target check: ${ringSteps.length} steps with a target`)
+  console.log('| flow | step | ring target | missed points | inside overlay |')
+  for (const row of table) console.log(row)
+  for (const failure of failed) console.log(`fail: ${failure}`)
+  if (failed.length > 0) process.exitCode = 1
+}
+
+for (const file of readHtmlFiles('dist')) {
+  for (const block of findBlocks(readFileSync(file, 'utf8'), 'class="flow-panel"')) {
+    const topic = /data-topic="([^"]+)"/.exec(block)?.[1]
+    const slug = /data-flow="([^"]+)"/.exec(block)?.[1]
+    if (topic === undefined || slug === undefined) continue
+    const slides = findBlocks(block, 'class="tour-slide"').map(readSlide)
+    // Steps in one base run share the first step's base node, so later steps are
+    // compared against the base they borrow.
+    const sharedBases = new Map<string, string>()
+    for (const slide of slides) {
+      if (slide.baseRun && slide.base !== null) sharedBases.set(slide.baseRun, slide.base)
+    }
+    for (const slide of slides) {
+      if (slide.base === null && slide.baseRun) slide.base = sharedBases.get(slide.baseRun) ?? null
+    }
+    const panel: Panel = { topic, slug, slides }
+    panel.slides.forEach((slide, index) => {
+      steps += 1
+      const title = /class="inline-flex min-w-0 items-center gap-1\.5 truncate text-xs font-semibold text-fg"[^>]*>\s*([^<]+?)\s*</.exec(slide.html)?.[1]
+      const hasPlay =
+        /aria-label="Play video"/.test(slide.html) ||
+        /class="[^"]*bg-vignette-soft[^"]*"/.test(slide.html)
+      if (title !== undefined && IMAGE_PRESET_TITLE !== '') {
+        if (title === IMAGE_PRESET_TITLE && (hasPlay || slide.kind === 'video')) {
+          failures.push(
+            `${topic}/${slug} step ${index + 1}: a play button requires a video preset title, found ${title}`,
+          )
+        }
+        if (!hasPlay && slide.kind === 'image' && title !== IMAGE_PRESET_TITLE) {
+          failures.push(
+            `${topic}/${slug} step ${index + 1}: an image record needs the image preset title, found ${title}`,
+          )
+        }
+      }
+      if (/data-details-panel/.test(slide.html)) {
+        const titles = slide.html.match(/data-model-title/g)?.length ?? 0
+        detailsTitles += titles
+        const headers = findBlocks(slide.html, 'data-details-header')
+        let inHeader = 0
+        for (const header of headers) {
+          const count = header.match(/data-model-title/g)?.length ?? 0
+          inHeader += count
+          if (count > 0 && !/data-price-chip/.test(header)) {
+            detailsTitleIssues += count
+            failures.push(`${topic}/${slug} step ${index + 1}: the DetailsPanel title has no price chip sibling`)
+          }
+        }
+        const outside = titles - inHeader
+        if (outside > 0) {
+          detailsTitleIssues += outside
+          failures.push(`${topic}/${slug} step ${index + 1}: ${outside} preset title(s) outside the DetailsPanel header row`)
+        }
+      }
+      if (slide.target !== '') {
+        ringSteps.push({ topic, slug, index, target: slide.target })
+      }
+      if (index === 0) return
+      const before = panel.slides[index - 1]
+      const sameScreen = slide.screen === before.screen
+      const cropChange = slide.crop !== before.crop
+      const baseChange = slide.base !== before.base
+      const zooms = (slide: Slide): boolean => slide.app
+      const moved = zooms(slide) && zooms(before) && slide.target !== before.target
+      const zoom = sameScreen ? (moved ? 'move' : 'hold') : 'reset'
+      rows.push(
+        `| ${topic}/${slug} | ${index + 1} | ${before.label} -> ${slide.label} | ${slide.screen} | ${sameScreen ? 'yes' : 'no'} | ${cropChange ? 'yes' : 'no'} | ${baseChange ? 'yes' : 'no'} | ${slide.baseChange || '-'} | ${zoom} |`,
+      )
+      if (sameScreen && cropChange) {
+        failures.push(`${topic}/${slug} step ${index + 1} changes the crop on screen ${slide.screen}`)
+      }
+      if (slide.app && before.app && baseChange && slide.baseChange === '') {
+        failures.push(`${topic}/${slug} step ${index + 1} changes the base with no baseChange`)
+      }
+    })
+  }
+}
+
+console.log(`details panel title check: ${detailsTitles} titles, ${detailsTitleIssues} outside the header row`)
+console.log(`screen check: ${steps} steps checked, ${failures.length} failures`)
+console.log('| flow | step | transition | screen | same screen | crop changed | base changed | baseChange | camera |')
+console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+for (const row of rows) console.log(row)
+for (const failure of failures) console.log(`fail: ${failure}`)
+if (failures.length > 0) process.exitCode = 1
+if (steps === 0 || steps < fullPanelCount) {
+  console.log(`fail: only ${steps} steps found, expected at least ${fullPanelCount}`)
+  process.exitCode = 1
+}
+
+await checkRingTargets()

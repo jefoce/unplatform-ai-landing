@@ -1,0 +1,39 @@
+---
+import { comfyLinkLabel, comfyText, comfyTitle, providerNodeUrl } from '../content/site'
+
+const posterWidth = 1872
+const posterHeight = 1436
+---
+
+<section class="block" aria-labelledby="comfy-title">
+  <div class="block-inner">
+    <h2 id="comfy-title" class="block-title">{comfyTitle}</h2>
+    <p class="comfy-text">{comfyText}</p>
+    <a class="comfy-link" href={providerNodeUrl}>{comfyLinkLabel}</a>
+    <figure class="comfy-media">
+      <img
+        src="/app/comfy/comfy-loop-poster-2x.avif"
+        width={posterWidth}
+        height={posterHeight}
+        alt="Unplatform AI connects to ComfyUI and runs local models"
+        loading="lazy"
+        decoding="async"
+      />
+      <video
+        class="comfy-loop"
+        width={posterWidth}
+        height={posterHeight}
+        data-loop-webm="/app/comfy/comfy-loop-2x.webm"
+        data-loop-mp4="/app/comfy/comfy-loop-2x.mp4"
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+      ></video>
+    </figure>
+  </div>
+</section>
+
+<script src="../scripts/comfy-loop.ts"></script>

@@ -1,0 +1,41 @@
+---
+import { Check } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import type { FlowStep } from '../../../data/flows/types'
+import { ico } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  id: string
+  label: string
+  detail?: string
+  isChecked: boolean
+  icon?: typeof Check
+}
+
+const { step, id, label, detail, isChecked, icon } = Astro.props
+---
+
+<button
+  type="button"
+  role="radio"
+  aria-checked={isChecked}
+  data-selected={isChecked ? 'true' : undefined}
+  class={cn(
+    'flex min-h-8 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+    isChecked && 'bg-hover',
+  )}
+  {...focusProps(step, id)}
+>
+  {
+    icon !== undefined && (
+      <span class="flex size-4 shrink-0 items-center justify-center" set:html={ico(icon, 14)} />
+    )
+  }
+  <span class="flex min-w-0 flex-1 flex-col" data-src="features/tools/option-row.tsx:106">
+    <span data-text class="text-sm/5">{label}</span>
+    {detail !== undefined && <span data-text class="text-xxs text-fg-2">{detail}</span>}
+  </span>
+  <span class={cn('shrink-0 text-accent', !isChecked && 'invisible')} set:html={ico(Check, 14)} />
+</button>

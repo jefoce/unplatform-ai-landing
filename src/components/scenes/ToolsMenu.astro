@@ -1,0 +1,58 @@
+---
+/*
+ * Mirrors src/features/tools/tools-menu.tsx and tools-menu-item.tsx in VideoGen
+ * at 24deb5a5, anchored under the stage Tools control.
+ */
+import { Aperture, Eraser, Gauge, Paintbrush, Scissors, Sparkles, Wand2 } from 'lucide-react'
+import type { FlowStep } from '../../data/flows/types'
+import { toolsCopy } from '../../data/flows/window'
+import { ico } from './render'
+import { focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+
+const items = [
+  { id: 'upscale-item', label: toolsCopy.upscale, icon: Sparkles },
+  { id: 'matting-item', label: toolsCopy.matting, icon: Scissors },
+  // tools-menu.tsx, tool-menu-items.tsx: catalog order for the media kind.
+  ...(step.kind === 'video'
+    ? [{ id: 'smooth-item', label: toolsCopy.smoothMotion, icon: Gauge }]
+    : [
+        { id: 'clean-up-item', label: toolsCopy.cleanUp, icon: Eraser },
+        { id: 'restore-item', label: toolsCopy.restore, icon: Wand2 },
+        { id: 'blur-item', label: toolsCopy.blurBackground, icon: Aperture },
+        { id: 'mask-item', label: toolsCopy.mask, icon: Paintbrush },
+      ]),
+]
+---
+
+<PreviewShell step={step} isToolsOpen>
+  <div
+    role="menu"
+    aria-label={toolsCopy.label}
+    class={`absolute top-16 right-3 z-20 w-64 space-y-1 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'tools-menu')}
+  >
+    <p data-text class="px-2 pt-1 text-xxs font-medium text-fg-3" data-src="features/tools/tools-menu.tsx:24">{toolsCopy.label}</p>
+    {
+      items.map((item) => {
+        return (
+          <button
+            type="button"
+            role="menuitem"
+            data-text
+            class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-fg"
+            {...focusProps(step, item.id)}
+          >
+            <span set:html={ico(item.icon, 14)} />
+            {item.label}
+          </button>
+        )
+      })
+    }
+  </div>
+</PreviewShell>

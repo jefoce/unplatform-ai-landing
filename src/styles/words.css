@@ -1,0 +1,54 @@
+/*
+ * Decorative word field in the hero gutters. Positions, sizes and opacity
+ * come from the fixed layout in src/lib/words.ts. No JS, no motion, no filter.
+ */
+
+.word-host {
+  position: relative;
+}
+
+/* The hero shell paints above the field, so the card and screenshot stay on top. */
+.word-host > .hero-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.word-field {
+  display: none;
+}
+
+/* Below 1440 the gutters are under 208 px, too narrow for a calm field. */
+@media (min-width: 1440px) {
+  .word-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    overflow: clip;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+/* Each word is a single element. rotate and the top offset compose. */
+.word {
+  position: absolute;
+  top: calc(var(--top) * 1px);
+  color: #fff;
+  font-family: var(--font-meta);
+  font-size: calc(var(--size) * 1px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  opacity: var(--opacity);
+  white-space: nowrap;
+  rotate: var(--rot);
+}
+
+.word-left {
+  right: calc(50% + 512px + var(--gap) * 1px);
+}
+
+.word-right {
+  left: calc(50% + 512px + var(--gap) * 1px);
+}

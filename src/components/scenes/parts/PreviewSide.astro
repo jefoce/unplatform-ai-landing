@@ -1,0 +1,136 @@
+---
+import { Copy, CopyPlus, Image as ImageIcon, Trash2 } from 'lucide-react'
+import type { FlowStep } from '../../../data/flows/types'
+import { previewCopy, recordDate, tourMedia } from '../../../data/flows/window'
+import { ico, settingsMarkup } from '../render'
+import { buttonClass, focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const preview = step.window.preview ?? { versions: ['V1'], version: 1, cover: 1 }
+const versions = preview.versions
+const current = preview.version ?? 1
+const cover = preview.cover ?? 1
+const media = step.result ?? tourMedia.snowboard
+---
+
+<aside class="flex w-[320px] shrink-0 flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-page-2 p-3" data-details-panel {...focusProps(step, 'side')}>
+  <div class="flex shrink-0 items-center justify-between gap-2" data-details-header>
+    <span
+      data-text
+      data-model-title
+      class="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-fg"
+      {...focusProps(step, 'model')}
+    >
+      {step.window.model}
+    </span>
+    <span
+      data-text
+      data-price-chip
+      class="inline-flex h-6 min-w-0 items-center truncate rounded-control border border-divider bg-transparent pr-2 pl-1.5 text-xxs font-semibold text-fg"
+    >
+      {step.window.price}
+    </span>
+  </div>
+
+  <div class="flex min-h-0 flex-col">
+    <div class="flex h-6 items-center justify-between" data-src="features/history/details/DetailsPrompt.tsx:32">
+      <span data-text class="text-xs/4.5 text-fg-2" data-src="features/history/details/DetailsPrompt.tsx:33">Prompt</span>
+      <button
+        type="button"
+        aria-label="Copy prompt"
+        class="inline-flex size-6 items-center justify-center rounded-md text-fg-2"
+      >
+        <span set:html={ico(Copy, 13)} />
+      </button>
+    </div>
+    <p data-text class="line-clamp-4 pt-1 text-sm text-fg-2" {...focusProps(step, 'prompt')}>
+      {step.window.prompt}
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2" {...focusProps(step, 'settings')}>
+    <Fragment set:html={settingsMarkup(step.window.settings)} />
+  </div>
+
+  <div class="mt-1 flex min-h-0 flex-1 flex-col border-t border-divider pt-2">
+    <div class="flex items-center justify-between gap-2 px-2 pb-1">
+      <p data-text class="text-xxs font-medium tracking-wider text-fg-3 uppercase">
+        {previewCopy.versionsLabel}
+      </p>
+      <span data-text class="whitespace-nowrap text-xxs text-fg-3">{recordDate}</span>
+    </div>
+    <ol class="flex flex-col gap-0.5" {...focusProps(step, 'versions')}>
+      {
+        versions.map((label, index) => {
+          const number = index + 1
+          const isCurrent = number === current
+          const isCover = number === cover
+          return (
+            <li
+              class={`group/row flex items-center gap-1.5 rounded-lg px-2 py-1.5 ${isCover ? 'bg-hover' : ''} ${isCurrent ? 'bg-hover-strong' : ''}`}
+              data-edit-version={number}
+              data-edit-cover={isCover ? 'true' : undefined}
+              data-edit-current={isCurrent ? 'true' : undefined}
+            >
+              <span class="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-page">
+                <img
+                  src={media.src}
+                  alt=""
+                  aria-hidden="true"
+                  width={media.width}
+                  height={media.height}
+                  class="size-full object-cover"
+                />
+                <span class="absolute bottom-0.5 left-0.5 size-1.5 rounded-full bg-accent" />
+              </span>
+              <span data-text class="min-w-0 flex-1 truncate text-xs text-fg">{label}</span>
+              {isCover && <span data-text class="text-xxs text-fg-2" data-src="features/history/details/DetailsSettings.tsx:75">{previewCopy.coverLabel}</span>}
+              <button
+                type="button"
+                aria-label={`Set ${label} as cover`}
+                disabled={isCover}
+                class={buttonClass('ghost', 'sm', 'size-7 px-0')}
+              >
+                <span set:html={ico(ImageIcon, 14)} />
+              </button>
+              <button
+                type="button"
+                aria-label={`Save ${label} as a new card`}
+                class={buttonClass('ghost', 'sm', 'size-7 px-0')}
+              >
+                <span set:html={ico(CopyPlus, 14)} />
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${label}`}
+                class={buttonClass('ghost', 'sm', 'size-7 px-0 text-danger')}
+              >
+                <span set:html={ico(Trash2, 14)} />
+              </button>
+            </li>
+          )
+        })
+      }
+    </ol>
+  </div>
+
+  <div class="flex shrink-0 items-center gap-2" {...focusProps(step, 'actions')}>
+    {
+      previewCopy.actions.map((action) => {
+        return (
+          <button
+            type="button"
+            data-text
+            class={buttonClass(action.tone === 'ghost' ? 'secondary' : action.tone)}
+          >
+            {action.label}
+          </button>
+        )
+      })
+    }
+  </div>
+</aside>

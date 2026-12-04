@@ -1,0 +1,85 @@
+---
+/*
+ * Mirrors src/features/tools/smooth-panel.tsx, smooth-mode-row.tsx and
+ * core/tools/smooth-motion-rules.ts in VideoGen at 24deb5a5.
+ * A row over 120 fps keeps its output figure and stays disabled.
+ */
+import { cn } from '@/lib/cn'
+import type { FlowStep } from '../../data/flows/types'
+import { smoothCopy } from '../../data/flows/window'
+import { spinner } from './render'
+import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.smooth ?? { mode: '2x' as const }
+const sourceFps = state.sourceFps ?? 30
+const isRunning = state.isRunning === true
+
+const fpsOf = (mode: '2x' | '4x' | 'slow'): number => {
+  return mode === 'slow' ? sourceFps : sourceFps * (mode === '2x' ? 2 : 4)
+}
+
+const isOver = (mode: '2x' | '4x' | 'slow'): boolean => fpsOf(mode) > smoothCopy.maxFps
+const isPrimaryDisabled = isRunning || isOver(state.mode)
+---
+
+<PreviewShell step={step}>
+  <div
+    role="dialog"
+    aria-label={smoothCopy.label}
+    class={`absolute top-16 right-3 z-20 w-72 space-y-2 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'smooth-panel')}
+  >
+    <p data-text class="px-2 pt-1 text-xs font-medium text-fg">{smoothCopy.label}</p>
+    <div role="radiogroup" aria-label={smoothCopy.label} class="space-y-1" data-src="features/tools/smooth-mode-rows.tsx:30">
+      {
+        smoothCopy.modes.map((mode) => {
+          const modeFps = fpsOf(mode.value)
+          const modeIsOver = modeFps > smoothCopy.maxFps
+          return (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={state.mode === mode.value}
+              disabled={modeIsOver || isRunning}
+              class={cn(
+                'flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+                state.mode === mode.value && 'bg-hover',
+                modeIsOver && 'opacity-40',
+              )}
+              {...focusProps(step, `mode-${mode.value}`)}
+            >
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span data-text class="text-sm/5">{mode.label}</span>
+                <span data-text class="text-xxs text-fg-2">
+                  {modeIsOver ? smoothCopy.capLabel : mode.description}
+                </span>
+              </span>
+              <span data-text class="shrink-0 text-xs text-fg-2 tabular-nums">
+                {modeFps} fps
+              </span>
+            </button>
+          )
+        })
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" data-text class={buttonClass('ghost')}>{smoothCopy.cancel}</button>
+      <button
+        type="button"
+        data-text
+        class={buttonClass('primary', 'sm', isPrimaryDisabled ? 'opacity-60' : '')}
+        disabled={isPrimaryDisabled}
+        {...focusProps(step, 'run')}
+      >
+        {isRunning && <Fragment set:html={spinner()} />}
+        {smoothCopy.run}
+      </button>
+    </div>
+  </div>
+</PreviewShell>

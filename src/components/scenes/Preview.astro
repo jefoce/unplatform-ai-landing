@@ -1,0 +1,16 @@
+---
+/*
+ * Mirrors src/features/history/list/HistoryModal.tsx at 24deb5a5. Media left,
+ * DetailsPanel right, topRightInset.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import HistoryModal from './parts/HistoryModal.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<HistoryModal step={step} />

@@ -1,0 +1,139 @@
+---
+// App sources: src/features/history/list/HistorySection.tsx,
+// src/features/history/list/FeedSection.tsx,
+// src/features/history/list/HistoryList.tsx.
+import { DETAILS_MIN_WIDTH, ROW_MIN_HEIGHT, ZOOM_DEFAULT } from '@/core/constants'
+import { listVideoShare } from '@/features/history/list/view-store'
+
+import type { FlowStep } from '../../../data/flows/types'
+import {
+  recordSecond,
+  snowboardPrompt,
+  tourGeometry,
+  videoPreset,
+  videoPrice,
+} from '../../../data/flows/window'
+import { focusProps, type SceneState } from '../shared'
+import SelectionBar from '../parts/SelectionBar.astro'
+import VideoRow from './VideoRow.astro'
+import VideoRunningRow from './VideoRunningRow.astro'
+import VideoToolbar from './VideoToolbar.astro'
+
+interface Props {
+  step?: FlowStep
+  state?: SceneState
+}
+
+const { step, state } = Astro.props
+const price = videoPrice(videoPreset.duration.default, videoPreset.defaultResolution)
+const settings = [
+  videoPreset.defaultResolution,
+  `${videoPreset.duration.default}s`,
+  videoPreset.defaultAspectRatio,
+  'Audio on',
+]
+/**
+ * The hero renders the pinned 1372 px screen, so its list width is the screen
+ * minus px-4, the 320 px panel, the 8 px gap, the feed border and its px-4.
+ * listRowHeight in feed-layout.ts sizes the row to the media plus 4 and 24.
+ */
+const heroListWidth = 1372 - 32 - 320 - 8 - 2 - 32
+const heroMediaWidth = Math.min(
+  listVideoShare(ZOOM_DEFAULT) * heroListWidth,
+  heroListWidth - DETAILS_MIN_WIDTH - 12,
+)
+const heroRowPitch = Math.max((heroMediaWidth * 9) / 16, ROW_MIN_HEIGHT) + 4 + 24
+const isHero = state === undefined
+const rowPitch = isHero ? heroRowPitch : tourGeometry.feed.rowPitch // Tour uses window geometry instead of a measurement.
+const rowContent = isHero ? heroRowPitch - 24 : tourGeometry.feed.rowPitch - tourGeometry.feed.rowGap
+const rowStyle = (index: number) => `top: ${index * rowPitch}px; height: ${rowContent}px`
+const listStyle = (count: number) => `height: ${count * rowPitch}px`
+---
+
+<section
+  class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line-strong bg-page"
+  aria-hidden="true"
+  data-region="history"
+  data-src="features/studio/Studio.tsx:78"
+>
+  <VideoToolbar step={step} state={state} />
+  <div
+    class="min-h-0 flex-1 overflow-y-auto px-4"
+    style="padding-bottom: 3.5rem"
+    data-src="features/history/list/FeedSection.tsx:86"
+  >
+    <div
+      class="relative"
+      style={listStyle(state ? (state.isRunning ? 1 : 0) + state.cards.length : 2)}
+      data-src="features/history/list/HistoryList.tsx:126"
+    >
+      {
+        state ? (
+          <>
+            {state.isRunning && (
+              <div
+                class="absolute inset-x-0 pt-1 pl-1"
+                style={rowStyle(0)}
+                data-src="features/history/list/HistoryList.tsx:141"
+                {...(step ? focusProps(step, 'progress') : {})}
+              >
+                <VideoRunningRow />
+              </div>
+            )}
+            {state.cards.map((card, index) => (
+            <div
+              class="absolute inset-x-0 pt-1 pl-1"
+              style={rowStyle((state.isRunning ? 1 : 0) + index)}
+              data-src="features/history/list/HistoryList.tsx:141"
+            >
+              <VideoRow
+                card={card}
+                index={index}
+                isMenuOpen={state.isMenuOpen && index === 0}
+                isSelected={index < state.selection}
+                step={step}
+              />
+            </div>
+            ))}
+          </>
+        ) : (
+          <>
+            <div
+              class="absolute inset-x-0 pt-1 pl-1"
+              style={rowStyle(0)}
+              data-src="features/history/list/HistoryList.tsx:141"
+            >
+              <VideoRunningRow />
+              <div data-running-finish hidden>
+                <VideoRow
+                  poster="snowboard"
+                  model={videoPreset.title}
+                  price={price}
+                  prompt={snowboardPrompt}
+                  settings={settings}
+                />
+              </div>
+            </div>
+            <div
+              class="absolute inset-x-0 pt-1 pl-1"
+              style={rowStyle(1)}
+              data-src="features/history/list/HistoryList.tsx:141"
+            >
+              <VideoRow
+                poster="cabin"
+                model={recordSecond.model}
+                price={recordSecond.price}
+                prompt={recordSecond.prompt}
+                settings={recordSecond.settings}
+                favorite
+              />
+            </div>
+          </>
+        )
+      }
+    </div>
+  </div>
+  {step && state && state.selection > 0 && (
+    <SelectionBar step={step} selection={state.selection} />
+  )}
+</section>

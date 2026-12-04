@@ -1,0 +1,12 @@
+---
+import type { FlowStep } from '../../data/flows/types'
+import WindowBody from './parts/WindowBody.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<WindowBody step={step} />

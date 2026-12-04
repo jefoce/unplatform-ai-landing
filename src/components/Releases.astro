@@ -1,0 +1,79 @@
+---
+import {
+  releaseLinkLabel,
+  releasesEmpty,
+  releasesNextCaption,
+  releasesNextLabel,
+  releasesNextTitle,
+  releasesNextWords,
+  releasesNowTitle,
+  releasesTitle,
+} from '../content/site'
+import { loadRelease } from '../lib/release'
+
+const release = await loadRelease()
+
+const dateLabel = release.date
+  ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(`${release.date}T00:00:00Z`),
+    )
+  : null
+---
+
+<section class="block releases" aria-labelledby="releases-title">
+  <div class="block-inner">
+    <h2 id="releases-title" class="block-title">{releasesTitle}</h2>
+
+    <div class="releases-panels">
+      <section class="release-panel" aria-labelledby="release-now-title">
+        <header class="release-head">
+          <h3 id="release-now-title" class="release-title">{releasesNowTitle}</h3>
+          {release.version ? <span class="version-chip">v{release.version}</span> : null}
+        </header>
+
+        {
+          release.version ? (
+            release.lines.length > 0 ? (
+              <ul class="release-notes">
+                {release.lines.map((line) => <li>{line}</li>)}
+              </ul>
+            ) : null
+          ) : (
+            <p class="release-empty">{releasesEmpty}</p>
+          )
+        }
+
+        {
+          release.version && release.date && dateLabel ? (
+            <p class="release-meta">
+              <time datetime={release.date}>{dateLabel}</time>
+            </p>
+          ) : null
+        }
+
+        {
+          release.url ? (
+            <a class="block-link" href={release.url} rel="noopener">{releaseLinkLabel}</a>
+          ) : null
+        }
+      </section>
+
+      <section class="release-panel" aria-labelledby="release-next-title">
+        <header class="release-head release-next-head">
+          <p class="release-label">{releasesNextLabel}</p>
+          <h3 id="release-next-title" class="release-title">{releasesNextTitle}</h3>
+        </header>
+
+        <ul class="release-words" data-pause-offscreen>
+          {
+            releasesNextWords.map((word, index) => (
+              <li class="release-word" style={`--i:${index}`} tabindex="0">{word}</li>
+            ))
+          }
+        </ul>
+
+        <p class="release-caption">{releasesNextCaption}</p>
+      </section>
+    </div>
+  </div>
+</section>

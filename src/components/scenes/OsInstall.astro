@@ -1,0 +1,195 @@
+---
+/*
+ * Installer scene: one plain box with no window chrome. The download step lists
+ * the builds, later steps show only the control they name. Strings from
+ * VideoGen README.md. macQuarantineCommand comes from src/content/site.
+ */
+import { ArrowRight, Download, Folder, HardDrive, ShieldAlert, Terminal } from 'lucide-react'
+import { macQuarantineCommand, releasesUrl } from '../../content/site'
+import type { FlowStep } from '../../data/flows/types'
+import { formatBytes, loadInstallAssets } from '../../lib/release-assets'
+import { ico } from './render'
+import { focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const install = step.window.install
+
+if (!install) {
+  throw new Error(`os-install scene needs install state for step ${step.id}`)
+}
+
+const assets = await loadInstallAssets()
+const macSize = assets.macos ? formatBytes(assets.macos.bytes) : null
+const winSize = assets.windows ? formatBytes(assets.windows.bytes) : null
+const sizeSuffix = (size: string | null): string => (size ? ` · ${size}` : '')
+
+const INSTALL_ICON = { macOS: HardDrive, Windows: Download, Linux: Terminal }
+const installRows = [
+  { platform: 'macOS' as const, asset: assets.macos },
+  { platform: 'Windows' as const, asset: assets.windows },
+  { platform: 'Linux' as const, asset: assets.deb },
+  { platform: 'Linux' as const, asset: assets.rpm },
+  { platform: 'Linux' as const, asset: assets.appimage },
+]
+
+const isOverview = step.focus === undefined || step.focus === 'install-window'
+const cardFocus = isOverview ? 'install-window' : (step.focus ?? 'install-window')
+// The overview rings the whole panel. The blocked step rings its Open Anyway button.
+const wrapperCarriesTarget = !isOverview && step.focus !== 'install-open-anyway'
+---
+
+<div class="tour-plain-scene" {...focusRoot(step)} {...(isOverview ? focusProps(step, 'install-window') : {})}>
+  <div
+    class="flex flex-col gap-3"
+    {...(wrapperCarriesTarget ? focusProps(step, cardFocus) : { 'data-focus-id': cardFocus })}
+  >
+    {isOverview && (
+      <>
+        {installRows.map((row, index) => (
+          <div
+            class={`flex items-start gap-3 ${index < installRows.length - 1 ? 'border-b border-line pb-3' : ''}`}
+          >
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg">
+              <Fragment set:html={ico(INSTALL_ICON[row.platform], 18)} />
+            </span>
+            <div class="min-w-0">
+              <p data-text class="text-sm font-semibold text-fg">{row.platform}</p>
+              {row.asset ? (
+                <>
+                  <a
+                    data-text
+                    data-install-link
+                    href={row.asset.url}
+                    class="block truncate text-xs text-fg-2"
+                  >
+                    {row.asset.name}
+                  </a>
+                  <p data-text class="text-xs text-fg-2">{formatBytes(row.asset.bytes)} download.</p>
+                </>
+              ) : (
+                <a data-text data-install-link href={releasesUrl} class="block text-xs text-fg-2">
+                  See the release page
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </>
+    )}
+
+    {step.focus === 'install-macos' && (
+      <>
+        <p data-text class="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Fragment set:html={ico(HardDrive, 16)} />
+          macOS
+        </p>
+        <div class="flex items-center justify-center gap-6 rounded-lg border border-line bg-page-2 p-6">
+          <span class="flex flex-col items-center gap-2 text-fg-2">
+            <span class="grid size-12 place-items-center rounded-xl bg-surface-2 text-fg">
+              <Fragment set:html={ico(Download, 22)} />
+            </span>
+            <span data-text class="text-xs">Unplatform AI</span>
+          </span>
+          <Fragment set:html={ico(ArrowRight, 16, 'text-fg-3')} />
+          <span class="flex flex-col items-center gap-2 text-fg-2">
+            <span class="grid size-12 place-items-center rounded-xl bg-surface-2 text-fg">
+              <Fragment set:html={ico(Folder, 22)} />
+            </span>
+            <span data-text class="text-xs">Applications</span>
+          </span>
+        </div>
+        {macSize && <p data-text class="text-xs text-fg-2">{macSize} download.</p>}
+      </>
+    )}
+
+    {step.focus === 'install-command' && (
+      <>
+        <p data-text class="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Fragment set:html={ico(Terminal, 16)} />
+          Clear the macOS quarantine flag
+        </p>
+        <div class="flex flex-col items-start gap-2" data-install-command>
+          <div class="flow-command">
+            <pre><code data-text>{step.command ?? macQuarantineCommand}</code></pre>
+          </div>
+          <button type="button" class="flow-command-copy" data-copy-command>Copy</button>
+        </div>
+      </>
+    )}
+
+    {step.focus === 'install-windows' && (
+      <>
+        <p data-text class="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Fragment set:html={ico(Download, 16)} />
+          Windows
+        </p>
+        <div class="flex items-center gap-3 rounded-lg border border-line bg-page-2 p-4 text-fg-2">
+          <span class="grid size-9 place-items-center rounded-lg bg-surface-2 text-fg">
+            <Fragment set:html={ico(Download, 18)} />
+          </span>
+          {assets.windows ? (
+            <a data-text data-install-link href={assets.windows.url} class="text-xs">
+              {assets.windows.name}
+            </a>
+          ) : (
+            <a data-text data-install-link href={releasesUrl} class="text-xs">
+              See the release page
+            </a>
+          )}
+        </div>
+        {winSize && <p data-text class="text-xs text-fg-2">{winSize} download.</p>}
+        <p data-text class="text-xs text-fg-2">No administrator rights needed.</p>
+      </>
+    )}
+
+    {step.focus === 'install-linux' && (
+      <>
+        <p data-text class="flex items-center gap-2 text-sm font-semibold text-fg">
+          <Fragment set:html={ico(Terminal, 16)} />
+          Linux
+        </p>
+        <div class="space-y-1 rounded-lg border border-line bg-page-2 p-4 font-mono text-xs text-fg-2">
+          {[assets.deb, assets.rpm, assets.appimage].map((asset) =>
+            asset ? (
+              <a data-text data-install-link href={asset.url} class="block">
+                {`${asset.name}${sizeSuffix(formatBytes(asset.bytes))}`}
+              </a>
+            ) : (
+              <a data-text data-install-link href={releasesUrl} class="block">
+                See the release page
+              </a>
+            ),
+          )}
+        </div>
+        <p data-text class="text-xs text-fg-2">glibc 2.35 or newer.</p>
+      </>
+    )}
+
+    {step.focus === 'install-open-anyway' && install.isBlocked === true && (
+      <>
+        <div class="flex items-start gap-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg">
+            <Fragment set:html={ico(ShieldAlert, 18)} />
+          </span>
+          <div class="min-w-0">
+            <p data-text class="text-sm font-semibold text-fg">Apple could not verify Unplatform AI</p>
+            <p data-text class="mt-1 text-xs text-fg-2">
+              Open System Settings, then Privacy and Security, then press Open Anyway.
+            </p>
+            <span
+              data-text
+              class="mt-3 inline-flex h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-fg"
+              {...focusProps(step, 'install-open-anyway')}
+            >
+              Open Anyway
+            </span>
+          </div>
+        </div>
+      </>
+    )}
+  </div>
+</div>

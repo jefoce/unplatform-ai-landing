@@ -1,0 +1,99 @@
+'use client'
+
+import { Download, Scissors, Sparkles } from 'lucide-react'
+
+import { HISTORY_BATCH_MAX } from '@/core/constants'
+import { cn } from '@/lib/cn'
+import { CONTROL_HEIGHT_CLASSES } from '@/ui/control-size'
+import { Tooltip } from '@/ui/Tooltip'
+
+export const ACTION_BUTTON_CLASSES = `inline-flex ${CONTROL_HEIGHT_CLASSES.md} shrink-0 items-center justify-center rounded-control glass-control text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-hover-strong disabled:pointer-events-none disabled:opacity-40`
+
+function upscaleTitle(canUpscale: boolean, count: number): string {
+  if (canUpscale) {
+    return `Upscale ${count} selected images`
+  }
+
+  return `Select up to ${HISTORY_BATCH_MAX} images`
+}
+
+function removeBackgroundTitle(canRemoveBackground: boolean, count: number): string {
+  if (canRemoveBackground) {
+    return `Remove the background from ${count} selected images`
+  }
+
+  return `Select up to ${HISTORY_BATCH_MAX} images`
+}
+
+interface SelectionToolbarActionsProps {
+  count: number
+  noun: string
+  completedCount: number
+  isBusy: boolean
+  canUpscale: boolean
+  isUpscaling: boolean
+  canRemoveBackground: boolean
+  isRemovingBackground: boolean
+  onUpscale: () => void
+  onRemoveBackground: () => void
+  onDownload: () => void
+}
+
+/**
+ * Image tools and download for the current selection.
+ */
+export function SelectionToolbarActions(props: SelectionToolbarActionsProps) {
+  const { count, noun, completedCount, isBusy, canUpscale, canRemoveBackground } = props
+
+  const canDownload = completedCount > 0
+
+  const downloadTitle = canDownload
+    ? `Download ${completedCount} selected ${noun}`
+    : 'Nothing finished to download'
+
+  return (
+    <>
+      <Tooltip content={upscaleTitle(canUpscale, count)}>
+        <span className="inline-flex">
+          <button
+            type="button"
+            className={cn(ACTION_BUTTON_CLASSES, 'gap-1.5 px-3.5')}
+            disabled={!canUpscale}
+            onClick={props.onUpscale}
+          >
+            <Sparkles size={15} aria-hidden />
+            Upscale
+          </button>
+        </span>
+      </Tooltip>
+
+      <Tooltip content={removeBackgroundTitle(canRemoveBackground, count)}>
+        <span className="inline-flex">
+          <button
+            type="button"
+            className={cn(ACTION_BUTTON_CLASSES, 'gap-1.5 px-3.5')}
+            disabled={!canRemoveBackground}
+            onClick={props.onRemoveBackground}
+          >
+            <Scissors size={15} aria-hidden />
+            Remove BG
+          </button>
+        </span>
+      </Tooltip>
+
+      <Tooltip content={downloadTitle}>
+        <span className="inline-flex">
+          <button
+            type="button"
+            className={cn(ACTION_BUTTON_CLASSES, 'gap-1.5 px-3.5')}
+            disabled={!canDownload || isBusy}
+            onClick={props.onDownload}
+          >
+            <Download size={15} aria-hidden />
+            Download {completedCount}
+          </button>
+        </span>
+      </Tooltip>
+    </>
+  )
+}

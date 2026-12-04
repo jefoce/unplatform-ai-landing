@@ -1,0 +1,26 @@
+---
+/*
+ * Reference version chip from ReferenceVersionChip.tsx at 24deb5a5. Reads the
+ * pinned classes, the button itself stays inert like the rest of the tour.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  version: number
+  id: string
+}
+
+const { step, version, id } = Astro.props
+---
+
+<button
+  type="button"
+  aria-label={`Version ${version}, choose a reference version`}
+  class="absolute right-1 bottom-1 z-20 inline-flex h-5 items-center gap-1.5 rounded-chip bg-vignette px-1.5 text-xxs font-medium text-fg tabular-nums hover:bg-hover"
+  data-src="features/media-picker/references/ReferenceVersionChip.tsx:78"
+  {...focusProps(step, id)}
+>
+  <span data-text>V{version}</span>
+</button>

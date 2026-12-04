@@ -1,0 +1,130 @@
+---
+/*
+ * Simplified Cloudflare API token pages: token list, permission scope, review
+ * and the created dialog. Sources: VideoGen/docs/images/cloudflare-r2-api-step-1.png,
+ * cloudflare-r2-api-step-2.png, cloudflare-r2-api-step-3.png and
+ * cloudflare-r2-api-step-4.png
+ */
+import { providerScene } from '../../../data/flows/provider-shots'
+import type { FlowStep } from '../../../data/flows/types'
+import { buttonClass, focusProps } from '../shared'
+import ExternalField from './ExternalField.astro'
+import ExternalPage from './ExternalPage.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const { site, shot } = providerScene(step)
+const isIndex = shot === 'cloudflare-r2-api-step-1'
+const isScope = shot === 'cloudflare-r2-api-step-2'
+const isReview = shot === 'cloudflare-r2-api-step-3'
+---
+
+<ExternalPage step={step} site={site}>
+  {isIndex && (
+    <div class="flex min-h-0 flex-1 flex-col gap-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 data-text class="text-lg font-semibold text-fg">Account API tokens</h3>
+          <p data-text class="text-xs text-fg-2">
+            Manage account API tokens. User API tokens are found in the 'My Profile' section.
+          </p>
+        </div>
+        <span data-text class={buttonClass('primary', 'sm')} {...focusProps(step, 'create-token-button')}>
+          Create Token
+        </span>
+      </div>
+      <div class="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-line-strong p-4 text-center">
+        <p data-text class="text-sm font-semibold text-fg">Create your first API token</p>
+        <p data-text class="text-xs text-fg-2">
+          API tokens authenticate access to your Cloudflare account, allowing secure integration
+          with tools, scripts, and third-party services.
+        </p>
+      </div>
+    </div>
+  )}
+
+  {isScope && (
+    <div class="flex min-h-0 flex-1 flex-col gap-3">
+      <p data-text class="text-xs text-fg-2">Account API tokens &gt; Create a token</p>
+      <ExternalField label="Token name" value="unplatform-ai" />
+      <div
+        class="flex flex-1 flex-col gap-2.5 rounded-lg border border-line-strong bg-surface p-3"
+        {...focusProps(step, 'token-permissions')}
+      >
+        <p data-text class="text-xs font-semibold text-fg">Permission policies</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-text class="rounded-md border border-line-strong px-2 py-1 text-xs text-fg">
+            R2 Buckets
+          </span>
+          <span data-text class="rounded-full border border-line-strong px-2 py-1 text-xs text-fg">
+            unplatform-ai
+          </span>
+        </div>
+        <div class="flex items-center justify-between gap-2 rounded-md border border-line-strong px-2 py-1.5">
+          <span data-text class="min-w-0 truncate text-xs text-fg">Workers R2 Storage Bucket Item</span>
+          <span
+            class="flex shrink-0 items-center gap-3"
+            data-focus-id="token-access"
+            data-focus-target={step.focus === 'token-access' ? 'token-access' : undefined}
+          >
+            <span class="flex items-center gap-1">
+              <span class="size-3 rounded-sm bg-accent" aria-hidden="true"></span>
+              <span data-text class="text-xs text-fg-2">Read</span>
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="size-3 rounded-sm bg-accent" aria-hidden="true"></span>
+              <span data-text class="text-xs text-fg-2">Edit</span>
+            </span>
+          </span>
+        </div>
+        <span class="h-2 w-32 rounded-full bg-surface-2" aria-hidden="true"></span>
+      </div>
+    </div>
+  )}
+
+  {isReview && (
+    <div class="flex min-h-0 flex-1 flex-col gap-3">
+      <div class="min-w-0">
+        <h3 data-text class="text-lg font-semibold text-fg">Review token</h3>
+        <p data-text class="text-xs text-fg-2">Verify the configuration before creating</p>
+      </div>
+      <div
+        class="flex flex-1 flex-col gap-2.5 rounded-lg border border-line-strong bg-surface p-3"
+        {...focusProps(step, 'review-permissions')}
+      >
+        <p data-text class="text-xs font-semibold text-fg">Permission policies</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-text class="rounded-md border border-line-strong px-2 py-1 text-xs text-fg">R2</span>
+          <span data-text class="rounded-full border border-line-strong px-2 py-1 text-xs text-fg">
+            unplatform-ai
+          </span>
+        </div>
+        <p data-text class="text-xs text-fg-2">Workers R2 Storage Bucket Item Read</p>
+        <p data-text class="text-xs text-fg-2">Workers R2 Storage Bucket Item Write</p>
+      </div>
+      <div class="flex justify-end">
+        <span data-text class={buttonClass('primary', 'sm')}>Create token</span>
+      </div>
+    </div>
+  )}
+
+  {!isIndex && !isScope && !isReview && (
+    <div
+      class="flex min-h-0 flex-1 flex-col gap-2 rounded-lg border border-line-strong bg-surface p-3"
+      {...focusProps(step, 'token-created-dialog')}
+    >
+      <p data-text class="text-sm font-semibold text-fg">Token created successfully</p>
+      <p data-text class="text-xs text-fg-2">unplatform-ai</p>
+      <ExternalField label="Account ID" />
+      <p data-text class="rounded-md border border-amber/40 px-2 py-1 text-xs text-fg">
+        Important: Copy your token now
+      </p>
+      <ExternalField label="Access Key ID" />
+      <ExternalField label="Secret Access Key" />
+      <span data-text class={`self-end ${buttonClass('primary', 'sm')}`}>Done</span>
+    </div>
+  )}
+</ExternalPage>

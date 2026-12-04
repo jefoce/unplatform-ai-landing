@@ -1,0 +1,91 @@
+---
+// App sources: src/features/history/list/HistoryRow.tsx:45,
+// src/features/history/list/HistoryRowStatus.tsx, src/features/history/status/StatusOverlay.tsx,
+// src/features/history/status/ActiveStatus.tsx, src/features/history/status/GraceCancel.tsx.
+import { Ban } from 'lucide-react'
+import { DETAILS_MIN_WIDTH, ROW_MIN_HEIGHT, ZOOM_DEFAULT } from '@/core/constants'
+import { STATUS_HELP } from '@/core/status-help'
+import { TILE_RADIUS } from '@/features/history/list/tile-radius'
+import { listVideoShare } from '@/features/history/list/view-store'
+import { cn } from '@/lib/cn'
+
+import { snowboardPrompt, videoPreset, videoPrice } from '../../../data/flows/window'
+import { ico, pendingEffect, statusPill } from '../render'
+import VideoDetails from './VideoDetails.astro'
+
+const price = videoPrice(videoPreset.duration.default, videoPreset.defaultResolution)
+const settings = [
+  videoPreset.defaultResolution,
+  `${videoPreset.duration.default}s`,
+  videoPreset.defaultAspectRatio,
+  'Audio on',
+]
+const mediaStyle = `width: ${listVideoShare(ZOOM_DEFAULT) * 100}%; max-width: calc(100% - ${DETAILS_MIN_WIDTH}px - 0.75rem); aspect-ratio: 16 / 9`
+const cancelStyle = '--grace-start: 1; animation-duration: 1000ms'
+---
+
+<div
+  class="group/card flex w-full items-stretch gap-3"
+  style={`min-height: ${ROW_MIN_HEIGHT}px`}
+  data-region="row"
+  data-src="features/history/list/HistoryRow.tsx:45"
+  data-running-row
+>
+  <div
+    class={cn(
+      'group/media @container relative shrink-0 cursor-default self-start overflow-hidden bg-surface select-none',
+      TILE_RADIUS.list.video,
+    )}
+    style={mediaStyle}
+    data-src="features/history/list/HistoryRowMedia.tsx:49"
+  >
+    <div class="tour-status-layer relative h-full w-full overflow-hidden bg-surface">
+      <Fragment set:html={pendingEffect('gray')} />
+      <div class="absolute inset-x-4 top-4 z-10 flex flex-col gap-3 @max-[239px]:inset-x-3 @max-[239px]:top-3" data-src="features/history/status/ActiveStatus.tsx:24">
+        <div class="flex flex-nowrap items-center gap-2 @max-[239px]:gap-1.5" data-src="features/history/status/ActiveStatus.tsx:25">
+          <span data-running-state="gray" class="tour-status-slot contents">
+            <Fragment set:html={statusPill(STATUS_HELP.processing.label, 'processing', 'gray')} />
+            <button
+              type="button"
+              data-grace-cancel
+              aria-label="Cancel sending, 1 second left"
+              style={cancelStyle}
+              class="inline-flex h-8 max-w-full items-center gap-0 whitespace-nowrap rounded-full bg-solid-pill px-2 text-xs font-semibold shadow-pill @min-[240px]:h-9 @min-[240px]:gap-2 @min-[240px]:px-3 @min-[240px]:text-sm ml-auto shrink-0 grace-fade text-fg transition-colors hover:bg-hover-strong hover:opacity-100! focus-visible:opacity-100!"
+              data-src="features/history/status/GraceCancel.tsx:37"
+            >
+              <Fragment set:html={ico(Ban, 16)} />
+              <span data-status-label class="sr-only @max-[239px]:sr-only not-sr-only min-w-0 truncate" data-src="features/history/status/GraceCancel.tsx:49">
+                Cancel
+              </span>
+            </button>
+          </span>
+          <span data-running-state="accent" class="tour-status-slot contents" hidden>
+            <Fragment set:html={statusPill(STATUS_HELP.generating.label, 'generating', 'accent')} />
+          </span>
+          <span
+            data-running-state="download"
+            data-download-label={STATUS_HELP.downloading.label}
+            class="tour-status-slot contents"
+            hidden
+          >
+            <Fragment
+              set:html={statusPill(STATUS_HELP.downloading.label, 'downloading', 'gray', 0)}
+            />
+          </span>
+        </div>
+      </div>
+      <div data-running-download hidden aria-hidden class="absolute inset-x-0 bottom-0 h-0.5 bg-hover-strong">
+        <div data-download-fill class="h-full bg-accent transition-[width] duration-500" style="width: 0%" />
+      </div>
+    </div>
+  </div>
+
+  <div class="tour-row-details min-h-0 flex-1 self-stretch overflow-hidden" style={`min-width: ${DETAILS_MIN_WIDTH}px`}>
+    <VideoDetails
+      model={videoPreset.title}
+      price={price}
+      prompt={snowboardPrompt}
+      settings={settings}
+    />
+  </div>
+</div>

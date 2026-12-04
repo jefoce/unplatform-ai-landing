@@ -1,0 +1,30 @@
+---
+import type { FlowStep } from '../../../data/flows/types'
+import { previewCopy } from '../../../data/flows/window'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const isVideo = step.kind === 'video'
+---
+
+<header
+  class="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4"
+  {...focusProps(step, 'header')}
+ data-src="features/preview/PreviewHeader.tsx:29">
+  <div class="flex min-w-0 items-center gap-2" data-src="features/preview/PreviewHeader.tsx:30">
+    <span data-text class="truncate text-sm font-medium" data-src="features/preview/PreviewHeader.tsx:31">
+      {isVideo ? previewCopy.videoFileName : previewCopy.fileName}
+    </span>
+  </div>
+  <div class="ml-auto flex shrink-0 items-center gap-2 pr-12 text-xs text-fg-2">
+    <span data-text class="flex shrink-0 items-center gap-1 rounded-chip bg-scrim/40 px-1.5 py-0.5 text-xxs text-fg-2" data-src="features/preview/PreviewHeader.tsx:33">
+      {isVideo ? previewCopy.videoFileKind : previewCopy.fileKind}
+    </span>
+    <span data-text>{previewCopy.fileSize}</span>
+    <span data-text>{isVideo ? previewCopy.videoMeta : previewCopy.fileSize2}</span>
+  </div>
+</header>

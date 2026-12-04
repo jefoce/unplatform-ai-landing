@@ -1,0 +1,105 @@
+/*
+ * Decorative tilted model marquee below the card. Transform only, no JS.
+ * The wrapper clips and masks the band so the -3deg tilt never scrolls the page.
+ */
+
+.model-strip {
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  /* Room for the tilt across the band width, so no text is clipped vertically. */
+  padding-block: 2.75rem;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 64px,
+    #000 calc(100% - 64px),
+    transparent
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Wider than the wrapper so the rotated band still spans the full width. */
+.model-strip-band {
+  inline-size: calc(100% + 8rem);
+  margin-inline: -4rem;
+  overflow: hidden;
+  transform: rotate(-3deg);
+  transform-origin: 50% 50%;
+  /* Inert for clicks and selection, the wrapper still takes hover. */
+  pointer-events: none;
+}
+
+.model-strip-track {
+  display: flex;
+  inline-size: max-content;
+}
+
+/* Each item carries its trailing space so the seam keeps the same rhythm. */
+.model-strip-list {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.model-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline-end: 2.25rem;
+  color: rgb(255 255 255 / 0.66);
+  font-family: var(--font-app);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.model-strip-dot {
+  flex: none;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+}
+
+@keyframes model-strip-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .model-strip-track {
+    animation: model-strip-scroll 60s linear infinite;
+    will-change: transform;
+  }
+
+  .model-strip.is-offscreen .model-strip-track {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .model-strip:hover .model-strip-track {
+      animation-play-state: paused;
+    }
+  }
+}
+
+/* Stop the loop entirely, not just pause it. */
+@media (prefers-reduced-motion: reduce) {
+  .model-strip-track {
+    animation: none;
+  }
+}

@@ -1,0 +1,62 @@
+---
+/*
+ * Workspace island: tabs, settings and balance on the left. Zoom, view toggle
+ * and Filter on the right.
+ * Sources: VideoGen/src/features/workspace/WorkspaceIsland.tsx,
+ * features/history/list/ViewToggle.tsx and ZoomSlider.tsx, ui/SegmentedControl.tsx.
+ */
+import { Settings, SlidersHorizontal, Wallet } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import type { FlowStep } from '../../../data/flows/types'
+import { creditsLabel, filtersLabel, workspaceTabs } from '../../../data/flows/window'
+import { ico, segmented, viewToggle, zoomSlider } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+
+const SURFACE = 'glass flex h-12 items-center rounded-2xl border border-line-strong px-2 shadow-toolbar'
+---
+
+<header class="tour-image-island">
+  <div class={cn(SURFACE, 'w-80 shrink-0 justify-between')} {...focusProps(step, 'workspace')}>
+    <div class="ml-1 w-36">
+      <Fragment set:html={segmented(workspaceTabs, 'image', 'sm')} />
+    </div>
+    <div class="flex items-center gap-1.5" data-src="features/workspace/IslandTabs.tsx:52">
+      <span
+        class="relative inline-flex size-7 items-center justify-center rounded-control glass-control text-fg-2 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg"
+        data-src="features/workspace/IslandTabs.tsx:58"
+        {...focusProps(step, 'settings')}
+      >
+        <Fragment set:html={ico(Settings, 14)} />
+      </span>
+      <span
+        data-text
+        class="inline-flex h-7 items-center gap-1.5 rounded-control glass-control px-2 text-xs font-medium text-fg-2"
+        data-src="features/generator/credits/CreditsBadge.tsx:87"
+      >
+        <Fragment set:html={ico(Wallet, 12)} />
+        {creditsLabel}
+      </span>
+    </div>
+  </div>
+
+  <div class={cn(SURFACE, 'gap-2')}>
+    <Fragment set:html={zoomSlider()} />
+
+    <Fragment set:html={viewToggle('masonry', {}, ['grid', 'masonry'])} />
+
+    <span
+      data-text
+      class="inline-flex h-9 w-24 items-center justify-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-fg-2 glass-control"
+      {...focusProps(step, 'filter')}
+    >
+      <Fragment set:html={ico(SlidersHorizontal, 16)} />
+      {filtersLabel}
+    </span>
+  </div>
+</header>

@@ -1,0 +1,74 @@
+---
+// App sources: src/features/generator/generate/GenerateButton.tsx and the
+// px-2 py-3 action footer of src/features/generator/panel/GeneratorPanel.tsx.
+import { Download } from 'lucide-react'
+
+import { downloadLabel, downloadTargets, releasesUrl } from '../../../content/site'
+import type { FlowPanelToolState, FlowStep } from '../../../data/flows/types'
+import { discountLabel, listPrice, panelToolCopy, videoPreset, videoPrice } from '../../../data/flows/window'
+import { focusProps, usdFromLabel } from '../shared'
+import { generateButton, ico, toolActionButton } from '../render'
+import type { PanelAction } from './types'
+
+interface DownloadLinks {
+  mac: string
+  windows: string
+  linux: string
+}
+
+interface Props {
+  step?: FlowStep
+  action?: PanelAction
+  tool?: FlowPanelToolState
+  downloadLinks?: DownloadLinks
+}
+
+const { step, action = 'generate', tool, downloadLinks } = Astro.props
+const links = downloadLinks ?? { mac: releasesUrl, windows: releasesUrl, linux: releasesUrl }
+const downloadOs = downloadTargets.find((target) => target.primary)?.os ?? 'macOS'
+const settings = step?.window.settings ?? []
+const duration = settings.find((value) => /^\d+s$/.test(value)) ?? `${videoPreset.duration.default}s`
+const resolution = settings.find((value) => /^\d+p$/.test(value)) ?? videoPreset.defaultResolution
+const durationSeconds = Number(duration.replace('s', ''))
+const priceLabel = step?.window.price ?? videoPrice(durationSeconds, resolution)
+const listPriceLabel = step ? step.window.listPrice ?? null : listPrice
+const discountValue = listPriceLabel ? (step?.window.discount ?? discountLabel)?.replace(/[^0-9.]/g, '') : ''
+const discount = discountValue ? Number(discountValue) / 100 : 0
+const focus = (id: string) => step ? focusProps(step, id) : {}
+
+const button =
+  action === 'generate'
+    ? generateButton({
+        isGenerating: step?.window.progress !== null && step?.window.progress !== undefined,
+        price: usdFromLabel(priceLabel),
+        listPrice: usdFromLabel(listPriceLabel),
+        discount,
+      })
+    : ''
+---
+
+<div class="px-2 py-3" data-src="features/generator/panel/GeneratorPanel.tsx:164">
+  <span class="block w-full" data-src="features/generator/generate/GenerateButton.tsx:30" {...focus('generate')}>
+    {
+      tool ? (
+        <Fragment set:html={toolActionButton(panelToolCopy[tool.kind].verb, step?.focus === 'run' ? 'run' : undefined)} />
+      ) : action === 'generate' ? (
+        <Fragment set:html={button} />
+      ) : (
+        <a
+          href={links.mac}
+          class="flex items-center justify-center rounded-control transition-transform duration-200 h-16 w-full gap-2 px-4 text-lg font-semibold disabled:pointer-events-none accent-surface text-on-accent active:scale-[0.97]"
+          data-download
+          data-href-mac={links.mac}
+          data-href-windows={links.windows}
+          data-href-linux={links.linux}
+          data-href-other={releasesUrl}
+        >
+          <Fragment set:html={ico(Download, 20)} />
+          <span>{downloadLabel}</span>
+          <span class="text-sm font-medium opacity-70" data-download-os>for {downloadOs}</span>
+        </a>
+      )
+    }
+  </span>
+</div>

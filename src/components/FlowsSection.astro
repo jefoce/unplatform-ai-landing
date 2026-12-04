@@ -1,0 +1,95 @@
+---
+import FlowSide from './FlowSide.astro'
+import TourShell from './TourShell.astro'
+import {
+  emptyTopicMessage,
+  flowsEyebrow,
+  flowsIntro,
+  flowsTitle,
+  subtopicsLabel,
+  topics,
+  topicsLabel,
+} from '../data/flows'
+import { tourStyle } from '../data/flows/window'
+
+interface Props {
+  tourCss?: string
+}
+
+const { tourCss } = Astro.props
+
+const defaultTopic = topics.find((topic) => topic.flows.length > 0) ?? topics[0]
+const defaultFlow = defaultTopic.flows[0]
+const isDefault = (topic: string, flow: string): boolean =>
+  topic === defaultTopic.slug && flow === defaultFlow?.slug
+---
+
+<section id="tour" class="flows" aria-labelledby="flows-title" data-flows data-tour-css={tourCss}>
+  <style is:global set:html={`.tour-window{${tourStyle}}`} />
+
+  <div class="flows-inner">
+    <header class="flows-head">
+      <p class="flows-eyebrow">{flowsEyebrow}</p>
+      <h2 id="flows-title" class="flows-title">{flowsTitle}</h2>
+      <p class="flows-intro">{flowsIntro}</p>
+    </header>
+
+    <nav class="flows-badges" aria-label={topicsLabel} data-topics>
+      {topics.map((topic) => (
+        <button
+          type="button"
+          class="flows-badge"
+          data-topic={topic.slug}
+          aria-pressed={topic.slug === defaultTopic.slug ? 'true' : 'false'}
+        >
+          {topic.label}
+        </button>
+      ))}
+    </nav>
+
+    <div>
+      {topics.map((topic) => (
+        <nav
+          class="flows-badges flows-badges-sub"
+          aria-label={subtopicsLabel}
+          data-flows
+          data-topic={topic.slug}
+          hidden={topic.slug !== defaultTopic.slug}
+        >
+          {topic.flows.length > 0 ? (
+            topic.flows.map((flow) => (
+              <button
+                type="button"
+                class="flows-badge flows-badge-sub"
+                data-flow={flow.slug}
+                aria-pressed={isDefault(topic.slug, flow.slug) ? 'true' : 'false'}
+              >
+                {flow.label}
+              </button>
+            ))
+          ) : (
+            <p class="flows-empty">{emptyTopicMessage}</p>
+          )}
+        </nav>
+      ))}
+    </div>
+
+    <div class="flow-panel" data-panel data-topic={defaultTopic.slug} data-flow={defaultFlow?.slug}>
+      <div class="flows-grid">
+        <div class="flows-side">
+          {topics.flatMap((topic) =>
+            topic.flows.map((flow) => (
+              <FlowSide topic={topic.slug} flow={flow} isVisible={isDefault(topic.slug, flow.slug)} />
+            )),
+          )}
+        </div>
+
+        <div class="tour-stage">
+          <div class="tour-window-slot">
+            <TourShell count={defaultFlow?.steps.length ?? 1} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

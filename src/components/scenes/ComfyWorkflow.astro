@@ -1,0 +1,63 @@
+---
+/*
+ * ComfyUI workflow scene: the ideogram-4 or the Qwen 2.1 mask-edit graph.
+ * Node names and widget values come from the pack's workflow JSON, sources in
+ * ./graphs.ts. The step picks the graph and the focus in the flow data.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusProps, focusRoot } from './shared'
+import ComfyCanvas from './comfy/ComfyCanvas.astro'
+import ComfyLink from './comfy/ComfyLink.astro'
+import ComfyNode from './comfy/ComfyNode.astro'
+import { comfyGraph, comfyGraphHeight, comfyLinkPath, comfyNodeHeight, comfySlotColor } from './comfy/graphs'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.canvas
+
+if (!state) {
+  throw new Error(`comfy-workflow scene needs canvas state for step ${step.id}`)
+}
+
+const graph = comfyGraph(state.graph)
+const width = graph.width ?? 596
+const height = comfyGraphHeight(graph)
+const focus = step.focus
+const isCanvas = focus === 'canvas'
+const nodeFocus = isCanvas ? undefined : focus
+
+/* One node fills the crop at 1:1, so the tall graph is shifted into view. */
+const focusNodeId = focus === 'publish' ? 'UPAIModel' : focus
+const focusNode = graph.nodes.find((node) => node.id === focusNodeId) ?? graph.nodes[0]
+const isOwn = state.graph === 'own'
+const VIEWPORT_H = isOwn ? comfyNodeHeight(focusNode) + 16 : height
+const maxShift = Math.max(0, height - VIEWPORT_H)
+const shift = Math.min(maxShift, Math.max(0, focusNode.y - (isOwn ? 8 : 0)))
+---
+
+<div class="tour-plain-scene comfy-scene" {...focusRoot(step)} {...focusProps(step, 'comfy-scene')}>
+  <ComfyCanvas title={graph.title} save saveFocus={focus === 'workflow-menu'}>
+    <div
+      class="comfy-viewport"
+      data-focus-id="canvas"
+      data-focus-target={isCanvas ? 'canvas' : undefined}
+      style={`--graph-w:${width};--shift:${shift};--viewport-h:${VIEWPORT_H}`}
+    >
+      <div
+        class="comfy-graph"
+        style={`--graph-h:${height};--graph-w:${width}`}
+      >
+        <svg class="comfy-links" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+          {graph.links.map((link) => {
+            const d = comfyLinkPath(graph, link)
+            return d ? <ComfyLink d={d} color={comfySlotColor(link.type)} /> : null
+          })}
+        </svg>
+        {graph.nodes.map((node) => <ComfyNode node={node} focus={nodeFocus} />)}
+      </div>
+    </div>
+  </ComfyCanvas>
+</div>

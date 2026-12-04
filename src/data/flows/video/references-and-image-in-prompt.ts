@@ -1,0 +1,111 @@
+// Source: VideoGen/src/features/generator/references/ReferencesBox.tsx,
+// ReferencesEmpty.tsx and PromptField.tsx. Type @ to pick an attached file.
+import type { Flow } from '../types'
+import { videoPreset, videoPrice, withCrop } from '../window'
+
+const limits = videoPreset.references
+const settings = ['5s', '16:9', '1080p', 'Audio on']
+const price = videoPrice(5, '1080p')
+const refs = { image: 2, video: 0, audio: 0 }
+
+export const referencesAndImageInPrompt: Flow = {
+  slug: 'references-and-image-in-prompt',
+  label: 'Video references',
+  time: 'about 2 minutes',
+  verifiedAgainst: '24deb5a5',
+  steps: [
+    withCrop({
+      id: 'open-references',
+      label: 'Open References',
+      need: 'OpenRouter key or ComfyUI',
+      caption: `References is the open tab. The empty box shows the limit: up to ${limits.image} images, ${limits.video} videos, and ${limits.audio} audio.`,
+      region: 'params',
+      screen: 'app',
+      scene: 'generator',
+      focus: 'tabs',
+      kind: 'video',
+      window: {
+        model: videoPreset.title,
+        price,
+        prompt: '',
+        settings,
+        references: null,
+        progress: null,
+        tab: 'references',
+        listPrice: null,
+        discount: null,
+      },
+    }),
+    withCrop({
+      id: 'add-images',
+      label: 'Add two images',
+      need: 'OpenRouter key or ComfyUI',
+      caption: 'The picker docks beside the generator. The two picked images carry the numbered badges 1 and 2.',
+      region: 'window',
+      screen: 'app',
+      scene: 'picker',
+      focus: 'picker',
+      kind: 'video',
+      window: {
+        model: videoPreset.title,
+        price,
+        prompt: '',
+        settings,
+        references: null,
+        progress: null,
+        tab: 'references',
+        listPrice: null,
+        discount: null,
+        picker: { tab: 'uploads', selected: [0, 1], kind: 'video', durationSec: 5 },
+      },
+    }),
+    withCrop({
+      id: 'type-at',
+      label: 'Type @ in the prompt',
+      need: 'OpenRouter key or ComfyUI',
+      caption: 'The prompt begins with the @Image 1 token. The second file is still uploading, so its tile waits.',
+      region: 'params',
+      screen: 'app',
+      baseChange: 'prompt',
+      scene: 'generator',
+      focus: 'prompt',
+      kind: 'video',
+      window: {
+        model: videoPreset.title,
+        price,
+        prompt: 'Use @Image 1',
+        settings,
+        references: { image: 1, video: 0, audio: 0 },
+        referencesPending: 1,
+        progress: null,
+        tab: 'references',
+        listPrice: null,
+        discount: null,
+      },
+    }),
+    withCrop({
+      id: 'name-the-shot',
+      label: 'Name the shot',
+      need: 'OpenRouter key or ComfyUI',
+      caption: 'Both tokens sit in the sentence, Image 1 as the person and Image 2 as the room.',
+      region: 'params',
+      screen: 'app',
+      baseChange: 'prompt',
+      scene: 'generator',
+      focus: 'prompt',
+      kind: 'video',
+      window: {
+        model: videoPreset.title,
+        price,
+        prompt:
+          'The person in @Image 1 stands in the room from @Image 2. A slow push-in, soft window light, 50mm.',
+        settings,
+        references: refs,
+        progress: null,
+        tab: 'references',
+        listPrice: null,
+        discount: null,
+      },
+    }),
+  ],
+}

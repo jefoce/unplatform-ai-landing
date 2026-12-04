@@ -1,0 +1,245 @@
+---
+// App sources: src/features/history/list/HistoryRow.tsx,
+// src/features/history/list/HistoryRowMedia.tsx,
+// src/features/history/list/HistoryRowActions.tsx,
+// src/features/history/actions/CardActionButton.tsx.
+import {
+  Check,
+  Download,
+  FolderOpen,
+  Heart,
+  MoreHorizontal,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { DETAILS_MIN_WIDTH, ROW_MIN_HEIGHT, ZOOM_DEFAULT } from '@/core/constants'
+import { TILE_RADIUS } from '@/features/history/list/tile-radius'
+import { listVideoShare } from '@/features/history/list/view-store'
+
+import type { FlowStep } from '../../../data/flows/types'
+import type { SceneCard } from '../shared'
+import { focusProps } from '../shared'
+import { cardAction, cardVignette, ico, pendingEffect, progressBar, statusPill } from '../render'
+import VideoDetails from './VideoDetails.astro'
+
+interface Props {
+  poster?: 'snowboard' | 'cabin'
+  card?: SceneCard
+  model?: string
+  price?: string
+  prompt?: string
+  settings?: string[]
+  favorite?: boolean
+  step?: FlowStep
+  index?: number
+  isMenuOpen?: boolean
+  isSelected?: boolean
+}
+
+const {
+  poster = 'snowboard',
+  card,
+  model = '',
+  price = '',
+  prompt = '',
+  settings = [],
+  favorite = false,
+  step,
+  index = 0,
+  isMenuOpen = false,
+  isSelected = false,
+} = Astro.props
+const focus = (id: string) => step ? focusProps(step, id) : {}
+const cardFocus = step ? focusProps(step, index === 0 ? 'card' : `card-${index}`) : {}
+const isFavorite = card?.hearted ?? favorite
+const isVideo = (step?.kind ?? 'video') === 'video'
+const mediaStyle = `width: ${listVideoShare(ZOOM_DEFAULT) * 100}%; max-width: calc(100% - ${DETAILS_MIN_WIDTH}px - 0.75rem); aspect-ratio: 16 / 9`
+const actionsStyle = 'top: 0.75rem; z-index: 20'
+// The poster renders at 722 design px times the hero screen scale, so sizes
+// tracks the measured rendered width instead of the old flat 792px.
+const posterSizes = '(min-width: 1280px) 492px, (min-width: 1024px) 460px, (min-width: 900px) 402px, (min-width: 768px) 343px, 42.6vw'
+const posterName = poster === 'snowboard' ? 'poster' : 'poster-cabin'
+const posterSrcset = (type: 'avif' | 'webp'): string =>
+  `/app/hero/${posterName}-1x.${type} 640w, /app/hero/${posterName}-960.${type} 960w, /app/hero/${posterName}-2x.${type} 1280w`
+const actions = [
+  { key: 'like', label: isFavorite ? 'Liked' : 'Like', icon: Heart, isActive: isFavorite, isPinned: isFavorite, onSelect: () => {} },
+  { key: 'download', label: 'Download', icon: Download, onSelect: () => {} },
+  { key: 'more', label: 'More actions', icon: MoreHorizontal, onSelect: () => {} },
+]
+
+// App classes from MoreMenuRow.tsx and MoreMenuContent.tsx at the pin.
+const menuItem =
+  'flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-lg px-2 text-sm font-medium leading-5 tracking-[0.00625rem] outline-none text-fg'
+const menuIcon = 'flex shrink-0 items-center text-fg-2'
+---
+
+<div
+  class="group/card flex w-full items-stretch gap-3"
+  style={`min-height: ${ROW_MIN_HEIGHT}px`}
+  data-region="row"
+  data-src="features/history/list/HistoryRow.tsx:96"
+  {...cardFocus}
+>
+  <div
+    class={cn(
+      'group/media @container relative shrink-0 cursor-default self-start overflow-hidden bg-surface select-none',
+      TILE_RADIUS.list.video,
+    )}
+    style={mediaStyle}
+    data-src="features/history/list/HistoryRowMedia.tsx:49"
+  >
+      {card ? (
+        <img
+          class="size-full object-cover"
+          src={card.media.src}
+          width={card.media.width}
+          height={card.media.height}
+          alt=""
+          loading="lazy"
+          data-src="features/history/list/JobRow.tsx:79"
+        />
+      ) : poster === 'snowboard' ? (
+        <picture class="block size-full">
+          <source type="image/avif" srcset={posterSrcset('avif')} sizes={posterSizes} />
+          <source type="image/webp" srcset={posterSrcset('webp')} sizes={posterSizes} />
+          <img
+            src="/app/hero/poster-1x.webp"
+            width="640"
+            height="357"
+            alt="A snowboarder carving through powder at golden hour, from the app history"
+            fetchpriority="high"
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover"
+            data-src="features/history/list/JobRow.tsx:79"
+          />
+        </picture>
+      ) : (
+        <picture class="block size-full">
+          <source type="image/avif" srcset={posterSrcset('avif')} sizes={posterSizes} />
+          <source type="image/webp" srcset={posterSrcset('webp')} sizes={posterSizes} />
+          <img
+            src="/app/hero/poster-cabin-1x.webp"
+            width="640"
+            height="357"
+            alt="A man holding a snowboard by a cabin at blue hour, from the app history"
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover"
+            data-src="features/history/list/JobRow.tsx:79"
+          />
+        </picture>
+      )}
+
+      {card?.progress && (
+        <>
+          <span class="absolute inset-0" aria-hidden>
+            <Fragment set:html={pendingEffect(card.progress.tone)} />
+          </span>
+          <span class="absolute inset-0 grid place-items-center">
+            <span class="grid place-items-center" {...focus('progress')}>
+              <Fragment set:html={statusPill(card.progress.status, card.progress.help, card.progress.tone)} />
+            </span>
+          </span>
+          <span class="absolute inset-x-0 bottom-0 block">
+            <Fragment set:html={progressBar(card.progress.value, card.progress.label)} />
+          </span>
+        </>
+      )}
+      {!card?.progress && isVideo && (
+        <button
+          type="button"
+          aria-label="Play video"
+          class="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong glass text-fg linux:bg-solid-overlay transition-colors hover:bg-scrim/70"
+          data-src="features/player/LazyVideoPlayButton.tsx:7"
+        >
+          <Fragment set:html={ico(Play, 18, 'fill-current')} />
+        </button>
+      )}
+
+      {isSelected && (
+        <span class="absolute top-3 left-3 z-30 grid size-5 place-items-center rounded-full border-[1.5px] border-white bg-white text-black">
+          <Fragment set:html={ico(Check, 12)} />
+        </span>
+      )}
+
+      {isMenuOpen && (
+        <div class="absolute top-3 right-3 z-30 min-w-52 rounded-popover border border-line-strong bg-page-2 p-2 shadow-menu" {...focus('card-menu')}>
+          <span data-text class={cn(menuItem)}>
+            <span class={menuIcon}><Fragment set:html={ico(RefreshCw, 14)} /></span>
+            Regenerate
+          </span>
+          <span data-text class={cn(menuItem, 'bg-hover')}>
+            <span class={menuIcon}><Fragment set:html={ico(FolderOpen, 14)} /></span>
+            Reveal in Finder
+          </span>
+          <span data-text class={cn(menuItem)}>
+            <span class={menuIcon}><Fragment set:html={ico(Download, 14)} /></span>
+            Download
+          </span>
+          <span data-text class={cn(menuItem)}>
+            <span class={menuIcon}><Fragment set:html={ico(RotateCcw, 14)} /></span>
+            Reuse prompt
+          </span>
+        </div>
+      )}
+
+      {step?.window.tool !== undefined && (
+        <span data-text class="absolute bottom-3 left-3 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg glass">
+          <Fragment set:html={ico(Sparkles, 14)} />
+          {step.window.tool}
+        </span>
+      )}
+
+      <Fragment set:html={cardVignette('media')} />
+
+      <div
+        class={cn('absolute right-3 flex flex-col items-center', 'gap-1.5')}
+        style={actionsStyle}
+        data-src="features/history/actions/CardActions.tsx:26"
+      >
+        {actions.map((action) => (
+          <Fragment
+            set:html={cardAction(
+              action,
+              false,
+              action.key === 'like'
+                ? { id: 'like', isTarget: step?.focus === 'like' && card?.hearted === true }
+                : undefined,
+            )}
+          />
+        ))}
+      </div>
+    </div>
+
+  <div
+    class="flex min-h-0 flex-1 self-stretch overflow-hidden"
+    style="min-width: 15rem"
+    data-src="features/history/list/HistoryRow.tsx:115"
+  >
+    {card ? (
+      <VideoDetails
+        model={card.model}
+        price={card.price}
+        prompt={card.prompt}
+        settings={card.settings}
+        versions={step?.window.preview?.versions}
+        favorite={card.hearted}
+        showActions
+      />
+    ) : (
+      <VideoDetails
+        model={model}
+        price={price}
+        prompt={prompt}
+        settings={settings}
+        versions={step?.window.preview?.versions}
+        favorite={favorite}
+        showActions
+      />
+    )}
+  </div>
+</div>

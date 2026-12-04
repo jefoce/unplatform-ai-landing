@@ -1,0 +1,42 @@
+---
+/*
+ * Mirrors src/features/tools/mask/mask-edit-footer.tsx and
+ * mask-edit-actions.tsx in VideoGen at 24deb5a5.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { maskCopy } from '../../../data/flows/window'
+import { buttonClass, focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  isDirty: boolean
+  isApplying: boolean
+}
+
+const { step, isDirty, isApplying } = Astro.props
+const isApplyDisabled = !isDirty || isApplying
+---
+
+<div class="flex items-center justify-between gap-3 px-1" {...focusProps(step, 'footer')} data-src="features/tools/mask/mask-edit-actions.tsx:27">
+  <p data-text class="text-xs text-fg-3">{maskCopy.footer}</p>
+  <div class="flex items-center gap-2" data-src="features/tools/mask/mask-edit-actions.tsx:31">
+    <button type="button" data-text class={buttonClass('ghost')}>{maskCopy.cancel}</button>
+    <button
+      type="button"
+      data-text
+      class={buttonClass('outline', 'sm', !isDirty ? 'opacity-40' : '')}
+      disabled={!isDirty}
+    >
+      {maskCopy.export}
+    </button>
+    <button
+      type="button"
+      data-text
+      class={buttonClass('primary', 'sm', isApplyDisabled ? 'opacity-40' : '')}
+      disabled={isApplyDisabled}
+      {...focusProps(step, 'apply')}
+    >
+      {maskCopy.apply}
+    </button>
+  </div>
+</div>
