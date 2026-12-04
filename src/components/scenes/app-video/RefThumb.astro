@@ -1,5 +1,6 @@
 ---
 // App source: src/features/history/details/InputThumb.tsx, the 40px reference thumb.
+import { asset } from '../../../lib/asset'
 import { heroRefs } from './refs'
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { index, class: className = '' } = Astro.props
-const base = `/app/hero/ref-image-${index + 1}`
+const base = asset(`/app/hero/ref-image-${index + 1}`)
 const ref = heroRefs[index]
 ---
 

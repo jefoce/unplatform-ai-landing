@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 
 import type { FlowStep } from '../../../data/flows/types'
 import { recordDate, recordDuration, tourMedia } from '../../../data/flows/window'
+import { asset } from '../../../lib/asset'
 import { ico, promptMarkup, refThumbMarkup, settingsMarkup } from '../render'
 import { focusProps } from '../shared'
 
@@ -106,10 +107,10 @@ const promptHtml = promptMarkup(prompt, (token) => {
           data-src="features/history/details/InputThumb.tsx:63"
         >
           <picture>
-            <source type="image/avif" srcset={`/app/hero/ref-image-${index + 1}-1x.avif 48w, /app/hero/ref-image-${index + 1}-2x.avif 96w`} sizes="48px" />
-            <source type="image/webp" srcset={`/app/hero/ref-image-${index + 1}-1x.webp 48w, /app/hero/ref-image-${index + 1}-2x.webp 96w`} sizes="48px" />
+            <source type="image/avif" srcset={`${asset(`/app/hero/ref-image-${index + 1}-1x.avif`)} 48w, ${asset(`/app/hero/ref-image-${index + 1}-2x.avif`)} 96w`} sizes="48px" />
+            <source type="image/webp" srcset={`${asset(`/app/hero/ref-image-${index + 1}-1x.webp`)} 48w, ${asset(`/app/hero/ref-image-${index + 1}-2x.webp`)} 96w`} sizes="48px" />
             <img
-              src={`/app/hero/ref-image-${index + 1}-1x.webp`}
+              src={asset(`/app/hero/ref-image-${index + 1}-1x.webp`)}
               width="48"
               height="48"
               alt=""

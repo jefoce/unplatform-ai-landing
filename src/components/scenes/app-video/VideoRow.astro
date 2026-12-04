@@ -20,6 +20,7 @@ import { TILE_RADIUS } from '@/features/history/list/tile-radius'
 import { listVideoShare } from '@/features/history/list/view-store'
 
 import type { FlowStep } from '../../../data/flows/types'
+import { asset } from '../../../lib/asset'
 import type { SceneCard } from '../shared'
 import { focusProps } from '../shared'
 import { cardAction, cardVignette, ico, pendingEffect, progressBar, statusPill } from '../render'
@@ -63,7 +64,7 @@ const actionsStyle = 'top: 0.75rem; z-index: 20'
 const posterSizes = '(min-width: 1280px) 492px, (min-width: 1024px) 460px, (min-width: 900px) 402px, (min-width: 768px) 343px, 42.6vw'
 const posterName = poster === 'snowboard' ? 'poster' : 'poster-cabin'
 const posterSrcset = (type: 'avif' | 'webp'): string =>
-  `/app/hero/${posterName}-1x.${type} 640w, /app/hero/${posterName}-960.${type} 960w, /app/hero/${posterName}-2x.${type} 1280w`
+  `${asset(`/app/hero/${posterName}-1x.${type}`)} 640w, ${asset(`/app/hero/${posterName}-960.${type}`)} 960w, ${asset(`/app/hero/${posterName}-2x.${type}`)} 1280w`
 const actions = [
   { key: 'like', label: isFavorite ? 'Liked' : 'Like', icon: Heart, isActive: isFavorite, isPinned: isFavorite, onSelect: () => {} },
   { key: 'download', label: 'Download', icon: Download, onSelect: () => {} },
@@ -106,7 +107,7 @@ const menuIcon = 'flex shrink-0 items-center text-fg-2'
           <source type="image/avif" srcset={posterSrcset('avif')} sizes={posterSizes} />
           <source type="image/webp" srcset={posterSrcset('webp')} sizes={posterSizes} />
           <img
-            src="/app/hero/poster-1x.webp"
+            src={asset('/app/hero/poster-1x.webp')}
             width="640"
             height="357"
             alt="A snowboarder carving through powder at golden hour, from the app history"
@@ -122,7 +123,7 @@ const menuIcon = 'flex shrink-0 items-center text-fg-2'
           <source type="image/avif" srcset={posterSrcset('avif')} sizes={posterSizes} />
           <source type="image/webp" srcset={posterSrcset('webp')} sizes={posterSizes} />
           <img
-            src="/app/hero/poster-cabin-1x.webp"
+            src={asset('/app/hero/poster-cabin-1x.webp')}
             width="640"
             height="357"
             alt="A man holding a snowboard by a cabin at blue hour, from the app history"

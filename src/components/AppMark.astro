@@ -1,14 +1,15 @@
 ---
 import { logoPath } from '../content/site'
+import { asset } from '../lib/asset'
 
-const png = logoPath ?? '/app/icon/icon.png'
+const png = logoPath ?? asset('/app/icon/icon.png')
 ---
 
 <div class="app-mark" aria-hidden="true">
   <span class="app-mark-chip">
     <picture>
-      <source srcset="/app/icon/icon-180.avif" type="image/avif" />
-      <source srcset="/app/icon/icon-180.webp" type="image/webp" />
+      <source srcset={asset('/app/icon/icon-180.avif')} type="image/avif" />
+      <source srcset={asset('/app/icon/icon-180.webp')} type="image/webp" />
       <img
         src={png}
         alt=""

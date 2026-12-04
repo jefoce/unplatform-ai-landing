@@ -6,7 +6,9 @@ import Footer from '../components/Footer.astro'
 import Hero from '../components/Hero.astro'
 import Releases from '../components/Releases.astro'
 import WordField from '../components/WordField.astro'
+import fontUrl from '../assets/fonts/inter-latin-100-900.woff2?url'
 import { appName, description, ogTitle } from '../content/site'
+import { asset } from '../lib/asset'
 import '../styles/fonts.css'
 import '../styles/global.css'
 import '../styles/hero.css'
@@ -17,7 +19,7 @@ import '../styles/flows.css'
 import '../styles/blocks.css'
 import tourCss from '../styles/tour.css?url'
 
-const ogImage = new URL('/og.png', Astro.site).href
+const ogImage = new URL(asset('/og.png'), Astro.site).href
 ---
 
 <!doctype html>
@@ -27,11 +29,11 @@ const ogImage = new URL('/og.png', Astro.site).href
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#265c1c" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/app/icon/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/app/icon/icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href={asset('/app/icon/favicon-32.png')} />
+    <link rel="apple-touch-icon" href={asset('/app/icon/icon.png')} />
     <link
       rel="preload"
-      href="/fonts/inter-latin-100-900.woff2"
+      href={fontUrl}
       as="font"
       type="font/woff2"
       crossorigin

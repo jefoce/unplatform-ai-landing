@@ -5,6 +5,7 @@
 
 import { BUILTIN_MODELS } from '@/core/models/builtin-models'
 
+import { asset } from '../lib/asset'
 import { readFaqTables, type FaqTable } from '../lib/faq-tables'
 import {
   formatMib,
@@ -124,7 +125,7 @@ export const mediaSoonLabels = ['Audio · soon', '3D · soon'] as const
 /**
  * Supplied app icon, copied from examples/app-icon.png.
  */
-export const logoPath: string | null = '/app/icon/icon.png'
+export const logoPath: string | null = asset('/app/icon/icon.png')
 
 export const releasesTitle = 'Releases'
 export const releasesNowTitle = 'Now'

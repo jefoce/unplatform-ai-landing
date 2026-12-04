@@ -56,3 +56,32 @@ pnpm preview
 pnpm sync:app
 pnpm check:app-sync
 ```
+
+## Deploying
+
+`.github/workflows/deploy.yml` publishes `dist` to GitHub Pages on every push to
+`main`. The project page lives at
+`https://jefoce.github.io/unplatform-ai-landing/`.
+
+Two one-time steps in the repo settings:
+
+1. `Settings` -> `Pages` -> `Build and deployment` -> `Source: GitHub Actions`.
+2. `Settings` -> `Environments` -> `github-pages` -> `Deployment branches: main`.
+   GitHub creates the environment on the first deploy, so the second step is a
+   check that `main` is allowed.
+
+The build reads `SITE_URL` (default `https://jefoce.github.io`) and `BASE_PATH`
+(default `/unplatform-ai-landing`). The workflow sets `BASE_PATH` for the
+project path. Build locally with the same values:
+
+```sh
+SITE_URL=https://jefoce.github.io BASE_PATH=/unplatform-ai-landing pnpm build
+```
+
+For a custom domain, set `SITE_URL=https://your.domain` and `BASE_PATH=/`, add
+the domain under `Settings` -> `Pages` -> `Custom domain`, and point its DNS at
+GitHub Pages. That drops the repo subpath.
+
+CI runs `pnpm build`, `pnpm check:static` and `pnpm check:css`. The browser
+gates in `pnpm check` are excluded: they need `pnpm preview` and Chrome on the
+CDP port, which the runner does not provide.

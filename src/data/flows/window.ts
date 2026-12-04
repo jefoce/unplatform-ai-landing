@@ -9,6 +9,7 @@ import type { ImagePreset } from '@/core/presets/image/types'
 import { formatUsd } from '@/core/pricing/format'
 import { imageQuoteContext, quoteWithFallback } from '@/core/pricing/quote'
 import { joinWords } from '@/core/text'
+import { asset } from '../../lib/asset'
 import type { CropRect, FlowRegion, FlowScreen, FlowStep } from './types'
 
 export type FlowMediaKey = 'snowboard' | 'cabin'
@@ -22,13 +23,13 @@ export interface FlowMedia {
 
 export const tourMedia: Record<FlowMediaKey, FlowMedia> = {
   snowboard: {
-    src: '/app/hero/poster-1x.webp',
+    src: asset('/app/hero/poster-1x.webp'),
     width: 640,
     height: 357,
     alt: 'A snowboarder carving through powder at golden hour, from the app history',
   },
   cabin: {
-    src: '/app/hero/poster-cabin-1x.webp',
+    src: asset('/app/hero/poster-cabin-1x.webp'),
     width: 640,
     height: 357,
     alt: 'A man holding a snowboard by a cabin at blue hour, from the app history',

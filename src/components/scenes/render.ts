@@ -6,6 +6,7 @@ import type { MediaKindCounts, ReferencePlan } from '@/core/media/media-types'
 import { formatUsd } from '@/core/pricing/format'
 import type { VideoPreset } from '@/core/presets/video/types'
 import { STATUS_HELP, type StatusHelpKey } from '@/core/status-help'
+import { asset } from '../../lib/asset'
 import type { CardAction } from '@/features/history/actions/card-action'
 import { CardActionButton } from '@/features/history/actions/CardActionButton'
 import { CardVignette } from '@/features/history/list/CardVignette'
@@ -183,7 +184,7 @@ export const promptMarkup = (text: string, thumb: (token: string) => string): st
  * AVIF first so the browser never fetches both the WebP and the AVIF.
  */
 export const refThumbMarkup = (index: 0 | 1): string => {
-  const base = `/app/hero/ref-image-${index + 1}`
+  const base = asset(`/app/hero/ref-image-${index + 1}`)
   return `<picture><source type="image/avif" srcset="${base}-1x.avif 48w, ${base}-2x.avif 96w" sizes="16px" /><source type="image/webp" srcset="${base}-1x.webp 48w, ${base}-2x.webp 96w" sizes="16px" /><img src="${base}-1x.webp" width="16" height="16" alt="" class="size-4 rounded-xs object-cover" data-src="features/history/details/PromptSlot.tsx:41" /></picture>`
 }
 

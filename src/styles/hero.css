@@ -210,8 +210,8 @@ html::-webkit-scrollbar-thumb:hover {
   overflow: hidden;
   border-radius: 24.96px;
   /* Clip the glass overlay to the icon's sphere, not its square box. */
-  -webkit-mask-image: url('/app/icon/icon-mask.png');
-  mask-image: url('/app/icon/icon-mask.png');
+  -webkit-mask-image: url('../assets/icon-mask.png');
+  mask-image: url('../assets/icon-mask.png');
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;

@@ -1,5 +1,6 @@
 ---
 import { comfyLinkLabel, comfyText, comfyTitle, providerNodeUrl } from '../content/site'
+import { asset } from '../lib/asset'
 
 const posterWidth = 1872
 const posterHeight = 1436
@@ -12,7 +13,7 @@ const posterHeight = 1436
     <a class="comfy-link" href={providerNodeUrl}>{comfyLinkLabel}</a>
     <figure class="comfy-media">
       <img
-        src="/app/comfy/comfy-loop-poster-2x.avif"
+        src={asset('/app/comfy/comfy-loop-poster-2x.avif')}
         width={posterWidth}
         height={posterHeight}
         alt="Unplatform AI connects to ComfyUI and runs local models"
@@ -23,8 +24,8 @@ const posterHeight = 1436
         class="comfy-loop"
         width={posterWidth}
         height={posterHeight}
-        data-loop-webm="/app/comfy/comfy-loop-2x.webm"
-        data-loop-mp4="/app/comfy/comfy-loop-2x.mp4"
+        data-loop-webm={asset('/app/comfy/comfy-loop-2x.webm')}
+        data-loop-mp4={asset('/app/comfy/comfy-loop-2x.mp4')}
         muted
         loop
         playsinline
