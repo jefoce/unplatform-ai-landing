@@ -14,6 +14,10 @@ const LANDING_SRC = fileURLToPath(new URL('./src', import.meta.url))
 const FALLBACK_SITE_URL = 'https://jefoce.github.io'
 const FALLBACK_BASE_PATH = '/unplatform-ai-landing'
 
+// An empty BASE_PATH means the site is served from the domain root.
+const site = process.env.SITE_URL || FALLBACK_SITE_URL
+const base = process.env.BASE_PATH === undefined ? FALLBACK_BASE_PATH : process.env.BASE_PATH || '/'
+
 // Fails the build when two neighbouring steps render the same slide, then trims
 // the HTML the browser is served. CHECK_BUILD=1 keeps the check-only attributes.
 const stepCheck = {
@@ -28,8 +32,8 @@ const stepCheck = {
 }
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? FALLBACK_SITE_URL,
-  base: process.env.BASE_PATH ?? FALLBACK_BASE_PATH,
+  site,
+  base,
   // The check build writes to its own directory so the production dist stays intact.
   outDir: process.env.BUILD_DIR ?? './dist',
   integrations: [stepCheck],

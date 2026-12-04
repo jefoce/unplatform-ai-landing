@@ -70,17 +70,15 @@ Two one-time steps in the repo settings:
    GitHub creates the environment on the first deploy, so the second step is a
    check that `main` is allowed.
 
-The build reads `SITE_URL` (default `https://jefoce.github.io`) and `BASE_PATH`
-(default `/unplatform-ai-landing`). The workflow sets `BASE_PATH` for the
-project path. Build locally with the same values:
+The workflow reads `origin` and `base_path` from `actions/configure-pages`, so
+the same commit deploys to `https://jefoce.github.io/unplatform-ai-landing/`
+today and to `https://unplatform.app` after the custom domain is attached, with
+no config edit. `astro.config.mjs` falls back to `https://jefoce.github.io` and
+`/unplatform-ai-landing` when an output is empty, and treats an empty
+`base_path` as the domain root.
 
-```sh
-SITE_URL=https://jefoce.github.io BASE_PATH=/unplatform-ai-landing pnpm build
-```
-
-For a custom domain, set `SITE_URL=https://your.domain` and `BASE_PATH=/`, add
-the domain under `Settings` -> `Pages` -> `Custom domain`, and point its DNS at
-GitHub Pages. That drops the repo subpath.
+Set the custom domain under `Settings` -> `Pages` -> `Custom domain` and point
+its DNS at GitHub Pages.
 
 CI runs `pnpm build`, `pnpm check:static` and `pnpm check:css`. The browser
 gates in `pnpm check` are excluded: they need `pnpm preview` and Chrome on the
