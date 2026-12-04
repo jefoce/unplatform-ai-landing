@@ -33,6 +33,13 @@ jobs:
         env:
           SITE_URL: ${{ env.SITE_URL }}
           BASE_PATH: ${{ env.BASE_PATH }}
+      - name: Require CNAME
+        run: |
+          if [ ! -f dist/CNAME ]; then
+            echo "::error::dist/CNAME is missing. It is copied from public/CNAME and keeps the custom domain across deploys. Add public/CNAME with the domain."
+            exit 1
+          fi
+          echo "CNAME: $(cat dist/CNAME)"
       - run: pnpm check:static
       - run: pnpm check:css
       - run: touch dist/.nojekyll

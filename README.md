@@ -75,6 +75,10 @@ Three one-time steps:
    `Custom domain`, and point its DNS at GitHub Pages. This repo keeps no Pages
    settings.
 
+The custom domain is stored as `dist/CNAME` from `public/CNAME` so the deploy
+keeps it. If the domain changes, edit `public/CNAME` and the Pages field, then
+re-run.
+
 The workflow reads three optional repo variables, each with a default:
 
 - `PAGES_REPO`: target repo as `owner/name`, default `jefoce/unplatform-ai`.
