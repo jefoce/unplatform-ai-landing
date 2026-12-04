@@ -55,11 +55,11 @@ const ogImage = new URL(asset('/og.png'), Astro.site).href
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
   </head>
-  <body class="hero-field min-h-svh">
+  <body class="min-h-svh">
     <a href="#download" class="skip-link">Skip to download</a>
 
     <main>
-      <section id="download" class="word-host">
+      <section id="download" class="word-host hero-field">
         <WordField />
         <Hero />
       </section>

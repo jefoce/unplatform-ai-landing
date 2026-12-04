@@ -38,6 +38,9 @@ body {
   height: auto;
   overflow-x: clip;
   overflow-y: auto;
+  /* The page base stays dark. The hero green lives on its own section so a
+     block that has not painted yet never reveals the field colour. */
+  background-color: var(--color-page);
 }
 
 /* Thin scrollbar in both engines. The standard pair wins where supported. */
