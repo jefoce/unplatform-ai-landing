@@ -42,6 +42,7 @@ if (root) {
   const sides = [...root.querySelectorAll<HTMLElement>('[data-side]')]
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = matchMedia('(max-width: 1023px)')
+  const frame = root.querySelector<HTMLElement>('[data-frame]')
 
   interface PendingCamera {
     active: HTMLElement
@@ -359,6 +360,63 @@ if (root) {
   }
 
   /**
+   * True when the target and its text sit inside the plain box with the ring pad.
+   */
+  const targetFitsBox = (box: DOMRect, target: HTMLElement): boolean => {
+    const targetRect = target.getBoundingClientRect()
+    const pad = 8
+    const whole =
+      targetRect.left >= box.left - 1 &&
+      targetRect.top >= box.top - 1 &&
+      targetRect.right <= box.right + 1 &&
+      targetRect.bottom <= box.bottom + 1
+    if (!whole) return false
+    const texts = [target, ...target.querySelectorAll<HTMLElement>('*')].filter((element) =>
+      [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
+    )
+    for (const element of texts) {
+      const rect = element.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      if (rect.right <= box.left || rect.left >= box.right) continue
+      if (rect.bottom <= box.top || rect.top >= box.bottom) continue
+      if (
+        rect.left < targetRect.left - pad ||
+        rect.right > targetRect.right + pad ||
+        rect.top < targetRect.top - pad ||
+        rect.bottom > targetRect.bottom + pad
+      ) {
+        return false
+      }
+    }
+    return true
+  }
+
+  /**
+   * Plain boxes fill the frame at device size on phones. A scene whose target
+   * does not fit at that size falls back to the authored fill.
+   */
+  const syncPlainSlide = (active: HTMLElement): void => {
+    const plain = active.querySelector<HTMLElement>('.tour-plain')
+    if (!plain) return
+    if (!mobile.matches) {
+      plain.style.removeProperty('--tour-plain-inv')
+      delete plain.dataset.plainFit
+      return
+    }
+    if (plain.dataset.plainFit === 'done') return
+    plain.style.removeProperty('--tour-plain-inv')
+    const box = plain.querySelector<HTMLElement>('.tour-plain-box')
+    const target = focusTarget(active)
+    // A full web page keeps its 640 wide layout, which collides when squeezed.
+    const page = plain.querySelector('.tour-ext') !== null
+    if (box && target && (page || !targetFitsBox(box.getBoundingClientRect(), target))) {
+      const authored = Number(getComputedStyle(plain).getPropertyValue('--tour-plain-w')) || 640
+      plain.style.setProperty('--tour-plain-inv', String((frame?.offsetWidth ?? 1590) / authored))
+    }
+    plain.dataset.plainFit = 'done'
+  }
+
+  /**
    * True when the target already sits inside the inner 70% of the frame.
    */
   const insideDeadZone = (active: HTMLElement): boolean => {
@@ -482,7 +540,9 @@ if (root) {
     const width = toLocal(targetBox.width)
     const height = toLocal(targetBox.height)
     const pad = 8 / (base * camera.scale)
-    const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0
+    const targetScale = target.offsetWidth === 0 ? 1 : targetBox.width / target.offsetWidth
+    const authoredRadius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0
+    const radius = (authoredRadius * targetScale) / scaleTotal
     // Shrink the pad on an edge the frame cannot hold so the ring stays whole.
     const viewLeft = -camera.x / camera.scale
     const viewTop = -camera.y / camera.scale
@@ -517,8 +577,8 @@ if (root) {
     const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
     if (!active || !layer) return 0
     const content = layer.querySelector<HTMLElement>('[data-zoom-content]')
-    // Below 1024 the whole window is scaled, so the camera stays at rest and the
-    // ring still lands on its target.
+    syncPlainSlide(active)
+    // Below 1024 the whole window is scaled, so the camera stays at rest.
     if (mobile.matches) {
       applyCamera(layer, REST_CAMERA)
       applyBlur(content, 0)
@@ -825,7 +885,22 @@ if (root) {
     }
   })
 
+  /*
+   * Plain scenes cancel the window scale on phones, so they render at device
+   * size. The inverse is the frame layout width over its shown width.
+   */
+  const syncPlainScale = (): void => {
+    if (!frame) return
+    const shown = frame.getBoundingClientRect().width
+    if (!mobile.matches || shown === 0) {
+      root.style.removeProperty('--tour-plain-inv')
+      return
+    }
+    root.style.setProperty('--tour-plain-inv', String(frame.offsetWidth / shown))
+  }
+
   const relayout = (): void => {
+    syncPlainScale()
     pendingCamera = null
     moveEnd = clockNow()
     const active = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')[index]
@@ -851,6 +926,7 @@ if (root) {
         }
       }
     } else if (active && layer) {
+      syncPlainSlide(active)
       clearCameras()
       applyCamera(layer, REST_CAMERA)
       applyBlur(content, 0)
@@ -860,6 +936,7 @@ if (root) {
     if (reduce) scheduleHold()
   }
 
+  syncPlainScale()
   mobile.addEventListener('change', relayout)
   addEventListener('resize', relayout, { passive: true })
 

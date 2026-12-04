@@ -185,14 +185,20 @@
   font-size: 12px;
 }
 
+/*
+ * Plain scenes fill the frame at device size on phones. `--tour-plain-inv` is
+ * the inverse of the window scale, so the box cancels it and stays 1:1.
+ */
 @media (max-width: 1023px) {
   .tour-plain {
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .tour-plain-box {
-    block-size: var(--tour-h);
-    transform: none;
+    inline-size: calc(100% / var(--tour-plain-inv, 1));
+    block-size: calc(100% / var(--tour-plain-inv, 1));
+    transform: scale(var(--tour-plain-inv, 1));
+    transform-origin: top left;
   }
 }
 
@@ -883,53 +889,6 @@
   background-color: #262729;
   color: #dddddd;
   list-style: none;
-}
-
-@media (max-width: 679px) {
-  .comfy-body {
-    align-items: flex-start;
-    justify-content: center;
-    padding: 10px;
-  }
-
-  .comfy-graph {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    inline-size: 320px;
-    block-size: auto;
-    margin-inline: auto;
-    max-block-size: 100%;
-    overflow: hidden;
-  }
-
-  .comfy-links {
-    display: none;
-  }
-
-  .comfy-viewport {
-    block-size: auto;
-    overflow: visible;
-  }
-
-  .comfy-graph {
-    transform: none;
-  }
-
-  .comfy-node {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-  }
-
-  .comfy-publish {
-    position: static;
-    margin: 0 4px 2px;
-  }
-
-  .comfy-manager {
-    inline-size: 320px;
-  }
 }
 
 /* Simplified Finder after Reveal in Finder. */
