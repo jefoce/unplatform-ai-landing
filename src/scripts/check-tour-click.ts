@@ -30,13 +30,13 @@ const STATE = (): State | null => {
   const slide = document.querySelector<HTMLElement>('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
   if (!windowEl || !slide) return null
   const box = windowEl.getBoundingClientRect()
-  const slides = [...(slide.parentElement?.children ?? [])]
   const count = document.querySelector<HTMLElement>('.flow-panel:not([hidden]) [data-count]')?.textContent ?? ''
+  const step = Number((count.split('/')[0] ?? '').trim())
   return {
     x: box.left + box.width / 2,
     y: box.top + box.height / 2,
     hash: location.hash,
-    step: slides.indexOf(slide) + 1,
+    step,
     count,
   }
 }

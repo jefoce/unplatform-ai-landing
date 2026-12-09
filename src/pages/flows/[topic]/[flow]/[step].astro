@@ -1,0 +1,23 @@
+---
+import FlowSlides from '../../../../components/FlowSlides.astro'
+import { topics } from '../../../../data/flows'
+
+export function getStaticPaths() {
+  return topics.flatMap((topic) =>
+    topic.flows.flatMap((flow) =>
+      flow.steps.map((step, index) => ({
+        params: { topic: topic.slug, flow: flow.slug, step: String(index + 1) },
+        props: { topic: topic.slug, flow: flow.slug, step, stepNumber: index + 1 },
+      })),
+    ),
+  )
+}
+
+const { topic, flow, step, stepNumber } = Astro.props
+---
+
+<div class="flow-panel" data-panel data-topic={topic} data-flow={flow} data-step={String(stepNumber)}>
+  <div class="tour-slides">
+    <FlowSlides steps={[step]} />
+  </div>
+</div>

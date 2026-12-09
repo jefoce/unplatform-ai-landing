@@ -9,12 +9,13 @@ import { join } from 'node:path'
 interface Slide {
   html: string
   hasHold: boolean
+  step: number
 }
 
-interface Panel {
+interface FlowPanel {
   topic: string
   slug: string
-  slides: Slide[]
+  steps: Map<number, Slide[]>
 }
 
 function findElementEnd(html: string, start: number): number {
@@ -73,35 +74,48 @@ function readHtmlFiles(dir: string): string[] {
   return files
 }
 
-function readPanel(block: string): Panel | null {
+function readPanel(block: string): { topic: string; slug: string; step: number; slides: Slide[] } | null {
   const topic = /data-topic="([^"]+)"/.exec(block)?.[1]
   const slug = /data-flow="([^"]+)"/.exec(block)?.[1]
-  if (topic === undefined || slug === undefined) return null
+  const step = Number(/data-step="(\d+)"/.exec(block)?.[1])
+  if (topic === undefined || slug === undefined || !Number.isInteger(step)) return null
   const slides = findBlocks(block, 'class="tour-slide"').map((html) => ({
     html,
     hasHold: /data-hold="true"/.test(html),
+    step,
   }))
-  return { topic, slug, slides }
+  return { topic, slug, step, slides }
 }
 
 const DIST = process.argv[2] ?? 'dist'
 let steps = 0
 let holds = 0
 const failures: string[] = []
+const flows = new Map<string, FlowPanel>()
 
 for (const file of readHtmlFiles(DIST)) {
   for (const block of findBlocks(readFileSync(file, 'utf8'), 'class="flow-panel"')) {
     const panel = readPanel(block)
-    if (panel === null) continue
-    panel.slides.forEach((slide, index) => {
+    if (panel === null || panel.slides.length === 0) continue
+    const key = `${panel.topic}/${panel.slug}`
+    const flow = flows.get(key) ?? { topic: panel.topic, slug: panel.slug, steps: new Map<number, Slide[]>() }
+    flow.steps.set(panel.step, [...(flow.steps.get(panel.step) ?? []), ...panel.slides])
+    flows.set(key, flow)
+  }
+}
+
+for (const flow of flows.values()) {
+  let previous: Slide | null = null
+  for (const step of [...flow.steps.keys()].sort((a, b) => a - b)) {
+    for (const slide of flow.steps.get(step) ?? []) {
       steps += 1
       if (slide.hasHold) holds += 1
-      if (index === 0) return
-      const before = panel.slides[index - 1]
-      if (slideHash(before.html) !== slideHash(slide.html)) return
-      if (slide.hasHold) return
-      failures.push(`${panel.topic}/${panel.slug} step ${index + 1} matches step ${index}`)
-    })
+      if (previous !== null && step === previous.step + 1) {
+        const same = slideHash(previous.html) === slideHash(slide.html)
+        if (same && !slide.hasHold) failures.push(`${flow.topic}/${flow.slug} step ${step} matches step ${previous.step}`)
+      }
+      previous = slide
+    }
   }
 }
 

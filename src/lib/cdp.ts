@@ -3,15 +3,21 @@
  * preview. Shared by the overlap and artifact checks.
  */
 
+import { z } from 'zod'
+
 export interface Version {
   webSocketDebuggerUrl: string
 }
 
-export interface FlowRef {
-  topic: string
-  flow: string
-  steps: number
-}
+const FLOW_REF = z.object({
+  topic: z.string(),
+  flow: z.string(),
+  steps: z.number().int().positive(),
+})
+
+const FLOW_MANIFEST = z.object({ flows: z.array(FLOW_REF) })
+
+export type FlowRef = z.infer<typeof FLOW_REF>
 
 export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -100,30 +106,13 @@ export class Page {
 }
 
 /**
- * Reads every flow and its slide count from the per-flow fragments.
+ * Reads every flow and its step count from the generated manifest.
  */
 export async function readFlows(preview: string): Promise<FlowRef[]> {
-  const indexHtml = await (await fetch(`${preview}/`)).text()
-  const navs = [...indexHtml.matchAll(/<nav[^>]*data-flows[^>]*data-topic="([^"]+)"[^>]*>([\s\S]*?)<\/nav>/g)]
-  const refs = navs.flatMap(([, topic = '', body = '']) =>
-    [...body.matchAll(/data-flow="([^"]+)"/g)].map(([, flow = '']) => ({ topic, flow })),
-  )
-
-  const fragments = await Promise.all(
-    refs.map(async ({ topic, flow }) => {
-      const url = `${preview}/flows/${topic}/${flow}.html`
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`cannot read ${url}: ${response.status}`)
-      return { topic, flow, html: await response.text() }
-    }),
-  )
-
-  const flows: FlowRef[] = []
-  for (const fragment of fragments) {
-    const steps = fragment.html.match(/\bdata-slide\b/g)?.length ?? 0
-    if (steps > 0) flows.push({ topic: fragment.topic, flow: fragment.flow, steps })
-  }
-  return flows
+  const url = `${preview}/flows/manifest.json`
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`cannot read ${url}: ${response.status}`)
+  return FLOW_MANIFEST.parse(await response.json()).flows
 }
 
 /**

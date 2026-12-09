@@ -19,15 +19,14 @@ interface Slide {
   baseChange: string
   crop: string
   target: string
-  baseRun: string
   base: string | null
   overlay: boolean
 }
 
-interface Panel {
+interface FlowPanel {
   topic: string
   slug: string
-  slides: Slide[]
+  steps: Map<number, Slide[]>
 }
 
 function findElementEnd(html: string, start: number): number {
@@ -118,19 +117,18 @@ function readSlide(html: string): Slide {
     baseChange,
     crop,
     target,
-    baseRun: /data-base-run="([^"]+)"/.exec(html)?.[1] ?? '',
     base: block === null ? null : normaliseBase(block),
     overlay: /\sdata-overlay(?:\s|>)/.test(html),
   }
 }
 
-const fullPanelCount = 146
+const fullPanelCount = 160
 let steps = 0
 let detailsTitles = 0
 let detailsTitleIssues = 0
 const failures: string[] = []
 const rows: string[] = []
-const ringSteps: { topic: string; slug: string; index: number; target: string }[] = []
+const ringSteps: { topic: string; slug: string; step: number; target: string }[] = []
 
 const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
 const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
@@ -204,27 +202,27 @@ async function checkRingTargets(): Promise<void> {
     for (const [key, list] of byFlow) {
       const [topic, slug] = key.split('/')
       const first = list[0]
-      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.index + 1}`, WIDTH, HEIGHT)
+      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
       await wait(700)
       for (const step of list) {
-        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.index + 1}'`)
+        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
         await wait(700)
         const hit = await page.evaluate<RingHit | null>(PROBE)
         if (hit === null) {
-          failed.push(`${key} step ${step.index + 1}: no ring target found`)
-          table.push(`| ${key} | ${step.index + 1} | ${step.target || '-'} | no target | - |`)
+          failed.push(`${key} step ${step.step}: no ring target found`)
+          table.push(`| ${key} | ${step.step} | ${step.target || '-'} | no target | - |`)
           continue
         }
         const missed = hit.hits.filter((one) => !one.hit)
         const inside = hit.inside !== false
         table.push(
-          `| ${key} | ${step.index + 1} | ${hit.target || step.target || '-'} | ${missed.length === 0 ? 'all five' : missed.map((one) => `${one.name} -> ${one.resolved}`).join(', ')} | ${inside ? 'yes' : 'no'} |`,
+          `| ${key} | ${step.step} | ${hit.target || step.target || '-'} | ${missed.length === 0 ? 'all five' : missed.map((one) => `${one.name} -> ${one.resolved}`).join(', ')} | ${inside ? 'yes' : 'no'} |`,
         )
         for (const one of missed) {
-          failed.push(`${key} step ${step.index + 1}: ${hit.target || 'no target'} misses at ${one.name} (${one.resolved})`)
+          failed.push(`${key} step ${step.step}: ${hit.target || 'no target'} misses at ${one.name} (${one.resolved})`)
         }
         if (!inside) {
-          failed.push(`${key} step ${step.index + 1}: ${hit.target || 'no target'} resolves outside the overlay`)
+          failed.push(`${key} step ${step.step}: ${hit.target || 'no target'} resolves outside the overlay`)
         }
       }
     }
@@ -236,81 +234,88 @@ async function checkRingTargets(): Promise<void> {
   if (failed.length > 0) process.exitCode = 1
 }
 
+const flows = new Map<string, FlowPanel>()
+
 for (const file of readHtmlFiles('dist')) {
   for (const block of findBlocks(readFileSync(file, 'utf8'), 'class="flow-panel"')) {
     const topic = /data-topic="([^"]+)"/.exec(block)?.[1]
     const slug = /data-flow="([^"]+)"/.exec(block)?.[1]
-    if (topic === undefined || slug === undefined) continue
+    const step = Number(/data-step="(\d+)"/.exec(block)?.[1])
+    if (topic === undefined || slug === undefined || !Number.isInteger(step)) continue
     const slides = findBlocks(block, 'class="tour-slide"').map(readSlide)
-    // Steps in one base run share the first step's base node, so later steps are
-    // compared against the base they borrow.
-    const sharedBases = new Map<string, string>()
-    for (const slide of slides) {
-      if (slide.baseRun && slide.base !== null) sharedBases.set(slide.baseRun, slide.base)
-    }
-    for (const slide of slides) {
-      if (slide.base === null && slide.baseRun) slide.base = sharedBases.get(slide.baseRun) ?? null
-    }
-    const panel: Panel = { topic, slug, slides }
-    panel.slides.forEach((slide, index) => {
-      steps += 1
-      const title = /class="inline-flex min-w-0 items-center gap-1\.5 truncate text-xs font-semibold text-fg"[^>]*>\s*([^<]+?)\s*</.exec(slide.html)?.[1]
-      const hasPlay =
-        /aria-label="Play video"/.test(slide.html) ||
-        /class="[^"]*bg-vignette-soft[^"]*"/.test(slide.html)
-      if (title !== undefined && IMAGE_PRESET_TITLE !== '') {
-        if (title === IMAGE_PRESET_TITLE && (hasPlay || slide.kind === 'video')) {
-          failures.push(
-            `${topic}/${slug} step ${index + 1}: a play button requires a video preset title, found ${title}`,
-          )
-        }
-        if (!hasPlay && slide.kind === 'image' && title !== IMAGE_PRESET_TITLE) {
-          failures.push(
-            `${topic}/${slug} step ${index + 1}: an image record needs the image preset title, found ${title}`,
-          )
-        }
-      }
-      if (/data-details-panel/.test(slide.html)) {
-        const titles = slide.html.match(/data-model-title/g)?.length ?? 0
-        detailsTitles += titles
-        const headers = findBlocks(slide.html, 'data-details-header')
-        let inHeader = 0
-        for (const header of headers) {
-          const count = header.match(/data-model-title/g)?.length ?? 0
-          inHeader += count
-          if (count > 0 && !/data-price-chip/.test(header)) {
-            detailsTitleIssues += count
-            failures.push(`${topic}/${slug} step ${index + 1}: the DetailsPanel title has no price chip sibling`)
-          }
-        }
-        const outside = titles - inHeader
-        if (outside > 0) {
-          detailsTitleIssues += outside
-          failures.push(`${topic}/${slug} step ${index + 1}: ${outside} preset title(s) outside the DetailsPanel header row`)
-        }
-      }
-      if (slide.target !== '') {
-        ringSteps.push({ topic, slug, index, target: slide.target })
-      }
-      if (index === 0) return
-      const before = panel.slides[index - 1]
-      const sameScreen = slide.screen === before.screen
-      const cropChange = slide.crop !== before.crop
-      const baseChange = slide.base !== before.base
-      const zooms = (slide: Slide): boolean => slide.app
-      const moved = zooms(slide) && zooms(before) && slide.target !== before.target
-      const zoom = sameScreen ? (moved ? 'move' : 'hold') : 'reset'
-      rows.push(
-        `| ${topic}/${slug} | ${index + 1} | ${before.label} -> ${slide.label} | ${slide.screen} | ${sameScreen ? 'yes' : 'no'} | ${cropChange ? 'yes' : 'no'} | ${baseChange ? 'yes' : 'no'} | ${slide.baseChange || '-'} | ${zoom} |`,
-      )
-      if (sameScreen && cropChange) {
-        failures.push(`${topic}/${slug} step ${index + 1} changes the crop on screen ${slide.screen}`)
-      }
-      if (slide.app && before.app && baseChange && slide.baseChange === '') {
-        failures.push(`${topic}/${slug} step ${index + 1} changes the base with no baseChange`)
-      }
-    })
+    if (slides.length === 0) continue
+    const key = `${topic}/${slug}`
+    const flow = flows.get(key) ?? { topic, slug, steps: new Map<number, Slide[]>() }
+    flow.steps.set(step, [...(flow.steps.get(step) ?? []), ...slides])
+    flows.set(key, flow)
   }
+}
+
+for (const flow of flows.values()) {
+  const { topic, slug } = flow
+  const ordered: { slide: Slide; step: number }[] = []
+  for (const step of [...flow.steps.keys()].sort((a, b) => a - b)) {
+    for (const slide of flow.steps.get(step) ?? []) ordered.push({ slide, step })
+  }
+  // Each step file carries its own base, so there is no run to borrow one from.
+  ordered.forEach(({ slide, step }, at) => {
+    steps += 1
+    const title = /class="inline-flex min-w-0 items-center gap-1\.5 truncate text-xs font-semibold text-fg"[^>]*>\s*([^<]+?)\s*</.exec(slide.html)?.[1]
+    const hasPlay =
+      /aria-label="Play video"/.test(slide.html) ||
+      /class="[^"]*bg-vignette-soft[^"]*"/.test(slide.html)
+    if (title !== undefined && IMAGE_PRESET_TITLE !== '') {
+      if (title === IMAGE_PRESET_TITLE && (hasPlay || slide.kind === 'video')) {
+        failures.push(
+          `${topic}/${slug} step ${step}: a play button requires a video preset title, found ${title}`,
+        )
+      }
+      if (!hasPlay && slide.kind === 'image' && title !== IMAGE_PRESET_TITLE) {
+        failures.push(
+          `${topic}/${slug} step ${step}: an image record needs the image preset title, found ${title}`,
+        )
+      }
+    }
+    if (/data-details-panel/.test(slide.html)) {
+      const titles = slide.html.match(/data-model-title/g)?.length ?? 0
+      detailsTitles += titles
+      const headers = findBlocks(slide.html, 'data-details-header')
+      let inHeader = 0
+      for (const header of headers) {
+        const count = header.match(/data-model-title/g)?.length ?? 0
+        inHeader += count
+        if (count > 0 && !/data-price-chip/.test(header)) {
+          detailsTitleIssues += count
+          failures.push(`${topic}/${slug} step ${step}: the DetailsPanel title has no price chip sibling`)
+        }
+      }
+      const outside = titles - inHeader
+      if (outside > 0) {
+        detailsTitleIssues += outside
+        failures.push(`${topic}/${slug} step ${step}: ${outside} preset title(s) outside the DetailsPanel header row`)
+      }
+    }
+    if (slide.target !== '') {
+      ringSteps.push({ topic, slug, step, target: slide.target })
+    }
+    if (at === 0) return
+    const before = ordered[at - 1].slide
+    const sameScreen = slide.screen === before.screen
+    const cropChange = slide.crop !== before.crop
+    const baseChange = slide.base !== before.base
+    const zooms = (one: Slide): boolean => one.app
+    const moved = zooms(slide) && zooms(before) && slide.target !== before.target
+    const zoom = sameScreen ? (moved ? 'move' : 'hold') : 'reset'
+    rows.push(
+      `| ${topic}/${slug} | ${step} | ${before.label} -> ${slide.label} | ${slide.screen} | ${sameScreen ? 'yes' : 'no'} | ${cropChange ? 'yes' : 'no'} | ${baseChange ? 'yes' : 'no'} | ${slide.baseChange || '-'} | ${zoom} |`,
+    )
+    if (sameScreen && cropChange) {
+      failures.push(`${topic}/${slug} step ${step} changes the crop on screen ${slide.screen}`)
+    }
+    if (slide.app && before.app && baseChange && slide.baseChange === '') {
+      failures.push(`${topic}/${slug} step ${step} changes the base with no baseChange`)
+    }
+  })
 }
 
 console.log(`details panel title check: ${detailsTitles} titles, ${detailsTitleIssues} outside the header row`)

@@ -56,8 +56,10 @@ if (root) {
   let flow = shell.dataset.flow ?? ''
   let side = sides.find((item) => item.dataset.topic === topic && item.dataset.flow === flow) ?? null
   let activeKey = `${topic}/${flow}`
-  let loadedKey = ''
   let index = 0
+  let shown = -1
+  let lastScreen = ''
+  let navSerial = 0
   let playing = false
   let typing = false
   let full = ''
@@ -73,11 +75,10 @@ if (root) {
   let pendingCamera: PendingCamera | null = null
   let moveEnd = 0
   let holdStart = 0
-  let cameraKey = ''
 
-  // Each flow's slides are fetched once. The promise is the cache entry, so a
+  // Each step file is fetched once. The promise is the cache entry, so a
   // click during a prefetch waits for the same request instead of fetching twice.
-  const fragments = new Map<string, Promise<string>>()
+  const stepFiles = new Map<string, Promise<string>>()
 
   // The scene stylesheet is requested with the first fragment, not at first paint.
   let tourCssLinked = false
@@ -121,55 +122,42 @@ if (root) {
     return flowButtons.find((button) => badgeTopic(button) === nextTopic)?.dataset.flow ?? ''
   }
 
-  const load = (nextTopic: string, nextFlow: string): Promise<string> => {
-    const key = `${nextTopic}/${nextFlow}`
-    const cached = fragments.get(key)
+  const loadStep = (nextTopic: string, nextFlow: string, stepNumber: number): Promise<string> => {
+    const key = `${nextTopic}/${nextFlow}/${stepNumber}`
+    const cached = stepFiles.get(key)
     if (cached) return cached
 
     loadTourCss()
-    const url = `${import.meta.env.BASE_URL}flows/${nextTopic}/${nextFlow}.html`
+    const url = `${import.meta.env.BASE_URL}flows/${nextTopic}/${nextFlow}/${stepNumber}.html`
     const pending = fetch(url)
       .then((response) => {
-        if (!response.ok) throw new Error(`flow fragment ${key} returned ${response.status}`)
+        if (!response.ok) throw new Error(`step fragment ${key} returned ${response.status}`)
         return response.text()
       })
       .catch((error: unknown) => {
         // Drop the entry so a later click retries instead of reusing the failure.
-        fragments.delete(key)
+        stepFiles.delete(key)
         throw error
       })
-    fragments.set(key, pending)
+    stepFiles.set(key, pending)
     return pending
   }
 
-  const prefetch = (nextTopic: string, nextFlow: string): void => {
-    if (!nextTopic || !nextFlow) return
-    void load(nextTopic, nextFlow).catch((error: unknown) => {
-      console.warn(`flow prefetch failed for ${nextTopic}/${nextFlow}`, error)
+  const prefetchStep = (nextTopic: string, nextFlow: string, stepNumber: number): void => {
+    if (!nextTopic || !nextFlow || stepNumber < 1) return
+    void loadStep(nextTopic, nextFlow, stepNumber).catch((error: unknown) => {
+      console.warn(`step prefetch failed for ${nextTopic}/${nextFlow}/${stepNumber}`, error)
     })
-  }
-
-  const injectSlides = (html: string): void => {
-    const template = document.createElement('template')
-    template.innerHTML = html
-    const slides = [...template.content.querySelectorAll<HTMLElement>('[data-slide]')]
-    slidesHost.replaceChildren(...slides)
-    if (staticChrome) staticChrome.hidden = slides.length > 0
-    removeTabStops()
-  }
-
-  const ensureLoaded = async (): Promise<void> => {
-    const key = `${topic}/${flow}`
-    if (loadedKey === key) return
-    const html = await load(topic, flow)
-    if (`${topic}/${flow}` !== key) return
-    injectSlides(html)
-    loadedKey = key
   }
 
   const idle = (run: () => void): void => {
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2000 })
     else setTimeout(run, 200)
+  }
+
+  const prefetchNextStep = (): void => {
+    if (index + 1 >= steps().length) return
+    prefetchStep(topic, flow, index + 2)
   }
 
   const prefetchNextFlow = (): void => {
@@ -178,20 +166,33 @@ if (root) {
     const next = flows[at + 1]
     if (!next) return
     const nextFlow = next.dataset.flow ?? ''
-    idle(() => prefetch(topic, nextFlow))
+    idle(() => prefetchStep(topic, nextFlow, 1))
+  }
+
+  const injectStep = (html: string): HTMLElement => {
+    clearCameras()
+    pendingCamera = null
+    const template = document.createElement('template')
+    template.innerHTML = html
+    const slide = template.content.querySelector<HTMLElement>('[data-slide]')
+    if (!slide) throw new Error(`step fragment for ${topic}/${flow} has no slide`)
+    slidesHost.replaceChildren(slide)
+    if (staticChrome) staticChrome.hidden = true
+    removeTabStops()
+    return slide
   }
 
   for (const button of topicButtons) {
     const nextTopic = button.dataset.topic ?? ''
     const nextFlow = firstFlowOf(nextTopic)
-    const run = (): void => prefetch(nextTopic, nextFlow)
+    const run = (): void => prefetchStep(nextTopic, nextFlow, 1)
     button.addEventListener('pointerenter', run)
     button.addEventListener('focus', run)
   }
   for (const button of flowButtons) {
     const nextTopic = badgeTopic(button)
     const nextFlow = button.dataset.flow ?? ''
-    const run = (): void => prefetch(nextTopic, nextFlow)
+    const run = (): void => prefetchStep(nextTopic, nextFlow, 1)
     button.addEventListener('pointerenter', run)
     button.addEventListener('focus', run)
   }
@@ -247,9 +248,9 @@ if (root) {
     clearHold()
     if (!reduce || !playing || !visible) return
     holdTimer = setTimeout(() => {
-      if (!playing || !visible) return
+      if (!playing || !visible || shown !== index) return
       const list = steps()
-      show((index + 1) % list.length)
+      void show((index + 1) % list.length)
     }, duration)
   }
 
@@ -276,9 +277,9 @@ if (root) {
       typing = count < full.length
     }
 
-    if (playing && time - holdStart >= duration) {
+    if (playing && shown === index && time - holdStart >= duration) {
       const list = steps()
-      show((index + 1) % list.length)
+      void show((index + 1) % list.length)
       return
     }
 
@@ -586,7 +587,7 @@ if (root) {
   const stageCamera = (carried: Camera | null, sameScreen: boolean, inMotion: boolean): number => {
     pendingCamera = null
     moveEnd = clockNow()
-    const active = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')[index]
+    const active = slidesHost.querySelector<HTMLElement>('[data-slide]')
     const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
     if (!active || !layer) return 0
     const content = layer.querySelector<HTMLElement>('[data-zoom-content]')
@@ -660,55 +661,51 @@ if (root) {
     return CAMERA_SETTLE_MS
   }
 
-  const show = (next: number): void => {
+  const show = async (next: number): Promise<void> => {
     const list = steps()
     if (list.length === 0) return
-    const slides = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')
-    const previous = slides[index] ?? null
+    const targetIndex = Math.min(Math.max(next, 0), list.length - 1)
+    index = targetIndex
+    const serial = ++navSerial
+    const targetTopic = topic
+    const targetFlow = flow
+    const stepNumber = targetIndex + 1
+
+    // The current slide may be the same screen, so keep its camera as the start.
+    const previous = slidesHost.querySelector<HTMLElement>('[data-slide]')
     const previousLayer = previous?.querySelector<HTMLElement>('[data-zoom]') ?? null
     const carried = previous && previousLayer ? readCamera(previous, previousLayer) : null
-    const inMotion = activeKey === cameraKey && (cameraAnimations.size > 0 || pendingCamera !== null)
-    const targetIndex = Math.min(Math.max(next, 0), list.length - 1)
-    const screen = slides[targetIndex]?.dataset.screen ?? ''
-    const sameScreen =
-      activeKey === cameraKey && previous !== null && screen !== '' && previous.dataset.screen === screen
-    cameraKey = activeKey
-    index = targetIndex
-    // A run of steps shares one base node. Move it into the step on show so the
-    // same element carries across the cut instead of a second copy of it.
-    const targetSlide = slides[index]
-    const slot = targetSlide?.querySelector<HTMLElement>('[data-base-slot][data-base-run]') ?? null
-    if (targetSlide && slot) {
-      const run = slot.dataset.baseRun ?? ''
-      const base = slidesHost.querySelector<HTMLElement>(`[data-base-run="${run}"] [data-base]`)
-      if (base && base.parentElement !== slot) slot.append(base)
-    }
-    const step = list[index]
 
-    list.forEach((item, at) => {
-      if (at === index) item.setAttribute('aria-current', 'step')
+    let html: string
+    try {
+      html = await loadStep(targetTopic, targetFlow, stepNumber)
+    } catch (error) {
+      console.error(`step fragment failed to load for ${targetTopic}/${targetFlow}/${stepNumber}`, error)
+      return
+    }
+    if (serial !== navSerial || targetTopic !== topic || targetFlow !== flow) return
+
+    const slide = injectStep(html)
+    const screen = slide.dataset.screen ?? ''
+    const sameScreen = shown >= 0 && lastScreen !== '' && screen === lastScreen
+    lastScreen = screen
+    shown = targetIndex
+
+    const railSteps = steps()
+    const step = railSteps[targetIndex]
+    if (!step) return
+
+    railSteps.forEach((item, at) => {
+      if (at === targetIndex) item.setAttribute('aria-current', 'step')
       else item.removeAttribute('aria-current')
     })
-    slides.forEach((slide, at) => {
-      if (at === index) {
-        slide.hidden = false
-        return
-      }
-      const layer = slide.querySelector<HTMLElement>('[data-zoom]')
-      if (layer) cancelCameraAnimation(layer)
-      slide.hidden = true
-    })
-    const rings = slidesHost.querySelectorAll<SVGSVGElement>('[data-ring]')
-    rings.forEach((ring, at) => {
-      ringVisible(ring, at === index)
-    })
-    const holdDelay = stageCamera(carried, sameScreen, inMotion)
+    const holdDelay = stageCamera(sameScreen ? carried : null, sameScreen, false)
     holdStart = clockNow() + holdDelay
 
-    find('[data-fill]')?.style.setProperty('--tour-progress', String((index + 1) / list.length))
+    find('[data-fill]')?.style.setProperty('--tour-progress', String((targetIndex + 1) / railSteps.length))
 
     const counter = shell.querySelector<HTMLElement>('[data-count]')
-    if (counter) counter.textContent = `${index + 1} / ${list.length}`
+    if (counter) counter.textContent = `${targetIndex + 1} / ${railSteps.length}`
 
     const need = find('[data-need]')
     const needValue = find('[data-need-value]')
@@ -742,6 +739,8 @@ if (root) {
       const left = step.offsetLeft - (rail.clientWidth - rail.offsetWidth) / 2
       rail.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' })
     }
+    prefetchNextStep()
+    prefetchNextFlow()
     wake()
     if (reduce) scheduleHold()
   }
@@ -785,23 +784,15 @@ if (root) {
       sleep()
       pendingCamera = null
       clearCameras()
-      cameraKey = ''
       slidesHost.replaceChildren()
       if (staticChrome) staticChrome.hidden = false
-      loadedKey = ''
+      shown = -1
+      lastScreen = ''
       syncToggle()
     }
 
-    try {
-      await ensureLoaded()
-    } catch (error) {
-      console.error(`flow fragment failed to load for ${topic}/${flow}`, error)
-      return
-    }
     if (serial !== request) return
-
-    show(nextStep - 1)
-    prefetchNextFlow()
+    await show(nextStep - 1)
   }
 
   root.addEventListener('click', (event) => {
@@ -813,7 +804,7 @@ if (root) {
       if (!side?.contains(stepButton)) return
       const next = steps().indexOf(stepButton)
       if (next < 0) return
-      show(next)
+      void show(next)
       history.replaceState(null, '', `#${topic}/${flow}/${next + 1}`)
       return
     }
@@ -855,7 +846,7 @@ if (root) {
   const move = (delta: number): void => {
     const next = index + delta
     if (next < 0 || next >= steps().length) return
-    show(next)
+    void show(next)
     history.replaceState(null, '', `#${topic}/${flow}/${next + 1}`)
   }
 
@@ -928,7 +919,7 @@ if (root) {
     syncPlainScale()
     pendingCamera = null
     moveEnd = clockNow()
-    const active = slidesHost.querySelectorAll<HTMLElement>('[data-slide]')[index]
+    const active = slidesHost.querySelector<HTMLElement>('[data-slide]')
     const layer = active?.querySelector<HTMLElement>('[data-zoom]') ?? null
     const content = layer?.querySelector<HTMLElement>('[data-zoom-content]') ?? null
     const zooms = active?.dataset.app === 'true'
@@ -985,22 +976,13 @@ if (root) {
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
       loader.disconnect()
-      if (loadedKey === `${topic}/${flow}`) return
-      void ensureLoaded()
-        .then(() => {
-          if (loadedKey !== `${topic}/${flow}`) return
-          show(index)
-          prefetchNextFlow()
-        })
-        .catch((error: unknown) => {
-          console.error(`flow fragment failed to load for ${topic}/${flow}`, error)
-        })
+      if (location.hash.length > 1 || shown >= 0) return
+      void show(index)
     },
     { rootMargin: '100% 0px' },
   )
   loader.observe(root)
 
   if (location.hash.length > 1) void fromHash()
-  else show(0)
 }
 

@@ -11,7 +11,7 @@ import { wait, withPage } from '../lib/cdp.ts'
 interface TargetStep {
   topic: string
   slug: string
-  index: number
+  step: number
   target: string
 }
 
@@ -72,10 +72,11 @@ function readTargets(): TargetStep[] {
     for (const block of findBlocks(readFileSync(file, 'utf8'), 'class="flow-panel"')) {
       const topic = /data-topic="([^"]+)"/.exec(block)?.[1]
       const slug = /data-flow="([^"]+)"/.exec(block)?.[1]
-      if (topic === undefined || slug === undefined) continue
-      findBlocks(block, 'class="tour-slide"').forEach((slide, index) => {
+      const step = Number(/data-step="(\d+)"/.exec(block)?.[1])
+      if (topic === undefined || slug === undefined || !Number.isInteger(step)) continue
+      findBlocks(block, 'class="tour-slide"').forEach((slide) => {
         const target = /data-focus-target="([^"]*)"/.exec(slide)?.[1] ?? ''
-        if (target !== '') steps.push({ topic, slug, index, target })
+        if (target !== '') steps.push({ topic, slug, step, target })
       })
     }
   }
@@ -170,24 +171,25 @@ async function main(): Promise<void> {
     list.push(step)
     byFlow.set(key, list)
   }
+  for (const list of byFlow.values()) list.sort((a, b) => a.step - b.step)
   const failed: string[] = []
   let measured = 0
   await withPage(CDP, async (page) => {
     for (const [key, list] of byFlow) {
       const [topic, slug] = key.split('/')
       const first = list[0]
-      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.index + 1}`, WIDTH, HEIGHT)
+      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
       await wait(700)
       for (const step of list) {
-        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.index + 1}'`)
-        await page.evaluate(SETTLE(step.index))
+        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
+        await page.evaluate(SETTLE(step.step - 1))
         const box = await page.evaluate<Box | null>(MEASURE)
         if (box === null) {
-          failed.push(`${key} step ${step.index + 1}: no ring target found`)
+          failed.push(`${key} step ${step.step}: no ring target found`)
           continue
         }
         if (box.width < 2 || box.height < 2) {
-          failed.push(`${key} step ${step.index + 1}: ${step.target} has no visible box`)
+          failed.push(`${key} step ${step.step}: ${step.target} has no visible box`)
           continue
         }
         const clip = { x: box.left, y: box.top, width: box.width, height: box.height, scale: 1 }
@@ -209,7 +211,7 @@ async function main(): Promise<void> {
         const percent = await differingPercent(Buffer.from(before.data, 'base64'), Buffer.from(after.data, 'base64'))
         measured += 1
         if (percent < MIN_PERCENT) {
-          failed.push(`${key} step ${step.index + 1}: ${step.target} changes ${percent.toFixed(2)} percent when hidden`)
+          failed.push(`${key} step ${step.step}: ${step.target} changes ${percent.toFixed(2)} percent when hidden`)
         }
       }
     }
