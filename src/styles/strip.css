@@ -103,3 +103,27 @@
     animation: none;
   }
 }
+
+/* Phone: a static row the reader scrolls by hand, no loop and no tilt. */
+@media (max-width: 899px), (hover: none) {
+  .model-strip {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .model-strip-band {
+    inline-size: auto;
+    margin-inline: 0;
+    overflow: visible;
+    transform: none;
+  }
+
+  .model-strip-track {
+    animation: none;
+    will-change: auto;
+  }
+}
