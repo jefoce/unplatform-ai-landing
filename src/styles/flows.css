@@ -12,6 +12,15 @@
   padding: clamp(3.5rem, 8vw, 6rem) calc(var(--page-gutter) + var(--card-gutter))
     clamp(2rem, 3vw, 3rem);
   scroll-margin-top: 4rem;
+  /* Skip the tour paint until it nears the viewport. Fallback is the measured desktop height. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 840px;
+}
+
+@media (max-width: 639px) {
+  .flows {
+    contain-intrinsic-size: auto 820px;
+  }
 }
 
 .flows-inner {

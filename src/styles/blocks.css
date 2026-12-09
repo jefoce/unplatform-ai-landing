@@ -573,3 +573,46 @@ section.releases {
     border-radius: 0.75rem;
   }
 }
+
+/*
+ * Below the hero every section starts offscreen on a real visit. Skipping its
+ * layout and paint until it nears the viewport cuts the first scroll cost.
+ * The fallback is the measured desktop height, so anchors land before paint.
+ */
+section.releases {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 501px;
+}
+
+.comfy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1006px;
+}
+
+#faq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 636px;
+}
+
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 316px;
+}
+
+@media (max-width: 639px) {
+  section.releases {
+    contain-intrinsic-size: auto 854px;
+  }
+
+  .comfy {
+    contain-intrinsic-size: auto 524px;
+  }
+
+  #faq {
+    contain-intrinsic-size: auto 603px;
+  }
+
+  .footer {
+    contain-intrinsic-size: auto 323px;
+  }
+}
