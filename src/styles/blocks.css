@@ -242,9 +242,10 @@ section.releases {
   }
 }
 
-/* Touch screens have no hover state, so the blur only costs reading clarity. */
-@media (hover: none) {
+/* Phones and touch screens get static words, since the blur and float only cost paint. */
+@media (max-width: 899px), (hover: none) {
   .release-words .release-word {
+    animation: none;
     filter: none;
   }
 }
