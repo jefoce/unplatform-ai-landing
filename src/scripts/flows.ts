@@ -75,6 +75,9 @@ if (root) {
   let pendingCamera: PendingCamera | null = null
   let moveEnd = 0
   let holdStart = 0
+  let entered = false // the tour has been in view at least once
+  let unloaded = false
+  let storedSlide: { html: string; step: number } | null = null
 
   // Each step file is fetched once. The promise is the cache entry, so a
   // click during a prefetch waits for the same request instead of fetching twice.
@@ -584,7 +587,7 @@ if (root) {
   /**
    * Frames the new slide. Returns how long autoplay waits for the camera.
    */
-  const stageCamera = (carried: Camera | null, sameScreen: boolean, inMotion: boolean): number => {
+  const stageCamera = (carried: Camera | null, sameScreen: boolean, inMotion: boolean, instant = false): number => {
     pendingCamera = null
     moveEnd = clockNow()
     const active = slidesHost.querySelector<HTMLElement>('[data-slide]')
@@ -627,7 +630,7 @@ if (root) {
     applyBlur(content, 0)
     void layer.offsetWidth
 
-    if (reduce) {
+    if (reduce || instant) {
       const camera = computeCamera(active, layer)
       if (camera) {
         applyCamera(layer, camera)
@@ -661,31 +664,11 @@ if (root) {
     return CAMERA_SETTLE_MS
   }
 
-  const show = async (next: number): Promise<void> => {
-    const list = steps()
-    if (list.length === 0) return
-    const targetIndex = Math.min(Math.max(next, 0), list.length - 1)
-    index = targetIndex
-    const serial = ++navSerial
-    const targetTopic = topic
-    const targetFlow = flow
-    const stepNumber = targetIndex + 1
-
-    // The current slide may be the same screen, so keep its camera as the start.
-    const previous = slidesHost.querySelector<HTMLElement>('[data-slide]')
-    const previousLayer = previous?.querySelector<HTMLElement>('[data-zoom]') ?? null
-    const carried = previous && previousLayer ? readCamera(previous, previousLayer) : null
-
-    let html: string
-    try {
-      html = await loadStep(targetTopic, targetFlow, stepNumber)
-    } catch (error) {
-      console.error(`step fragment failed to load for ${targetTopic}/${targetFlow}/${stepNumber}`, error)
-      return
-    }
-    if (serial !== navSerial || targetTopic !== topic || targetFlow !== flow) return
-
-    const slide = injectStep(html)
+  /**
+   * Renders a loaded slide and its step UI. A restore applies the settled
+   * camera and the full caption instead of animating the scene in again.
+   */
+  const present = (slide: HTMLElement, targetIndex: number, carried: Camera | null, restore = false): void => {
     const screen = slide.dataset.screen ?? ''
     const sameScreen = shown >= 0 && lastScreen !== '' && screen === lastScreen
     lastScreen = screen
@@ -699,7 +682,7 @@ if (root) {
       if (at === targetIndex) item.setAttribute('aria-current', 'step')
       else item.removeAttribute('aria-current')
     })
-    const holdDelay = stageCamera(sameScreen ? carried : null, sameScreen, false)
+    const holdDelay = stageCamera(sameScreen ? carried : null, sameScreen, false, restore)
     holdStart = clockNow() + holdDelay
 
     find('[data-fill]')?.style.setProperty('--tour-progress', String((targetIndex + 1) / railSteps.length))
@@ -724,7 +707,7 @@ if (root) {
 
     typed = find('[data-typed]')
     if (typed) {
-      if (reduce) {
+      if (reduce || restore) {
         typed.textContent = full
         typing = false
       } else {
@@ -743,6 +726,73 @@ if (root) {
     prefetchNextFlow()
     wake()
     if (reduce) scheduleHold()
+  }
+
+  /**
+   * The window height comes from its aspect ratio, so dropping the slide nodes
+   * offscreen does not shift layout. The HTML string is the restore source.
+   */
+  const unloadSlide = (): void => {
+    if (unloaded) return
+    const active = slidesHost.querySelector<HTMLElement>('[data-slide]')
+    if (!active) return
+    clearCameras()
+    pendingCamera = null
+    storedSlide = { html: active.outerHTML, step: shown }
+    slidesHost.replaceChildren()
+    if (staticChrome) staticChrome.hidden = false
+    unloaded = true
+  }
+
+  const restoreSlide = (): void => {
+    if (!unloaded || !storedSlide) return
+    const { html, step } = storedSlide
+    storedSlide = null
+    unloaded = false
+    present(injectStep(html), step, null, true)
+  }
+
+  const show = async (next: number): Promise<void> => {
+    const list = steps()
+    if (list.length === 0) return
+    const targetIndex = Math.min(Math.max(next, 0), list.length - 1)
+    index = targetIndex
+    const serial = ++navSerial
+    const targetTopic = topic
+    const targetFlow = flow
+    const stepNumber = targetIndex + 1
+
+    // The current slide may be the same screen, so keep its camera as the start.
+    const previous = slidesHost.querySelector<HTMLElement>('[data-slide]')
+    const previousLayer = previous?.querySelector<HTMLElement>('[data-zoom]') ?? null
+    const carried = previous && previousLayer ? readCamera(previous, previousLayer) : null
+
+    let html: string
+    try {
+      html = await loadStep(targetTopic, targetFlow, stepNumber)
+    } catch (error) {
+      console.error(`step fragment failed to load for ${targetTopic}/${targetFlow}/${stepNumber}`, error)
+      return
+    }
+    if (serial !== navSerial || targetTopic !== topic || targetFlow !== flow) return
+
+    // A fragment that lands while the tour is offscreen waits as a string. The
+    // visibility observer re-inserts it, so no nodes enter an unseen section.
+    if (!visible && entered) {
+      unloaded = true
+      storedSlide = { html, step: targetIndex }
+      if (slidesHost.querySelector('[data-slide]')) {
+        clearCameras()
+        pendingCamera = null
+        slidesHost.replaceChildren()
+        if (staticChrome) staticChrome.hidden = false
+      }
+      return
+    }
+
+    unloaded = false
+    storedSlide = null
+    present(injectStep(html), targetIndex, carried)
   }
 
   const apply = async (nextTopic: string, nextFlow: string, nextStep: number): Promise<void> => {
@@ -788,6 +838,8 @@ if (root) {
       if (staticChrome) staticChrome.hidden = false
       shown = -1
       lastScreen = ''
+      storedSlide = null
+      unloaded = false
       syncToggle()
     }
 
@@ -960,6 +1012,8 @@ if (root) {
   new IntersectionObserver((entries) => {
     visible = entries[0]?.isIntersecting ?? false
     if (visible) {
+      entered = true
+      restoreSlide()
       if (playing && !typing) {
         start = clockNow()
         holdStart = Math.max(start, moveEnd)
@@ -970,6 +1024,9 @@ if (root) {
     }
     clearHold()
     sleep()
+    // The first load stays in place, so a deep link at the top still has its
+    // scene. Once the tour has been seen, leaving the viewport frees the nodes.
+    if (entered) unloadSlide()
   }).observe(root)
 
   const loader = new IntersectionObserver(
