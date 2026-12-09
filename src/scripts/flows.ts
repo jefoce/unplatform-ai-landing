@@ -463,11 +463,16 @@ if (root) {
     if (!running) return
     cameraAnimations.delete(layer)
     running.cancel()
+    layer.style.removeProperty('will-change')
   }
 
   const clearCameras = (): void => {
-    for (const animation of cameraAnimations.values()) animation.cancel()
+    const running = [...cameraAnimations]
     cameraAnimations.clear()
+    for (const [layer, animation] of running) {
+      animation.cancel()
+      layer.style.removeProperty('will-change')
+    }
   }
 
   /**
@@ -486,6 +491,7 @@ if (root) {
         filter: blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : 'none',
       })
     }
+    layer.style.willChange = 'transform, filter'
     const animation = layer.animate(keyframes, {
       duration: CAMERA_SETTLE_MS,
       easing: 'linear',
@@ -497,7 +503,13 @@ if (root) {
       cameraAnimations.delete(layer)
       applyCamera(layer, to)
       layer.style.removeProperty('filter')
+      layer.style.removeProperty('will-change')
       animation.cancel()
+    }
+    animation.oncancel = () => {
+      if (cameraAnimations.get(layer) !== animation) return
+      cameraAnimations.delete(layer)
+      layer.style.removeProperty('will-change')
     }
   }
 

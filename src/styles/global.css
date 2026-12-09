@@ -2,6 +2,13 @@
 @import './tokens.css';
 @import './glass.css';
 
+/* The pending layers promote themselves while their animation runs. */
+.pending-glow,
+.pending-halo,
+.pending-ring {
+  will-change: auto;
+}
+
 /* The hero card's inner content box is the width every block copies.
    Page inset and card padding are summed so text starts on the card edge. */
 :root {

@@ -38,10 +38,7 @@
   contain: paint;
 }
 
-/* Promote only the small-zoom wrapper. Above LOW_ZOOM_MAX the layer is too large. */
-.tour-zoom-layer[data-low-zoom='true'] {
-  will-change: transform, filter;
-}
+/* startCamera sets will-change only while the camera move runs. */
 
 /*
  * The focus ring is an SVG child of the zoom layer. The non-scaling stroke
