@@ -544,3 +544,24 @@ html::-webkit-scrollbar-thumb:hover {
 .download-toast-close:hover {
   background-color: var(--color-hover-strong);
 }
+
+/* Phones drop the backdrop blur and keep the app's opaque glass fills. */
+@media (max-width: 899px), (hover: none) {
+  .glass-card,
+  .app-mark {
+    background-color: var(--glass-card-solid);
+  }
+
+  .hero-tabs-row,
+  .hero-shot .glass {
+    background-color: var(--color-solid-overlay);
+  }
+
+  .glass-card,
+  .app-mark,
+  .hero-tabs-row,
+  .hero-shot .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

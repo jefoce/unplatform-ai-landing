@@ -1061,3 +1061,12 @@
   border-radius: 3px;
   background-color: var(--color-divider);
 }
+
+/* Phones drop the backdrop blur inside the window. The fills stay opaque. */
+@media (max-width: 899px), (hover: none) {
+  .tour-window .glass,
+  .tour-window .glass-control {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

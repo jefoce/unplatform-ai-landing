@@ -616,3 +616,12 @@ section.releases {
     contain-intrinsic-size: auto 323px;
   }
 }
+
+/* Phones drop the backdrop blur and keep the app's opaque glass fill. */
+@media (max-width: 899px), (hover: none) {
+  .footer-links {
+    background-color: var(--color-solid-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
