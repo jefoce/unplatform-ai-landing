@@ -425,8 +425,6 @@
   max-inline-size: 56rem;
   aspect-ratio: var(--tour-ratio);
   overflow: hidden;
-  overscroll-behavior: contain;
-  touch-action: none;
   container-type: inline-size;
 }
 
@@ -651,25 +649,26 @@
 
 
 
-/* The app scenes are pictures. Only the Download control stays live and selectable. */
+/* The app scenes are pictures. The whole zoom layer stays inert and only the
+   Download, install and Copy controls come back to life. */
 .hero-shot .app-video,
 .hero-shot .app-video *,
-.tour-window .tour-zoom-content,
-.tour-window .tour-zoom-content * {
+.tour-window [data-zoom],
+.tour-window [data-zoom] * {
   pointer-events: none;
   cursor: default;
 }
 
 .hero-shot .app-video [data-download],
 .hero-shot .app-video [data-download] *,
-.tour-window .tour-zoom-content [data-download],
-.tour-window .tour-zoom-content [data-download] *,
+.tour-window [data-zoom] [data-download],
+.tour-window [data-zoom] [data-download] *,
 .hero-shot .app-video [data-install-link],
 .hero-shot .app-video [data-install-link] *,
-.tour-window .tour-zoom-content [data-install-link],
-.tour-window .tour-zoom-content [data-install-link] *,
+.tour-window [data-zoom] [data-install-link],
+.tour-window [data-zoom] [data-install-link] *,
 .hero-shot .app-video [data-copy-command],
-.tour-window .tour-zoom-content [data-copy-command] {
+.tour-window [data-zoom] [data-copy-command] {
   pointer-events: auto;
   cursor: pointer;
   user-select: text;

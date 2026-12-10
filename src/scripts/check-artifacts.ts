@@ -31,7 +31,15 @@ const MIN_SIZE = 24
  * Classes that mark an app surface or a designed placeholder. A box that
  * carries one of these is not a hand-built artifact.
  */
-const APP_CLASSES = ['glass', 'glass-control', 'rounded-panel', 'rounded-popover', 'tour-b', 'tour-blocks'] as const
+const APP_CLASSES = [
+  'glass',
+  'glass-control',
+  'liquid-blend',
+  'rounded-panel',
+  'rounded-popover',
+  'tour-b',
+  'tour-blocks',
+] as const
 
 const MEASURE = (appClasses: string[], minSize: number): Omit<Artifact, 'width' | 'path'>[] => {
   const slide = document.querySelector<HTMLElement>('.flow-panel:not([hidden]) [data-slide]:not([hidden])')

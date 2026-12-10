@@ -431,12 +431,19 @@ html::-webkit-scrollbar-thumb:hover {
   inline-size: 1372px;
   block-size: 800px;
   overflow: hidden;
+  pointer-events: none;
   background-color: var(--color-page);
   background-image: var(--workspace-air);
   color: var(--color-fg);
   border-radius: var(--radius-card);
   transform: scale(var(--screen-scale));
   transform-origin: top left;
+}
+
+/* The screen is a picture, so the wheel and touch pass through to the page.
+   Only the Download control stays live. */
+.hero-shot .app-video [data-download] {
+  pointer-events: auto;
 }
 
 @media (max-width: 1279px) {

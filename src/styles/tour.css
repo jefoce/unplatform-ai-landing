@@ -238,6 +238,14 @@
 }
 
 /*
+ * The mask dialog sits one step darker than its refs panel, so the ring target
+ * stays legible in the flat solid state. Only this dialog uses the surface fill.
+ */
+.tour-window .tour-dialog[data-mask-dialog] {
+  background-color: var(--color-surface);
+}
+
+/*
  * Opaque prompt surfaces: the synced tint over the app surface colour, so the
  * composite is alpha 1 and matches the app. The field drops its rim.
  */
