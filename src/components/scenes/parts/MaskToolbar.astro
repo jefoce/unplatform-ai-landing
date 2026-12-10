@@ -5,6 +5,7 @@
  * in VideoGen at 24deb5a5.
  */
 import { Circle, Contrast, Eraser, Hand, Paintbrush, Redo2, Scan, SlidersHorizontal, Square, Trash2, Undo2 } from 'lucide-react'
+import { cn } from '@/lib/cn'
 import type { FlowMaskTool, FlowStep } from '../../../data/flows/types'
 import { maskCopy } from '../../../data/flows/window'
 import { buttonClass, focusProps } from '../shared'
@@ -39,7 +40,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
   {...focusProps(step, 'toolbar')}
 >
   <div class="flex w-full flex-wrap items-center justify-center gap-2" data-src="features/tools/mask/mask-toolbar.tsx:29">
-    <div data-mask-group class={`${MASK_GROUP_CLASSES} gap-2`} data-src="features/tools/mask/mask-toolbar.tsx:30">
+    <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-2')} data-src="features/tools/mask/mask-toolbar.tsx:30">
       <div class="flex items-center gap-1" data-src="features/tools/mask/mask-tool-buttons.tsx:41">
         {
           tools.map((entry) => {
@@ -60,8 +61,8 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
       </div>
     </div>
 
-    <div data-mask-group class={`${MASK_GROUP_CLASSES} gap-3 px-2`} data-src="features/tools/mask/mask-toolbar.tsx:33">
-      <div class={`flex items-center gap-2 ${MASK_CONTROL_CLASSES}`} data-src="features/tools/mask/mask-brush-controls.tsx:53">
+    <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-3 px-2')} data-src="features/tools/mask/mask-toolbar.tsx:33">
+      <div class={cn('flex items-center gap-2', MASK_CONTROL_CLASSES)} data-src="features/tools/mask/mask-brush-controls.tsx:53">
         <span class="w-8 text-xxs text-fg-3">Size</span>
         <div
           role="slider"
@@ -76,7 +77,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
         <span data-text class="w-9 text-right text-xxs text-fg-3 tabular-nums">{maskCopy.radius}</span>
       </div>
 
-      <div class={`flex items-center gap-2 ${MASK_CONTROL_CLASSES}`} data-src="features/tools/mask/mask-brush-controls.tsx:73">
+      <div class={cn('flex items-center gap-2', MASK_CONTROL_CLASSES)} data-src="features/tools/mask/mask-brush-controls.tsx:73">
         <span class="w-8 text-xxs text-fg-3">Feather</span>
         <div
           role="slider"
@@ -94,12 +95,12 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
 
     {
       isMaskMode && (
-        <div data-mask-group class={`${MASK_GROUP_CLASSES} gap-1`} data-src="features/tools/mask/mask-toolbar.tsx:37">
+        <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:37">
           <button
             type="button"
             data-text
             aria-label={maskCopy.refineLabel}
-            class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)}
+            class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
             data-src="features/tools/mask/mask-refine-popover.tsx:31"
           >
             <span set:html={ico(SlidersHorizontal, 14)} />
@@ -108,7 +109,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
           <button
             type="button"
             aria-label={maskCopy.invert}
-            class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)}
+            class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
             data-src="features/tools/mask/mask-toolbar.tsx:46"
           >
             <span set:html={ico(Contrast, 14)} />
@@ -116,7 +117,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
           <button
             type="button"
             aria-label={maskCopy.clear}
-            class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)}
+            class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
             data-src="features/tools/mask/mask-toolbar.tsx:57"
           >
             <span set:html={ico(Trash2, 14)} />
@@ -127,11 +128,11 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
 
     {
       !isMaskMode && (
-        <div data-mask-group class={`${MASK_GROUP_CLASSES} gap-1`} data-src="features/tools/mask/mask-toolbar.tsx:70">
+        <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:70">
           <button
             type="button"
             aria-label={maskCopy.clear}
-            class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)}
+            class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
             data-src="features/tools/mask/mask-toolbar.tsx:72"
           >
             <span set:html={ico(Trash2, 14)} />
@@ -140,12 +141,12 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
       )
     }
 
-    <div data-mask-group class={`${MASK_GROUP_CLASSES} gap-1`} data-src="features/tools/mask/mask-toolbar.tsx:84">
+    <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:84">
       <div class="ml-auto flex items-center gap-1" data-src="features/tools/mask/mask-history-buttons.tsx:19">
-        <button type="button" aria-label={maskCopy.undo} class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)} disabled>
+        <button type="button" aria-label={maskCopy.undo} class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))} disabled>
           <span set:html={ico(Undo2, 14)} />
         </button>
-        <button type="button" aria-label={maskCopy.redo} class={buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES)} disabled>
+        <button type="button" aria-label={maskCopy.redo} class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))} disabled>
           <span set:html={ico(Redo2, 14)} />
         </button>
       </div>

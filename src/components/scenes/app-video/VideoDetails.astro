@@ -137,7 +137,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
   {hasVersions && (
     <div
       class="mt-3 flex shrink-0 flex-col border-t border-divider pt-2"
-      data-src="features/history/details/VersionList.tsx:147"
+      data-src="features/history/details/VersionList.tsx:169"
       {...(step ? focusProps(step, 'versions') : {})}
     >
       <div
@@ -161,7 +161,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
           {versions.map((label, index) => (
             <li
               class={cn(
-                'group/row flex items-center gap-1.5 rounded-control px-2 py-1',
+                'group/row flex h-10 items-center gap-1.5 rounded-control px-2 py-1.5',
                 index === versions.length - 1 && 'bg-hover-strong',
               )}
               data-src="features/history/details/EditStripRow.tsx:44"
