@@ -351,6 +351,14 @@ html::-webkit-scrollbar-thumb:hover {
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.hero-tabs::before,
+.hero-tabs::after {
+  content: none;
 }
 
 .hero-tabs-divider {
