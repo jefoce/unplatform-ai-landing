@@ -2,15 +2,10 @@
 import { Star } from 'lucide-react'
 import { projectLinksLabel, repoUrl, socialLinks } from '../content/site'
 import { loadStars } from '../lib/release'
+import { formatStars } from '../lib/release-shared'
 import { ico } from './scenes/render'
 
 const stars = await loadStars()
-
-/** Plain number to 999, then one decimal with a k. */
-const starCount = (count: number): string => {
-  if (count < 1000) return String(count)
-  return `${(count / 1000).toFixed(1).replace(/\.0$/, '')}k`
-}
 ---
 
 <nav class="card-links" aria-label={projectLinksLabel}>
@@ -20,7 +15,7 @@ const starCount = (count: number): string => {
         <>
           <span class="card-link-stars">
             <Fragment set:html={ico(Star, 14)} />
-            {stars !== null && <span>{starCount(stars)}</span>}
+            {stars !== null && <span>{formatStars(stars)}</span>}
           </span>{' '}
           {link.label}
         </>

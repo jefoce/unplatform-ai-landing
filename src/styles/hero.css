@@ -183,6 +183,11 @@ html::-webkit-scrollbar-thumb:hover {
   display: block;
 }
 
+/* Reserve the count box so a live star update cannot move the nav. */
+.card-link-stars span {
+  min-inline-size: 2.6em;
+}
+
 /* App icon notch: a glass bubble straddling the card's top edge. Light rim,
    top highlight and one soft lift. No dark fill and no dark ring. */
 .app-mark {

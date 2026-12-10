@@ -1,3 +1,14 @@
+import {
+  DOWNLOAD_PREFIX,
+  INSTALL_KEYS,
+  REPO_SLUG,
+  formatBytes,
+  formatStars,
+  matchInstallAssets,
+  type AssetLink,
+  type InstallAssets,
+} from '../lib/release-shared'
+
 type Os = 'macos' | 'windows' | 'linux'
 
 const OS_LABEL: Record<Os, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' }
@@ -220,5 +231,151 @@ if (offscreenGroups.length > 0 && !reduced) {
   })
   for (const group of offscreenGroups) offscreen.observe(group)
 }
+
+const REPO_API = `https://api.github.com/repos/${REPO_SLUG}`
+const RELEASE_API = `${REPO_API}/releases/latest`
+const LIVE_TIMEOUT_MS = 4000
+const TAG = /^v?(\d+\.\d+\.\d+)$/
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+/**
+ * Reads a fresh star count from the repo payload.
+ * Anything other than a finite number keeps the build value.
+ */
+function repoStars(value: unknown): number | null {
+  if (!isRecord(value)) return null
+  const count = value.stargazers_count
+  return typeof count === 'number' && Number.isFinite(count) ? count : null
+}
+
+/**
+ * Reads the latest release and maps its assets to the install rows.
+ * The update is all or nothing, so a partial asset set keeps the build values.
+ */
+function liveRelease(value: unknown): { version: string; assets: InstallAssets } | null {
+  if (!isRecord(value) || typeof value.tag_name !== 'string') return null
+  const match = TAG.exec(value.tag_name.trim())
+  if (!match || !Array.isArray(value.assets)) return null
+
+  const links: AssetLink[] = []
+  for (const item of value.assets) {
+    if (!isRecord(item)) continue
+    const { name, size, browser_download_url: url } = item
+    if (typeof name !== 'string') continue
+    if (typeof size !== 'number' || !Number.isFinite(size)) continue
+    if (typeof url !== 'string' || !url.startsWith(DOWNLOAD_PREFIX)) continue
+    links.push({ name, bytes: size, url })
+  }
+
+  const assets = matchInstallAssets(links)
+  if (INSTALL_KEYS.some((key) => !assets[key])) return null
+  return { version: match[1], assets }
+}
+
+/**
+ * Fetches one JSON payload with the short timeout.
+ * A failure returns null so the build values stay, with no console noise.
+ */
+async function getJson(url: string): Promise<unknown> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), LIVE_TIMEOUT_MS)
+  try {
+    const response = await fetch(url, {
+      credentials: 'omit',
+      cache: 'no-cache',
+      signal: controller.signal,
+    })
+    if (!response.ok) return null
+    return (await response.json()) as unknown
+  } catch {
+    return null
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
+/**
+ * Writes the shared star format into every card link count.
+ */
+function applyStars(stars: number): void {
+  const value = formatStars(stars)
+  for (const span of document.querySelectorAll<HTMLElement>('.card-link-stars span')) {
+    span.textContent = value
+  }
+}
+
+let liveAssets: InstallAssets | null = null
+
+/**
+ * Updates the five install rows already in the DOM, if any.
+ */
+function applyInstallRows(): void {
+  if (!liveAssets) return
+  for (const key of INSTALL_KEYS) {
+    const asset = liveAssets[key]
+    if (!asset) continue
+    const row = document.querySelector<HTMLElement>(`[data-install-row="${key}"]`)
+    if (!row) continue
+    const link = row.querySelector<HTMLAnchorElement>('[data-install-link]')
+    if (link) {
+      link.href = asset.url
+      link.textContent = asset.name
+    }
+    const size = row.querySelector<HTMLElement>('[data-install-size]')
+    if (size) size.textContent = `${formatBytes(asset.bytes)} download.`
+  }
+}
+
+// The install step can arrive later, so the rows apply again when it does.
+document.addEventListener('tour:step-inserted', applyInstallRows)
+
+/**
+ * Points version, download links and install rows at the live release,
+ * then re-runs the platform pick so the visible href follows the device.
+ */
+function applyRelease(version: string, assets: InstallAssets): void {
+  const versionEl = document.querySelector<HTMLElement>('.hero-version')
+  if (versionEl) versionEl.textContent = `v${version}`
+
+  const mac = assets.macos?.url
+  const windows = assets.windows?.url
+  const linux = assets.deb?.url
+  for (const link of downloads) {
+    if (mac) link.setAttribute('data-href-mac', mac)
+    if (windows) link.setAttribute('data-href-windows', windows)
+    if (linux) link.setAttribute('data-href-linux', linux)
+  }
+  selectOs(detectOs())
+
+  liveAssets = assets
+  applyInstallRows()
+}
+
+/**
+ * Fetches both payloads in parallel and applies whichever is valid.
+ */
+function loadLive(): void {
+  void Promise.all([getJson(REPO_API), getJson(RELEASE_API)]).then(([repo, release]) => {
+    const stars = repoStars(repo)
+    if (stars !== null) applyStars(stars)
+    const latest = liveRelease(release)
+    if (latest) applyRelease(latest.version, latest.assets)
+  })
+}
+
+// Stay off the load critical path. The idle deadline bounds the wait.
+function scheduleLive(): void {
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => loadLive(), { timeout: 2000 })
+  } else {
+    window.setTimeout(loadLive, 1000)
+  }
+}
+
+if (document.readyState === 'complete') scheduleLive()
+else window.addEventListener('load', scheduleLive, { once: true })
 
 export {}

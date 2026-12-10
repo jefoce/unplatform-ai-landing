@@ -21,16 +21,29 @@ export type FlowRef = z.infer<typeof FLOW_REF>
 
 export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
+type EventHandler = (params: unknown, sessionId?: string) => void
+
 export class Client {
   private readonly socket: WebSocket
   private readonly url: string
   private nextId = 0
   private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
+  private readonly listeners = new Map<string, Set<EventHandler>>()
 
   constructor(url: string) {
     this.url = url
     this.socket = new WebSocket(url)
     this.socket.onmessage = (event) => this.onMessage(String(event.data))
+  }
+
+  /**
+   * Subscribes to one CDP event, for the Fetch and console domains.
+   * Handlers run for every session, so the caller filters by session id.
+   */
+  on(method: string, handler: EventHandler): void {
+    const set = this.listeners.get(method) ?? new Set<EventHandler>()
+    set.add(handler)
+    this.listeners.set(method, set)
   }
 
   open(): Promise<void> {
@@ -54,8 +67,19 @@ export class Client {
   }
 
   private onMessage(raw: string): void {
-    const message = JSON.parse(raw) as { id?: number; result?: unknown; error?: { message: string } }
-    if (message.id === undefined) return
+    const message = JSON.parse(raw) as {
+      id?: number
+      method?: string
+      params?: unknown
+      sessionId?: string
+      result?: unknown
+      error?: { message: string }
+    }
+    if (message.id === undefined) {
+      const handlers = message.method ? this.listeners.get(message.method) : undefined
+      for (const handler of handlers ?? []) handler(message.params, message.sessionId)
+      return
+    }
     const waiter = this.pending.get(message.id)
     this.pending.delete(message.id)
     if (!waiter) return
@@ -75,6 +99,16 @@ export class Page {
 
   async send<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     return this.client.send<T>(method, params, this.session)
+  }
+
+  /**
+   * Subscribes to one CDP event for this page session only.
+   * Events from other targets are dropped by the session id.
+   */
+  on(method: string, handler: (params: unknown) => void): void {
+    this.client.on(method, (params, sessionId) => {
+      if (sessionId === undefined || sessionId === this.session) handler(params)
+    })
   }
 
   async evaluate<T>(expression: string): Promise<T> {

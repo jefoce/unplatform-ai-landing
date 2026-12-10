@@ -182,6 +182,7 @@ if (root) {
     slidesHost.replaceChildren(slide)
     if (staticChrome) staticChrome.hidden = true
     removeTabStops()
+    document.dispatchEvent(new CustomEvent('tour:step-inserted'))
     return slide
   }
 

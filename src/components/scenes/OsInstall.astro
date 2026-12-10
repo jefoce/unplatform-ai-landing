@@ -29,11 +29,11 @@ const sizeSuffix = (size: string | null): string => (size ? ` · ${size}` : '')
 
 const INSTALL_ICON = { macOS: HardDrive, Windows: Download, Linux: Terminal }
 const installRows = [
-  { platform: 'macOS' as const, asset: assets.macos },
-  { platform: 'Windows' as const, asset: assets.windows },
-  { platform: 'Linux' as const, asset: assets.deb },
-  { platform: 'Linux' as const, asset: assets.rpm },
-  { platform: 'Linux' as const, asset: assets.appimage },
+  { key: 'macos' as const, platform: 'macOS' as const, asset: assets.macos },
+  { key: 'windows' as const, platform: 'Windows' as const, asset: assets.windows },
+  { key: 'deb' as const, platform: 'Linux' as const, asset: assets.deb },
+  { key: 'rpm' as const, platform: 'Linux' as const, asset: assets.rpm },
+  { key: 'appimage' as const, platform: 'Linux' as const, asset: assets.appimage },
 ]
 
 const isOverview = step.focus === undefined || step.focus === 'install-window'
@@ -51,6 +51,7 @@ const wrapperCarriesTarget = !isOverview && step.focus !== 'install-open-anyway'
       <>
         {installRows.map((row, index) => (
           <div
+            data-install-row={row.key}
             class={`flex items-start gap-3 ${index < installRows.length - 1 ? 'border-b border-line pb-3' : ''}`}
           >
             <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg">
@@ -68,7 +69,9 @@ const wrapperCarriesTarget = !isOverview && step.focus !== 'install-open-anyway'
                   >
                     {row.asset.name}
                   </a>
-                  <p data-text class="text-xs text-fg-2">{formatBytes(row.asset.bytes)} download.</p>
+                  <p data-text data-install-size class="text-xs text-fg-2">
+                    {formatBytes(row.asset.bytes)} download.
+                  </p>
                 </>
               ) : (
                 <a data-text data-install-link href={releasesUrl} class="block text-xs text-fg-2">

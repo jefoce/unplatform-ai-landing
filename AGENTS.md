@@ -40,6 +40,13 @@ pnpm check          # also the browser gates, needs pnpm preview and Chrome on t
 - **No network** to GitHub or Hugging Face from the sandbox. Anything that needs it is a step for the user, listed in the report.
 - **Writes:** only inside this project.
 
+## Live data
+
+- **Two GitHub API requests at runtime** are the only allowed external requests. They fire after the `load` event from the idle callback, with `credentials: 'omit'` and `cache: 'no-cache'`:
+  - `https://api.github.com/repos/jefoce/unplatform-ai` for the star count.
+  - `https://api.github.com/repos/jefoce/unplatform-ai/releases/latest` for the version and the five asset links.
+- **A failed request keeps the build values.** The module logs nothing, writes no `localStorage`, and does not shift layout.
+
 ## Git
 
 - **Commit messages:** `TYPE: Message`, imperative, completing "If applied, this commit will ...", no trailing period, no task or review ids.

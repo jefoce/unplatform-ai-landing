@@ -57,6 +57,20 @@ pnpm sync:app
 pnpm check:app-sync
 ```
 
+## Live data
+
+After the page loads, the hero module asks GitHub for the current star count and
+the latest release. These are the only external runtime requests:
+
+- `https://api.github.com/repos/jefoce/unplatform-ai` for the star count.
+- `https://api.github.com/repos/jefoce/unplatform-ai/releases/latest` for the
+  version and the five asset links.
+
+Both run after the `load` event from the idle callback, with
+`credentials: 'omit'` and `cache: 'no-cache'`, and time out after four seconds.
+A failed request keeps the build values. The module logs nothing and writes no
+`localStorage`.
+
 ## Deploying
 
 `.github/workflows/deploy.yml` builds the site in this repo, then pushes `dist`
