@@ -5,7 +5,7 @@
  * The tour scales a slide with a transform, so measured rects are divided by
  * the frame scale and written back as layout pixels.
  */
-import { half, radiusOf, shapePaths } from '@/features/image-generator/liquid-shape'
+import { half, radiusOf, RIM_INSET, shapePaths } from '@/features/image-generator/liquid-shape'
 
 const FRAME = '[data-liquid-generate]'
 const PANEL = '[data-image-prompt-input], [data-tool-bar-input]'
@@ -35,58 +35,51 @@ function paintLiquid(paint: LiquidPaint): void {
 
   const panelBox = panel.getBoundingClientRect()
   const buttonBox = button.getBoundingClientRect()
-  const width = half(panelBox.width / scale)
-  const buttonBottom = half((buttonBox.bottom - panelBox.top) / scale)
-  if (width <= 0 || buttonBottom <= 0) return
-
+  const panelWidth = half(panelBox.width / scale)
   const panelHeight = half(panelBox.height / scale)
-  const buttonLeft = half((buttonBox.left - panelBox.left) / scale)
-  const buttonWidth = Math.max(0, half(buttonBox.width / scale))
-  const buttonHeight = Math.max(0, half(buttonBox.height / scale))
-  const neck = Math.max(0, buttonBottom - panelHeight)
-  const radius = Math.min(
-    Math.min(
-      radiusOf(getComputedStyle(panel).borderTopLeftRadius),
-      radiusOf(getComputedStyle(button).borderTopLeftRadius),
-    ),
-    width / 2,
-    panelHeight / 2,
-    buttonWidth / 2,
-    buttonHeight / 2,
-  )
-  const isDisabled = button.matches(':disabled')
+  const buttonBottom = half((buttonBox.bottom - panelBox.top) / scale)
+  if (panelWidth <= 0 || panelHeight <= 0 || buttonBottom <= 0) return
+
   const geometry = {
-    left: half((panelBox.left - frameBox.left) / scale),
-    top: half((panelBox.top - frameBox.top) / scale),
-    width,
+    panelLeft: half((panelBox.left - frameBox.left) / scale),
+    panelTop: half((panelBox.top - frameBox.top) / scale),
+    panelWidth,
     panelHeight,
-    buttonLeft,
+    buttonLeft: half((buttonBox.left - panelBox.left) / scale),
+    buttonRight: half((buttonBox.right - panelBox.left) / scale),
     buttonBottom,
-    radius: half(radius),
-    fillet: half(Math.min(buttonLeft / 2, neck / 2)),
+    panelRadius: half(radiusOf(getComputedStyle(panel).borderTopLeftRadius)),
+    buttonRadius: half(radiusOf(getComputedStyle(button).borderTopLeftRadius)),
   }
-  const paths = shapePaths(geometry)
+  const isDisabled = button.matches(':disabled')
+  const paths = shapePaths({ ...geometry, inset: RIM_INSET })
+  const bounds = paths.bounds
+  const left = half(geometry.panelLeft + bounds.left)
+  const top = half(geometry.panelTop + bounds.top)
   const tone = isDisabled ? 'var(--color-disabled-surface)' : 'var(--color-fg-3)'
   const rimColor = isDisabled ? 'var(--color-line)' : 'var(--color-line-strong)'
 
   frame.style.setProperty('--liquid-tone', tone)
   frame.style.setProperty('--liquid-rim', rimColor)
 
-  shape.style.left = `${String(geometry.left)}px`
-  shape.style.top = `${String(geometry.top)}px`
-  shape.style.width = `${String(geometry.width)}px`
-  shape.style.height = `${String(geometry.buttonBottom)}px`
-  shape.setAttribute('viewBox', `0 0 ${String(geometry.width)} ${String(geometry.buttonBottom)}`)
-  shape.dataset.liquidRadius = String(paths.radii.bottomLeft)
+  shape.style.left = `${String(left)}px`
+  shape.style.top = `${String(top)}px`
+  shape.style.width = `${String(bounds.width)}px`
+  shape.style.height = `${String(bounds.height)}px`
+  shape.setAttribute('viewBox', `0 0 ${String(bounds.width)} ${String(bounds.height)}`)
+  shape.dataset.liquidRadius = String(paths.radii.panelTopLeft)
+  shape.dataset.liquidPanelRadius = String(paths.radii.panelTopLeft)
+  shape.dataset.liquidButtonRadius = String(paths.radii.buttonBottomRight)
+  shape.dataset.liquidInset = String(RIM_INSET)
 
   paint.fill.setAttribute('d', paths.fill)
   paint.rim.setAttribute('d', paths.fill)
   paint.surfaceEnd.setAttribute('offset', `${String(paths.surfaceEnd * 100)}%`)
 
-  paint.blend.style.left = `${String(geometry.left)}px`
-  paint.blend.style.top = `${String(geometry.top)}px`
-  paint.blend.style.width = `${String(geometry.width)}px`
-  paint.blend.style.height = `${String(geometry.buttonBottom)}px`
+  paint.blend.style.left = `${String(left)}px`
+  paint.blend.style.top = `${String(top)}px`
+  paint.blend.style.width = `${String(bounds.width)}px`
+  paint.blend.style.height = `${String(bounds.height)}px`
   paint.blend.style.clipPath = `path("${paths.fill}")`
   paint.blend.toggleAttribute('data-liquid-disabled', isDisabled)
 }

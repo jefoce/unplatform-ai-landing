@@ -154,18 +154,18 @@ interface ContentParams {
   buttonProps: GenerateButtonProps
   variant: GenerateButtonVariant
   isWorking: boolean
-  isDisabled: boolean
+  isBlocked: boolean
   isPriceVisible: boolean
   tool: ToolGenerateState | undefined
 }
 
 function contentOf(params: ContentParams) {
-  const { buttonProps, variant, isWorking, isDisabled, isPriceVisible, tool } = params
+  const { buttonProps, variant, isWorking, isBlocked, isPriceVisible, tool } = params
 
   return buttonContent({
     isCompact: variant === 'compact',
     isBusy: isWorking,
-    isDisabled,
+    isBlocked,
     price: buttonProps.price,
     isPriceVisible,
     listPrice: buttonProps.listPrice ?? null,
@@ -212,7 +212,7 @@ export function GenerateButton(props: GenerateButtonProps) {
 
   const hint = hintForTool(isTool, { isPriceLoading, price })
   const isWorking = isGenerating || isPriceLoading
-  const isBlocked = isDisabled || !isNil(hint)
+  const isBlocked = isDisabled || (!isTool && isGenerating) || !isNil(hint)
   const errorId = useId()
   const hintId = useId()
   const surfaceClass = accentSurfaceClass(isBlocked)
@@ -228,7 +228,11 @@ export function GenerateButton(props: GenerateButtonProps) {
   }
 
   return (
-    <Tooltip content={tooltipText({ isDisabled, error, hint })}>
+    <Tooltip
+      content={tooltipText({ isDisabled, error, hint })}
+      side="bottom"
+      canAvoidCollisions={false}
+    >
       <span className={wrapperClassOf(isTool, variant)} data-landmark="generate-action">
         <button
           type="button"
@@ -245,7 +249,14 @@ export function GenerateButton(props: GenerateButtonProps) {
             surfaceClass,
           )}
         >
-          {contentOf({ buttonProps: props, variant, isWorking, isDisabled, isPriceVisible, tool })}
+          {contentOf({
+            buttonProps: props,
+            variant,
+            isWorking,
+            isBlocked,
+            isPriceVisible,
+            tool,
+          })}
         </button>
         {hintElement(error, errorId)}
         {hintElement(hint, hintId)}

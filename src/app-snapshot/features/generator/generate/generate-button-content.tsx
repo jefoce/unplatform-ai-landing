@@ -18,9 +18,11 @@ function priceText(params: PriceTextParams): string | null {
     return null
   }
 
-  const marker = isApproximate ? '~' : ''
+  if (isApproximate) {
+    return formatEstimate(usd)
+  }
 
-  return `${marker}${formatUsd(usd)}`
+  return formatUsd(usd)
 }
 
 interface PriceHintParams {
@@ -54,11 +56,12 @@ function actionText(label: string | undefined): string {
 
 interface PanelContentParams {
   isBusy: boolean
-  isDisabled: boolean
+  isBlocked: boolean
   price: number | null
   isPriceVisible: boolean
   listPrice: number | null
   discount: number
+  isApproximate: boolean
   label: string | undefined
 }
 
@@ -68,18 +71,19 @@ interface PanelContentParams {
 function panelContent(params: PanelContentParams) {
   const {
     isBusy: isWorking,
-    isDisabled,
+    isBlocked,
     price,
     isPriceVisible,
     listPrice,
     discount,
+    isApproximate,
     label,
   } = params
 
-  const tone = isDisabled ? 'muted' : 'onAccent'
+  const tone = isBlocked ? 'disabled' : 'onAccent'
   const isTool = !isNil(label)
   const isPriceShown = !isTool && isPriceVisible && !isNil(price) && !isWorking
-  const format = isDisabled ? formatEstimate : formatUsd
+  const format = isApproximate ? formatEstimate : formatUsd
 
   return (
     <>
@@ -106,7 +110,7 @@ function panelContent(params: PanelContentParams) {
 
 interface CompactContentParams {
   isBusy: boolean
-  isDisabled: boolean
+  isBlocked: boolean
   price: number | null
   isPriceVisible: boolean
   isApproximate: boolean
@@ -117,9 +121,9 @@ interface CompactContentParams {
  * Column action for the floating image prompt bar.
  */
 function compactContent(params: CompactContentParams) {
-  const { isBusy: isWorking, isDisabled, price, isPriceVisible, isApproximate, label } = params
+  const { isBusy: isWorking, isBlocked, price, isPriceVisible, isApproximate, label } = params
 
-  const tone = isDisabled ? 'muted' : 'onAccent'
+  const tone = isBlocked ? 'disabled' : 'onAccent'
   const priceLabel = priceText({ usd: price, isApproximate })
   const isTool = !isNil(label)
   const isPriceShown = !isTool && isPriceVisible && !isNil(priceLabel) && !isWorking
@@ -146,7 +150,7 @@ function compactContent(params: CompactContentParams) {
 interface ButtonContentParams {
   isCompact: boolean
   isBusy: boolean
-  isDisabled: boolean
+  isBlocked: boolean
   price: number | null
   isPriceVisible: boolean
   listPrice: number | null
@@ -159,7 +163,7 @@ export function buttonContent(params: ButtonContentParams) {
   const {
     isCompact,
     isBusy,
-    isDisabled,
+    isBlocked,
     price,
     isPriceVisible,
     listPrice,
@@ -171,7 +175,7 @@ export function buttonContent(params: ButtonContentParams) {
   if (isCompact) {
     return compactContent({
       isBusy,
-      isDisabled,
+      isBlocked,
       price,
       isPriceVisible,
       isApproximate,
@@ -181,11 +185,12 @@ export function buttonContent(params: ButtonContentParams) {
 
   return panelContent({
     isBusy,
-    isDisabled,
+    isBlocked,
     price,
     isPriceVisible,
     listPrice,
     discount,
+    isApproximate,
     label,
   })
 }

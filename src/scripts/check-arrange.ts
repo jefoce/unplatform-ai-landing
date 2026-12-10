@@ -333,7 +333,7 @@ function rootIndices(refs: Ref[], part: Part): number[] {
   const roots: number[] = []
   refs.forEach((ref, index) => {
     if (part.root === 'render' && ref.component === part.fn && ref.file === part.file) roots.push(index)
-    if (part.root === 'details' && ref.file === DETAILS && ref.line === 222) roots.push(index)
+    if (part.root === 'details' && ref.file === DETAILS && ref.line === 249) roots.push(index)
   })
   return roots
 }

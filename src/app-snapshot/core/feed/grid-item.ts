@@ -1,10 +1,24 @@
 import type { JobStatus } from '../schemas/generation-record'
 import type { ImageRecordStatus } from '../schemas/image-record'
+import type { ToolSettingChip } from '../tools/tool-settings'
 
 export const RECORD_KINDS = ['video', 'image'] as const
 export type RecordKind = (typeof RECORD_KINDS)[number]
 
 export type GridItemStatus = JobStatus | ImageRecordStatus
+
+/**
+ * Tool settings a card renders in place of the generation prompt.
+ */
+export interface ToolItemView {
+  label: string
+  engineLine: string
+  endpointLabel: string | null
+  sourceThumbSrc: string
+  sourceLabel: string
+  settings: ToolSettingChip[]
+  createdAt: string
+}
 
 /**
  * One tile. Images produce one item per output, video one per record.
@@ -38,4 +52,14 @@ export interface GridItem {
   prompt: string
   costUsd: number | null
   canSelect: boolean
+
+  /**
+   * Id of the tool run this placeholder stands in for, absent on real records.
+   */
+  toolRunId?: string
+
+  /**
+   * Tool view model, set on a tool run and on its finished record.
+   */
+  tool?: ToolItemView
 }

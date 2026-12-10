@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 import { IMAGE_COUNT_MAX, MASK_LIMIT, SEED_MAX } from '../constants'
+import { isOneOf } from '../guards'
+import { MaskDocValueSchema } from '../mask/areas'
 import { MaskRegionSchema } from '../mask/regions'
 import { MASK_TRANSPORTS } from '../mask/transport'
 import { IMAGE_BACKGROUNDS, IMAGE_COMPLEXITIES, IMAGE_QUALITIES } from '../presets/image/types'
@@ -17,6 +19,7 @@ import {
 } from './generation-record'
 import { PresetSnapshotSchema } from './preset-snapshot'
 import { RecordSourceSchema } from './record-source'
+import { ToolItemMetaSchema } from './tool-item-meta'
 
 export const IMAGE_RECORD_STATUSES = [
   'submitting',
@@ -95,6 +98,7 @@ export const ImageInputSchema = z.object({
   masks: z.array(z.string()).optional(),
   maskMode: ImageMaskModeSchema.optional(),
   maskSourceRecordId: z.string().nullable().optional(),
+  maskDoc: MaskDocValueSchema.nullable().optional(),
   seed: z.number().int().min(0).max(SEED_MAX).nullable(),
 })
 
@@ -103,7 +107,7 @@ export type ImageGenerationInput = z.infer<typeof ImageInputSchema>
 const ImageCostSchema = z.object({
   currency: z.literal('USD'),
   unit: z.enum(PRICE_UNITS),
-  estimatedUsd: z.number(),
+  estimatedUsd: z.number().nullable(),
   actualUsd: z.number().nullable(),
   priceSource: z.enum(PRICE_SOURCES),
   billed: z.boolean().nullable(),
@@ -150,6 +154,7 @@ export const ImageRecordSchema = z.object({
    */
   derivedFrom: z.string().optional(),
   origin: ToolOriginSchema.optional(),
+  tool: ToolItemMetaSchema.optional(),
   cost: ImageCostSchema,
   error: z.string().optional(),
   errorStatus: z.number().optional(),
@@ -157,7 +162,21 @@ export const ImageRecordSchema = z.object({
 
 export type ImageRecord = z.infer<typeof ImageRecordSchema>
 
-/** True while a record still runs and cannot be deleted. */
+/**
+ * Statuses an image record still runs in.
+ */
+export const IMAGE_ACTIVE_STATUSES = ['submitting', 'saving'] as const
+
+/**
+ * True when an image record status still runs and cannot be deleted.
+ */
+export function isImageActiveStatus(status: ImageRecordStatus): boolean {
+  return isOneOf(IMAGE_ACTIVE_STATUSES, status)
+}
+
+/**
+ * True while a record still runs and cannot be deleted.
+ */
 export function isImageActive(record: ImageRecord): boolean {
-  return record.status === 'submitting' || record.status === 'saving'
+  return isImageActiveStatus(record.status)
 }

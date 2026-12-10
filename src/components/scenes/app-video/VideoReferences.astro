@@ -41,7 +41,7 @@ const frames = [
   {tab === 'references' ? (
     <div
       class="min-h-36 concentric glass-control p-4 [--inset:1rem] [--r-outer:calc(var(--radius-panel)-0.5rem)]"
-      data-src="features/generator/references/ReferencesGrid.tsx:117"
+      data-src="features/generator/references/ReferencesGrid.tsx:66"
       {...focus('references')}
     >
       <div
@@ -114,12 +114,12 @@ const frames = [
         {frames.map((frame) => (
           <div
             class="group relative h-34 w-full concentric border border-line glass-control p-2"
-            data-src="features/generator/frames/FrameSlotCard.tsx:35"
+            data-src="features/generator/frames/FrameSlotCard.tsx:45"
             {...focus(frame.id)}
           >
             <div
               class="relative size-full overflow-hidden concentric [--inset:0.5rem] [--r-outer:calc(var(--radius-panel)-0.75rem)]"
-              data-src="features/generator/frames/FrameSlotCard.tsx:40"
+              data-src="features/generator/frames/FrameSlotCard.tsx:52"
             >
               {frame.hasMedia ? (
                 <img
@@ -129,26 +129,26 @@ const frames = [
                   height={frame.media.height}
                   alt={frame.label}
                   loading="lazy"
-                  data-src="features/generator/frames/FrameSlotCard.tsx:58"
+                  data-src="features/generator/frames/FrameSlotCard.tsx:71"
                 />
               ) : (
                 <>
                   <div
                     data-center-content
                     class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2"
-                    data-src="features/generator/frames/FrameSlotCard.tsx:83"
+                    data-src="features/generator/frames/FrameSlotCard.tsx:94"
                   >
                     <span
                       class="flex size-10 items-center justify-center rounded-full bg-surface-2 text-fg-2 mix-blend-luminosity shadow-empty-icon"
-                      data-src="features/generator/frames/FrameSlotCard.tsx:85"
+                      data-src="features/generator/frames/FrameSlotCard.tsx:98"
                     >
                       <Fragment set:html={ico(ImageIcon, 16)} />
                     </span>
-                    <span class="cursor-default text-sm font-medium text-fg-2" data-src="features/generator/frames/FrameSlotCard.tsx:88">{frame.label}</span>
+                    <span class="cursor-default text-sm font-medium text-fg-2" data-src="features/generator/frames/FrameSlotCard.tsx:101">{frame.label}</span>
                   </div>
                   <span
                     class="pointer-events-none absolute top-0 right-0 concentric bg-surface-2 px-1.5 py-1 text-3xs font-normal text-fg-2"
-                    data-src="features/generator/frames/FrameSlotCard.tsx:90"
+                    data-src="features/generator/frames/FrameSlotCard.tsx:103"
                   >
                     Optional
                   </span>

@@ -59,7 +59,7 @@ const engineLabel = cleanUpCopy.engines.find((entry) => entry.value === state.en
               <div
                 data-clean-up-progress
                 class="pointer-events-none absolute inset-0 flex items-center justify-center"
-                data-src="features/tools/clean-up/clean-up-stage.tsx:48"
+                data-src="features/tools/clean-up/clean-up-stage.tsx:52"
               >
                 <div class="flex items-center gap-2 rounded-control glass px-3 py-2 text-sm">
                   <Fragment set:html={spinner()} />
@@ -81,9 +81,9 @@ const engineLabel = cleanUpCopy.engines.find((entry) => entry.value === state.en
       </div>
 
       <div
-        class="flex items-center justify-between gap-3 px-1"
+        class="flex items-center gap-3 px-1"
         data-mask-actions
-        data-src="features/tools/clean-up/clean-up-footer.tsx:24"
+        data-src="features/tools/clean-up/clean-up-footer.tsx:26"
         data-render="features/tools/clean-up/clean-up-footer.tsx#CleanUpFooter"
       >
         <div class="flex min-w-0 items-center gap-2" {...focusProps(step, 'engine')} data-src="features/tools/clean-up/clean-up-engine-picker.tsx:62">
@@ -95,7 +95,7 @@ const engineLabel = cleanUpCopy.engines.find((entry) => entry.value === state.en
             <span set:html={ico(ChevronDown, 12)} />
           </span>
         </div>
-        <div class="flex items-center gap-2" data-src="features/tools/clean-up/clean-up-footer.tsx:33">
+        <div class="flex shrink-0 items-center gap-2" data-src="features/tools/clean-up/clean-up-footer.tsx:38">
           <button type="button" data-text class={buttonClass('ghost', 'md')}>{cleanUpCopy.cancel}</button>
           <button
             type="button"

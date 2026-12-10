@@ -16,39 +16,39 @@ const { step, selection } = Astro.props
   role="toolbar"
   aria-label="Selected videos"
   class="absolute bottom-6 left-1/2 z-40 flex h-14 max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-card border border-line-strong glass glass-solid p-2 shadow-selection transition duration-150 ease-out linux:bg-surface-2 translate-y-0 opacity-100"
-  data-src="features/history/selection/SelectionToolbar.tsx:50"
+  data-src="features/history/selection/SelectionToolbar.tsx:52"
   {...focusProps(step, 'selection-bar')}
 >
-  <span data-text aria-live="polite" class="w-24 shrink-0 text-sm font-medium whitespace-nowrap text-fg tabular-nums" data-src="features/history/selection/SelectionToolbar.tsx:60">
+  <span data-text aria-live="polite" class="w-24 shrink-0 text-sm font-medium whitespace-nowrap text-fg tabular-nums" data-src="features/history/selection/SelectionToolbar.tsx:66">
     {selection} selected
   </span>
-  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:57">
+  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:113">
     <button
       type="button"
       class="inline-flex h-10 shrink-0 items-center justify-center rounded-control glass-control text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-hover-strong gap-1.5 px-3.5"
-      data-src="features/history/selection/SelectionToolbarActions.tsx:58"
+      data-src="features/history/selection/SelectionToolbarActions.tsx:114"
       {...focusProps(step, 'upscale')}
     >
       <Fragment set:html={ico(Sparkles, 15)} />
       Upscale
     </button>
   </span>
-  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:71">
+  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:143">
     <button
       type="button"
       class="inline-flex h-10 shrink-0 items-center justify-center rounded-control glass-control text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-hover-strong gap-1.5 px-3.5"
-      data-src="features/history/selection/SelectionToolbarActions.tsx:72"
+      data-src="features/history/selection/SelectionToolbarActions.tsx:144"
       {...focusProps(step, 'remove-bg')}
     >
       <Fragment set:html={ico(Scissors, 15)} />
       Remove BG
     </button>
   </span>
-  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:85">
+  <span class="inline-flex" data-src="features/history/selection/SelectionToolbarActions.tsx:143">
     <button
       type="button"
       class="inline-flex h-10 shrink-0 items-center justify-center rounded-control glass-control text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-hover-strong gap-1.5 px-3.5"
-      data-src="features/history/selection/SelectionToolbarActions.tsx:86"
+      data-src="features/history/selection/SelectionToolbarActions.tsx:144"
       {...focusProps(step, 'download')}
     >
       <Fragment set:html={ico(Download, 15)} />

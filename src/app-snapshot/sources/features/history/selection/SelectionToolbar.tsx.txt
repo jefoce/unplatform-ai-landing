@@ -4,10 +4,12 @@ import { Trash2, X } from 'lucide-react'
 
 import type { RecordKind } from '@/core/feed/grid-item'
 import { cn } from '@/lib/cn'
-import type { HistoryItem } from '@/lib/feed/output-items'
+import type { HistoryItem, ImageGridItem } from '@/lib/feed/output-items'
+import { Tooltip } from '@/ui/Tooltip'
 
+import { ACTION_BUTTON_CLASSES } from './selection-action-classes'
 import { SelectionStack } from './SelectionStack'
-import { ACTION_BUTTON_CLASSES, SelectionToolbarActions } from './SelectionToolbarActions'
+import { SelectionToolbarActions } from './SelectionToolbarActions'
 
 const NOUN = {
   image: 'images',
@@ -22,12 +24,12 @@ interface SelectionToolbarProps {
   byId: Map<string, HistoryItem>
   completedCount: number
   isBusy: boolean
+  canReference: boolean
+  referenceReason: string | null
   canUpscale: boolean
-  isUpscaling: boolean
-  canRemoveBackground: boolean
-  isRemovingBackground: boolean
-  onUpscale: () => void
-  onRemoveBackground: () => void
+  upscaleReason: string | null
+  upscaleItems: ImageGridItem[]
+  onReference: () => void
   onDownload: () => void
   onDelete: () => void
   onClear: () => void
@@ -39,6 +41,12 @@ interface SelectionToolbarProps {
 export function SelectionToolbar(props: SelectionToolbarProps) {
   const { isActive, count, kind, stack, byId, isBusy } = props
   const noun = NOUN[kind]
+
+  const actions = {
+    onReference: props.onReference,
+    onDownload: props.onDownload,
+    onClear: props.onClear,
+  }
 
   return (
     <div
@@ -67,35 +75,40 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
         noun={noun}
         completedCount={props.completedCount}
         isBusy={isBusy}
+        canReference={props.canReference}
+        referenceReason={props.referenceReason}
         canUpscale={props.canUpscale}
-        isUpscaling={props.isUpscaling}
-        canRemoveBackground={props.canRemoveBackground}
-        isRemovingBackground={props.isRemovingBackground}
-        onUpscale={props.onUpscale}
-        onRemoveBackground={props.onRemoveBackground}
-        onDownload={props.onDownload}
+        upscaleReason={props.upscaleReason}
+        upscaleItems={props.upscaleItems}
+        actions={actions}
       />
 
-      <button
-        type="button"
-        className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
-        disabled={isBusy}
-        onClick={props.onDelete}
-        aria-label={`Delete selected ${noun}`}
-        title={`Delete selected ${noun}`}
-      >
-        <Trash2 size={15} aria-hidden />
-      </button>
+      <Tooltip content={`Delete selected ${noun}`}>
+        <span className="inline-flex">
+          <button
+            type="button"
+            className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
+            disabled={isBusy}
+            onClick={props.onDelete}
+            aria-label={`Delete selected ${noun}`}
+          >
+            <Trash2 size={15} aria-hidden />
+          </button>
+        </span>
+      </Tooltip>
 
-      <button
-        type="button"
-        aria-label="Clear selection"
-        title="Clear selection"
-        onClick={props.onClear}
-        className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
-      >
-        <X size={16} aria-hidden />
-      </button>
+      <Tooltip content="Clear selection">
+        <span className="inline-flex">
+          <button
+            type="button"
+            aria-label="Clear selection"
+            onClick={props.onClear}
+            className={cn(ACTION_BUTTON_CLASSES, 'w-10')}
+          >
+            <X size={16} aria-hidden />
+          </button>
+        </span>
+      </Tooltip>
     </div>
   )
 }

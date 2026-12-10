@@ -1,8 +1,8 @@
 repo: ../VideoGen
-branch: detached
-commit: 24deb5a5115c052909f37526944669f3952c9661
-date: 2026-12-03T22:23:52+02:00
-files: 152
+branch: 0.6.0
+commit: d59e58a993151768079c5aad3d81d01ffd783092
+date: 2026-12-10T03:51:47+02:00
+files: 165
 readme: README.md
 
 src/app-snapshot/core/api/uploads.ts
@@ -11,6 +11,7 @@ src/app-snapshot/core/download-failure.ts
 src/app-snapshot/core/edits/edit-stack-types.ts
 src/app-snapshot/core/feed/grid-item.ts
 src/app-snapshot/core/guards.ts
+src/app-snapshot/core/mask/areas.ts
 src/app-snapshot/core/mask/regions.ts
 src/app-snapshot/core/mask/transport.ts
 src/app-snapshot/core/media/drag-payload.ts
@@ -18,7 +19,10 @@ src/app-snapshot/core/media/geometry.ts
 src/app-snapshot/core/media/media-kinds.ts
 src/app-snapshot/core/media/media-types.ts
 src/app-snapshot/core/media/output-size.ts
+src/app-snapshot/core/models/builtin-models-extra.ts
 src/app-snapshot/core/models/builtin-models.ts
+src/app-snapshot/core/models/model-constants.ts
+src/app-snapshot/core/models/model-names.ts
 src/app-snapshot/core/models/model-schema.ts
 src/app-snapshot/core/models/model-types.ts
 src/app-snapshot/core/plan-image-calls.ts
@@ -84,13 +88,21 @@ src/app-snapshot/core/schemas/generation-record.ts
 src/app-snapshot/core/schemas/image-record.ts
 src/app-snapshot/core/schemas/preset-snapshot.ts
 src/app-snapshot/core/schemas/record-source.ts
+src/app-snapshot/core/schemas/tool-item-meta.ts
 src/app-snapshot/core/schemas/upload-item.ts
 src/app-snapshot/core/secret-names.ts
 src/app-snapshot/core/status-help.ts
 src/app-snapshot/core/submit-state.ts
 src/app-snapshot/core/text.ts
+src/app-snapshot/core/tools/blur-background.ts
+src/app-snapshot/core/tools/clean-up.ts
+src/app-snapshot/core/tools/restore.ts
+src/app-snapshot/core/tools/smooth-motion.ts
+src/app-snapshot/core/tools/tool-catalog.ts
+src/app-snapshot/core/tools/tool-inputs.ts
 src/app-snapshot/core/tools/tool-kind.ts
 src/app-snapshot/core/tools/tool-origin.ts
+src/app-snapshot/core/tools/tool-settings.ts
 src/app-snapshot/core/tools/tool-types.ts
 src/app-snapshot/core/transport.ts
 src/app-snapshot/core/types.ts
@@ -132,6 +144,7 @@ src/app-snapshot/lib/cn.ts
 src/app-snapshot/lib/format.ts
 src/app-snapshot/lib/media-support.ts
 src/app-snapshot/lib/wave-bars.ts
+src/app-snapshot/ui/AlphaChecker.tsx
 src/app-snapshot/ui/Button.tsx
 src/app-snapshot/ui/Chip.tsx
 src/app-snapshot/ui/EndpointBadge.tsx

@@ -5,6 +5,7 @@ import { isNil } from 'lodash-es'
 import type { ToolAvailabilityEntry } from '@/core/tools/tool-types'
 
 import type { MaskEditorState } from '../mask/mask-editor-state'
+import { useEscapeCancel } from '../use-panel-keydown'
 import type { ToolModelDownload } from '../use-tool-model-download'
 import { CleanUpFooter } from './clean-up-footer'
 import type { CleanUpEnginesState } from './use-clean-up-engines'
@@ -38,7 +39,7 @@ function checkSelectedModel(params: CheckSelectedModelParams): void {
 }
 
 /**
- * Inline error plus the footer actions. Apply stores the preview for a
+ * Footer actions with the inline error slot. Apply stores the preview for a
  * built-in engine and runs the custom path otherwise.
  */
 export function CleanUpActions(props: CleanUpActionsProps) {
@@ -46,6 +47,9 @@ export function CleanUpActions(props: CleanUpActionsProps) {
   const isBusy = preview.isApplying || run.isRunning
   const hasResult = isBuiltin ? preview.hasResult : editor.hasContent
   const canApply = hasResult && !isBusy
+
+  useEscapeCancel(preview.cancel, preview.isApplying)
+  useEscapeCancel(run.onCancel, run.isRunning)
 
   const handleRun = (): void => {
     checkSelectedModel({ selected: engines.selected, download, onReady: run.onRun })
@@ -77,21 +81,14 @@ export function CleanUpActions(props: CleanUpActionsProps) {
   }
 
   return (
-    <>
-      {!isNil(preview.error) && (
-        <p data-clean-up-error className="px-1 text-sm text-danger">
-          {preview.error}
-        </p>
-      )}
-
-      <CleanUpFooter
-        engines={engines}
-        canApply={canApply}
-        isApplying={isBusy}
-        onApply={handleApply}
-        onCancel={handleCancel}
-        onDownload={handleDownload}
-      />
-    </>
+    <CleanUpFooter
+      engines={engines}
+      error={preview.error}
+      canApply={canApply}
+      isApplying={isBusy}
+      onApply={handleApply}
+      onCancel={handleCancel}
+      onDownload={handleDownload}
+    />
   )
 }

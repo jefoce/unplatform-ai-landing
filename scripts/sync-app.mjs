@@ -185,26 +185,26 @@ function git(argv) {
   return execFileSync('git', ['-C', REPO, ...argv], { encoding: 'utf8' })
 }
 
+// Reads the checked-out branch. A detached HEAD has no branch name, so fail
+// rather than record a snapshot with no branch.
+function currentBranch() {
+  const name = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim()
+  if (!name || name === 'HEAD') {
+    throw new Error(
+      `${REPO} has a detached HEAD. Check out the branch to pin before running sync:app.`,
+    )
+  }
+  return name
+}
+
 // Records the branch it read as well as the commit, so a later round can tell
 // which branch the snapshot came from before the branch merges.
 function resolvePin() {
-  if (TAG_ARG) return { ref: TAG_ARG, branch: '' }
+  if (TAG_ARG) return { ref: TAG_ARG, branch: currentBranch() }
   if (BRANCH_ARG) return { ref: BRANCH_ARG, branch: BRANCH_ARG }
-  if (COMMIT_ARG) return { ref: COMMIT_ARG, branch: '' }
-  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-  if (branch !== 'HEAD') return { ref: branch, branch }
-  // A detached checkout still names the branch that points at its tip.
-  const at = git([
-    'for-each-ref',
-    '--points-at',
-    'HEAD',
-    '--format=%(refname:short)',
-    'refs/heads',
-  ])
-    .split('\n')
-    .map((name) => name.trim())
-    .filter(Boolean)
-  return { ref: 'HEAD', branch: at[0] ?? '' }
+  if (COMMIT_ARG) return { ref: COMMIT_ARG, branch: currentBranch() }
+  const branch = currentBranch()
+  return { ref: branch, branch }
 }
 
 const { ref: pinRef, branch } = resolvePin()
@@ -616,7 +616,7 @@ function writeSyncAudit(list) {
     '',
     '| Pin | Branch | Date | Modules | Flows |',
     '| --- | --- | --- | --- | --- |',
-    `| \`${commit.slice(0, 8)}\` | ${branch ? `\`${branch}\`` : 'detached'} | ${date} | ${list.length} | ${flows.length} |`,
+    `| \`${commit.slice(0, 8)}\` | \`${branch}\` | ${date} | ${list.length} | ${flows.length} |`,
     '',
     '## Flows',
     '',
@@ -671,7 +671,7 @@ writeFileSync(join(SNAPSHOT, 'README.md'), readApp('README.md'))
 const list = [...modules.keys()].sort().map((p) => `${SNAPSHOT}/${p.replace(/^src\//, '')}`)
 const source = [
   `repo: ${REPO}`,
-  `branch: ${branch || 'detached'}`,
+  `branch: ${branch}`,
   `commit: ${commit}`,
   `date: ${date}`,
   `files: ${list.length}`,

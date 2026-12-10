@@ -1,11 +1,13 @@
 import { clamp, isNil } from 'lodash-es'
 
-import { isOneOf } from './guards'
-import { TOOL_ACTIVE_STATUSES, type ToolStatus } from './tools/tool-types'
+import { isRunActive, type ToolStatus } from './tools/tool-types'
 
 const PROGRESS_PHASES = ['running', 'waiting', 'saving'] as const
 
 export type ProgressPhase = (typeof PROGRESS_PHASES)[number]
+
+// Only the running phase has a real percent, so it owns the ring view.
+const RING_PHASE: ProgressPhase = PROGRESS_PHASES[0]
 
 export interface ProgressEntry {
   phase: ProgressPhase
@@ -28,19 +30,33 @@ interface RunProgressEntry {
   isWaiting: boolean
 }
 
+interface EtaParams {
+  done: number
+  total: number
+  elapsedMs: number
+}
+
+/**
+ * Seconds left from the frame rate so far.
+ * Null until one frame finishes and the total is known.
+ */
+export function etaSecondsOf(params: EtaParams): number | null {
+  const { done, total, elapsedMs } = params
+
+  if (done <= 0 || total <= done || elapsedMs <= 0) {
+    return null
+  }
+
+  return ((total - done) * (elapsedMs / done)) / 1000
+}
+
 /**
  * A ring needs a real percent from a running engine or download. Waiting and saving get one spinner.
  */
 export function progressView(entry: ProgressEntry): ProgressView {
   const { phase, progress } = entry
 
-  if (
-    !isOneOf(PROGRESS_PHASES, phase) ||
-    phase !== 'running' ||
-    isNil(progress) ||
-    !Number.isFinite(progress) ||
-    progress <= 0
-  ) {
+  if (phase !== RING_PHASE || isNil(progress) || !Number.isFinite(progress) || progress <= 0) {
     return { kind: 'spinner' }
   }
 
@@ -55,7 +71,7 @@ export function progressPhaseOfRun(entry: RunProgressEntry): ProgressPhase {
     return 'saving'
   }
 
-  if (entry.isWaiting || !isOneOf(TOOL_ACTIVE_STATUSES, entry.status)) {
+  if (entry.isWaiting || !isRunActive(entry.status)) {
     return 'waiting'
   }
 

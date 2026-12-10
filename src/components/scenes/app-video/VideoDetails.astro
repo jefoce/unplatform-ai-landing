@@ -48,18 +48,18 @@ const promptHtml = promptMarkup(prompt, (token) => {
   class="relative flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden rounded-control border border-line bg-page-2 p-3 pb-4"
   data-region="details"
   data-details-panel
-  data-src="features/history/details/DetailsPanel.tsx:222"
+  data-src="features/history/details/DetailsPanel.tsx:249"
   {...(step ? focusProps(step, 'side') : {})}
 >
   <div
     class={cn('flex shrink-0 items-center justify-between gap-2', topRightInset && 'pr-10')}
     data-details-header
-    data-src="features/history/details/DetailsPanel.tsx:223"
+    data-src="features/history/details/DetailsPanel.tsx:250"
   >
     <span
       class="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-fg"
       data-model-title
-      data-src="features/history/details/DetailsPanel.tsx:229"
+      data-src="features/history/details/DetailsPanel.tsx:256"
       {...(step ? focusProps(step, 'model') : {})}
     >
       {model}
@@ -67,7 +67,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
     <span
       class="inline-flex h-6 min-w-0 items-center truncate rounded-control border border-divider bg-transparent pr-2 pl-1.5 text-xxs font-semibold text-fg"
       data-price-chip
-      data-src="features/history/details/DetailsPanel.tsx:235"
+      data-src="features/history/details/DetailsPanel.tsx:262"
     >
       {price}
     </span>
@@ -87,7 +87,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
     </div>
     <div class="max-h-32 min-h-0 overflow-y-auto" data-src="features/history/details/DetailsPrompt.tsx:45">
       <p
-        class="pt-1 text-sm whitespace-pre-wrap text-fg-2"
+        class="cursor-text pt-1 text-sm whitespace-pre-wrap text-fg-2 select-text"
         data-src="features/history/details/DetailsPrompt.tsx:46"
         set:html={promptHtml}
         {...(step ? focusProps(step, 'prompt') : {})}
@@ -137,17 +137,17 @@ const promptHtml = promptMarkup(prompt, (token) => {
   {hasVersions && (
     <div
       class="mt-3 flex shrink-0 flex-col border-t border-divider pt-2"
-      data-src="features/history/details/VersionList.tsx:169"
+      data-src="features/history/details/VersionList.tsx:166"
       {...(step ? focusProps(step, 'versions') : {})}
     >
       <div
         class="flex shrink-0 items-center justify-between px-2 pb-1"
-        data-src="features/history/details/VersionList.tsx:148"
+        data-src="features/history/details/VersionList.tsx:167"
       >
         <p
           data-text
           class="text-xxs font-medium tracking-wider text-fg-3 uppercase"
-          data-src="features/history/details/VersionList.tsx:149"
+          data-src="features/history/details/VersionList.tsx:168"
         >
           Versions
         </p>
@@ -169,7 +169,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
               <button
                 type="button"
                 class="flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default"
-                data-src="features/history/details/EditStripOpenButton.tsx:66"
+                data-src="features/history/details/EditStripOpenButton.tsx:61"
               >
                 <span
                   class="relative size-7 shrink-0 overflow-hidden rounded-chip"
@@ -189,20 +189,20 @@ const promptHtml = promptMarkup(prompt, (token) => {
                 <span
                   aria-hidden
                   class={cn('size-2 shrink-0 rounded-full', 'bg-fg-3')}
-                  data-src="features/history/details/EditStripOpenButton.tsx:69"
+                  data-src="features/history/details/EditStripOpenButton.tsx:64"
                 >
                 </span>
                 <span
                   class="flex min-w-0 flex-1 flex-col"
-                  data-src="features/history/details/EditStripOpenButton.tsx:70"
+                  data-src="features/history/details/EditStripOpenButton.tsx:65"
                 >
                   <span
                     class="flex min-w-0 items-baseline gap-1"
-                    data-src="features/history/details/EditStripOpenButton.tsx:71"
+                    data-src="features/history/details/EditStripOpenButton.tsx:66"
                   >
                     <span
                       class="truncate text-xs text-fg"
-                      data-src="features/history/details/EditStripOpenButton.tsx:72"
+                      data-src="features/history/details/EditStripOpenButton.tsx:67"
                     >
                       {label}
                     </span>

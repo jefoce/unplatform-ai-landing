@@ -17,6 +17,7 @@ import type { MaskDropRefParams } from './use-stage-drop'
 interface MaskEditStageProps {
   editor: MaskEditorState
   onDropRef: (params: MaskDropRefParams) => void
+  onDelete: (id: string) => void
 }
 
 /**
@@ -56,6 +57,7 @@ export function MaskEditStage(props: MaskEditStageProps) {
           height={editor.height}
           brushRadius={editor.radius}
           brushHardness={editor.hardness}
+          hasAlpha={editor.hasAlpha}
           isBrushCursor={isBrushCursor}
           isPanMode={editor.isPanMode}
           findAreaAt={handleFindArea}
@@ -68,6 +70,7 @@ export function MaskEditStage(props: MaskEditStageProps) {
             radius={editor.radius}
             hardness={editor.hardness}
             tool={editor.tool}
+            isSegmentAllowed={editor.toolAccess.isToolAllowed('segment')}
             tint={tint}
             isPanMode={editor.isPanMode}
             redrawKey={editor.redrawKey}
@@ -86,7 +89,7 @@ export function MaskEditStage(props: MaskEditStageProps) {
               onSelect={editor.onSelectArea}
               onUpdateRect={editor.onUpdateRect}
               onMoveArea={editor.onMoveArea}
-              onDelete={editor.onDeleteArea}
+              onDelete={props.onDelete}
               onSetShape={editor.onSetShape}
               onSetVersion={editor.onSetVersion}
             />

@@ -11,7 +11,8 @@ import {
   MODEL_TIERS,
   type ModelLicense,
   type ModelTier,
-} from './model-types'
+  normalizeLicenseId,
+} from './model-constants'
 
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]*$/
 const SHA256_PATTERN = /^[0-9a-f]{64}$/
@@ -56,9 +57,15 @@ const ModelProvidersSchema = z
   })
   .partial()
 
+const ModelLicenseNoticeSchema = z.object({
+  text: z.string().min(1),
+  links: z.array(z.url()).min(1),
+})
+
 export const BuiltinModelSchema = z
   .object({
     id: ModelIdSchema,
+    name: z.string().min(1),
     role: z.enum(MODEL_ROLES),
     tier: z.enum(MODEL_TIERS).optional() satisfies z.ZodType<ModelTier | undefined>,
     archiveUrl: z.url(),
@@ -66,6 +73,7 @@ export const BuiltinModelSchema = z
     extractedBytes: z.number().int().positive(),
     archiveSha256: z.string().regex(SHA256_PATTERN),
     license: z.string().min(1),
+    licenseNotice: ModelLicenseNoticeSchema.optional(),
     minFreeMemoryMb: z.number().int().positive(),
     mattingNormalization: z.enum(MATTING_NORMALIZATIONS).optional(),
     mattingFit: z.enum(MATTING_FITS).optional(),
@@ -120,9 +128,11 @@ export type BuiltinModel = z.infer<typeof BuiltinModelSchema>
  * The archive keeps the full license text at the model root.
  */
 export function modelLicense(license: string): ModelLicense {
+  const id = normalizeLicenseId(license)
+
   return {
-    id: license,
-    url: `https://spdx.org/licenses/${encodeURIComponent(license)}.html`,
+    id,
+    url: `https://spdx.org/licenses/${encodeURIComponent(id)}.html`,
   }
 }
 

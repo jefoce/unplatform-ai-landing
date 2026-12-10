@@ -1,8 +1,12 @@
 import { isNil, isString } from 'lodash-es'
 import { z } from 'zod'
 
+import { CUSTOM_IMAGE_MAX_WAIT_MS, CUSTOM_VIDEO_MAX_WAIT_MS } from '../constants'
+import { isOneOf } from '../guards'
 import type { MediaKind } from '../media/media-types'
-import type { ModelTier } from '../models/model-types'
+import type { ModelTier } from '../models/model-constants'
+import { builtinModelName } from '../models/model-names'
+import type { UpaiModel } from '../protocol/upai'
 import type { UpaiRestoreLabel, UpaiToolOption } from '../protocol/upai-tools'
 import type { ProviderKindId } from '../providers/types'
 
@@ -24,7 +28,7 @@ export type ToolRole = (typeof TOOL_ROLES)[number]
 
 export const TOOL_ENGINES = ['builtin', 'custom'] as const
 
-type ToolEngine = (typeof TOOL_ENGINES)[number]
+export type ToolEngine = (typeof TOOL_ENGINES)[number]
 
 export const TOOL_STATUSES = [
   'queued',
@@ -52,6 +56,13 @@ export const TOOL_ACTIVE_STATUSES = [
 ] as const
 
 /**
+ * A run still in progress. A completed run with any outcome is finished.
+ */
+export function isRunActive(status: ToolStatus): boolean {
+  return isOneOf(TOOL_ACTIVE_STATUSES, status)
+}
+
+/**
  * Statuses the engine can still abort.
  * A download keeps running so its output lands complete.
  */
@@ -63,9 +74,42 @@ export const TOOL_CANCELLABLE_STATUSES = ['queued', 'running', 'waiting', 'savin
 export const TOOL_APP_CLOSED_REASON = 'app-closed'
 
 /**
+ * Reason a run the user stopped carries, so it never reads as a queue or app cancel.
+ */
+export const TOOL_USER_REASON = 'user'
+
+/**
+ * Reason a run carries when its source record or version was deleted.
+ */
+export const TOOL_SOURCE_DELETED_REASON = 'source-deleted'
+
+const TOOL_CANCELLED_REASONS = [
+  TOOL_USER_REASON,
+  TOOL_APP_CLOSED_REASON,
+  TOOL_SOURCE_DELETED_REASON,
+] as const
+
+export type ToolCancelledReason = (typeof TOOL_CANCELLED_REASONS)[number]
+
+/**
+ * Reason carried by an abort signal, or the user reason when it has none.
+ */
+export function toolCancelledReasonOf(reason: unknown): ToolCancelledReason {
+  const isKnown = isOneOf(TOOL_CANCELLED_REASONS, reason)
+  const value = isKnown ? reason : TOOL_USER_REASON
+
+  return value
+}
+
+/**
  * Text shown when a run stopped because the app closed.
  */
 export const TOOL_STOPPED_MESSAGE = 'Stopped when the app closed.'
+
+/**
+ * Text shown when a run stopped because its source went away.
+ */
+export const TOOL_SOURCE_DELETED_MESSAGE = 'Stopped because its source was deleted.'
 
 export const TOOL_OUTPUT_ROLES = ['primary', 'mask'] as const
 
@@ -74,6 +118,8 @@ export const TOOL_OUTPUT_ROLES = ['primary', 'mask'] as const
  * Restore uses them when a run adds no version.
  */
 export const TOOL_RECORD_OUTCOMES = ['restored', 'no-faces'] as const
+
+export type ToolRecordOutcome = (typeof TOOL_RECORD_OUTCOMES)[number]
 
 /**
  * Capability an endpoint advertises in its health payload.
@@ -201,20 +247,28 @@ export function toolErrorText(error: string | ToolErrorBody | null | undefined):
   }
 
   if (isString(error)) {
+    if (isModelMissingError(error)) {
+      return missingModelText(missingModelId(error))
+    }
+
     return error
   }
 
   if (error.code === TOOL_MODEL_MISSING_ERROR) {
     const [first] = error.models
 
-    if (isNil(first)) {
-      return TOOL_MODEL_MISSING_ERROR
-    }
-
-    return modelMissingError(first.id)
+    return missingModelText(first?.id ?? null)
   }
 
   return `Not enough memory: ${String(error.requiredMb)} MB needed, ${String(error.availableMb)} MB available.`
+}
+
+function missingModelText(id: string | null): string {
+  if (isNil(id) || id === '') {
+    return 'Missing model'
+  }
+
+  return `Missing model: ${builtinModelName(id)}`
 }
 
 /**
@@ -267,10 +321,17 @@ const VIDEO_ROLE_OF: Partial<Record<ToolRole, ToolRole>> = {
 }
 
 /**
+ * Video role for an image role, or null when the role has no video variant.
+ */
+export function videoVariantOf(role: ToolRole): ToolRole | null {
+  return VIDEO_ROLE_OF[role] ?? null
+}
+
+/**
  * Video role for an image role.
  */
 export function videoToolRole(role: ToolRole): ToolRole {
-  return VIDEO_ROLE_OF[role] ?? role
+  return videoVariantOf(role) ?? role
 }
 
 /**
@@ -281,20 +342,50 @@ export function isVideoToolRole(role: ToolRole): boolean {
 }
 
 /**
+ * Longest wait for one tool run of this role.
+ * Video runs get the video bound, every other role the image bound.
+ */
+export function toolMaxWaitMs(role: ToolRole): number {
+  if (isVideoToolRole(role)) {
+    return CUSTOM_VIDEO_MAX_WAIT_MS
+  }
+
+  return CUSTOM_IMAGE_MAX_WAIT_MS
+}
+
+/**
  * Protocol roles that only exist from `tools.v2`.
  */
 const V2_ONLY_PROTOCOL_ROLES = ['remove_background', 'restore', 'blur_background', 'interpolate']
 
-export function toolRoleFromProtocol(role: string | undefined, isV2: boolean): ToolRole | null {
+function protocolToolRole(role: string | undefined): ToolRole | null {
   if (isNil(role) || !Object.hasOwn(PROTOCOL_TOOL_ROLES, role)) {
     return null
   }
 
-  if (!isV2 && V2_ONLY_PROTOCOL_ROLES.includes(role)) {
+  return PROTOCOL_TOOL_ROLES[role] ?? null
+}
+
+export function toolRoleFromProtocol(role: string | undefined, isV2: boolean): ToolRole | null {
+  if (!isV2 && !isNil(role) && V2_ONLY_PROTOCOL_ROLES.includes(role)) {
     return null
   }
 
-  return PROTOCOL_TOOL_ROLES[role] ?? null
+  return protocolToolRole(role)
+}
+
+/**
+ * App role for a protocol role, whatever tools version the endpoint advertises.
+ */
+export function toolRoleForModel(model: UpaiModel): ToolRole | null {
+  return protocolToolRole(model.role)
+}
+
+/**
+ * True when a model carries a tool role, regardless of the tools version.
+ */
+export function isToolModel(model: UpaiModel): boolean {
+  return !isNil(toolRoleForModel(model))
 }
 
 export interface ToolAvailabilityEntry {
@@ -313,4 +404,9 @@ export interface ToolAvailabilityEntry {
   toolOptions: UpaiToolOption[]
   restore: UpaiRestoreLabel | null
   fps: number | null
+
+  /**
+   * Why a custom engine cannot run, when known.
+   */
+  reason?: string | null
 }

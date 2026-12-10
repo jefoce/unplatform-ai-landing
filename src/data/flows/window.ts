@@ -1,6 +1,6 @@
 import { DOCKED_PANEL_EDGE_GAP, DOCKED_PANEL_WIDTH } from '@/core/constants'
-import { KIND_PLURAL, KIND_TITLE } from '@/core/media/media-kinds'
-import { MEDIA_KINDS } from '@/core/media/media-types'
+import { KIND_TITLE } from '@/core/media/media-kinds'
+import { MEDIA_KINDS, type MediaKind } from '@/core/media/media-types'
 import { BUILTIN_MODELS } from '@/core/models/builtin-models'
 import { getPreset, VIDEO_PRESETS } from '@/core/presets'
 import { primaryBinding } from '@/core/presets/common/bindings'
@@ -8,7 +8,7 @@ import { findImagePreset, IMAGE_PRESETS } from '@/core/presets/image'
 import type { ImagePreset } from '@/core/presets/image/types'
 import { formatUsd } from '@/core/pricing/format'
 import { imageQuoteContext, quoteWithFallback } from '@/core/pricing/quote'
-import { joinWords } from '@/core/text'
+import { joinWords, plural } from '@/core/text'
 import { asset } from '../../lib/asset'
 import type { CropRect, FlowRegion, FlowScreen, FlowStep } from './types'
 
@@ -343,13 +343,23 @@ export const newestPresetTitles = [
 ].map((preset) => preset.title)
 
 /**
+ * Count and noun for one kind.
+ * Audio stays uncountable, as the app does.
+ */
+function kindCount(kind: MediaKind, count: number): string {
+  if (kind === 'audio') return `${String(count)} audio`
+
+  return plural(count, kind)
+}
+
+/**
  * Reference limit line, as ReferencesEmpty.tsx builds it.
  */
 export const referenceLimitLabel = `Up to ${joinWords(
   MEDIA_KINDS.filter((kind) => {
     return videoPreset.references[kind] > 0
   }).map((kind) => {
-    return `${videoPreset.references[kind]} ${KIND_PLURAL[kind]}`
+    return kindCount(kind, videoPreset.references[kind])
   }),
   'and',
 )}`

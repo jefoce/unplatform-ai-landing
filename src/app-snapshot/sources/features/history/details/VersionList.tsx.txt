@@ -12,12 +12,8 @@ import {
   viewedVersionIdOf,
   viewedVersionOf,
 } from '@/features/shared/history-version-store'
-import {
-  activeToolRunsFor,
-  cancelToolRun,
-  type ToolRunView,
-  useToolRunTick,
-} from '@/features/tools/tool-run-status'
+import { activeToolRunsFor, cancelToolRun, useToolRunTick } from '@/features/tools/tool-run-status'
+import type { ToolRunView } from '@/features/tools/tool-run-types'
 import { useStoppedToolRuns } from '@/features/tools/use-stopped-tool-runs'
 import { useBoolean } from '@/lib/use-boolean'
 import { useHoverPreview } from '@/lib/use-hover-preview'
@@ -95,7 +91,8 @@ function previewEditVersion(params: PreviewEditVersionParams): void {
 }
 
 /**
- * Row hover preview that clears only after a short gap between rows.
+ * Hover preview that stays on the stage while the pointer moves between rows.
+ * The list starts the clear only when the pointer leaves it.
  */
 function useVersionPreview(
   recordId: string,
@@ -184,7 +181,6 @@ export function VersionList(props: VersionListProps) {
       <EditStripList
         rows={rows}
         runs={runs}
-        recordKind={recordKind}
         fromNumber={stack.versions.length}
         coverId={stack.coverId}
         currentIds={currentIds}

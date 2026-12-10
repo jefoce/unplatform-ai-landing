@@ -2,12 +2,13 @@
 
 import { isNil } from 'lodash-es'
 
+import type { ToolItemView } from '@/core/feed/grid-item'
 import { showPrice } from '@/core/pricing/visibility'
 import { canonicalizePrompt } from '@/core/prompt-tokens'
 import { recordSource } from '@/core/record-source'
 import type { GenerationRecord } from '@/core/schemas/generation-record'
 import type { ImageRecord } from '@/core/schemas/image-record'
-import { ACTIVE_STATUSES } from '@/core/types'
+import { isGenerationActiveStatus } from '@/core/types'
 import { cn } from '@/lib/cn'
 import {
   type HistoryItem,
@@ -29,6 +30,7 @@ import { ImageActions } from './ImageActions'
 import { ImageSettings } from './ImageSettings'
 import { InputThumbs } from './InputThumbs'
 import { imageReferenceThumbItems, thumbItems } from './thumb-item'
+import { ToolDetails } from './ToolDetails'
 import { VersionList } from './VersionList'
 
 interface DetailsPanelProps {
@@ -64,7 +66,7 @@ interface PanelHeader {
   costNote: string
 }
 
-function isLocalFree(record: GenerationRecord | ImageRecord, usd: number): boolean {
+function isLocalFree(record: GenerationRecord | ImageRecord, usd: number | null): boolean {
   return !showPrice(recordSource(record), usd)
 }
 
@@ -87,10 +89,17 @@ function headerCost(item: HistoryItem): CostInfo {
   return imageCostInfo(item)
 }
 
-/** Model, price and its note for either kind. Local zero prices are hidden. */
+/**
+ * Model, price and its note for either kind.
+ * Local zero prices are hidden.
+ */
 function panelHeader(item: HistoryItem): PanelHeader {
   const source = recordSource(item.source)
   const cost = headerCost(item)
+
+  if (!isNil(item.tool)) {
+    return { badge: null, title: item.tool.label, costText: cost.text, costNote: cost.note }
+  }
 
   return {
     badge: source.badge,
@@ -104,6 +113,8 @@ interface VideoBodyParams {
   record: GenerationRecord
   isActive: boolean
   now: number
+  tool: ToolItemView | undefined
+  isPlaceholder: boolean
   onDeleted?: () => void
   isCompact?: boolean
 }
@@ -112,19 +123,22 @@ interface VideoBodyParams {
  * Prompt, inputs, settings and actions for one video record.
  */
 function videoBody(params: VideoBodyParams) {
-  const { record, isActive, now, isCompact } = params
+  const { record, isActive, now, isCompact, tool, isPlaceholder } = params
   const { counts, slots } = recordSlots(record)
   const plain = canonicalizePrompt(record.input.prompt, counts)
 
   return (
     <>
       <div className="flex shrink-0 flex-col gap-3">
-        <DetailsPrompt
-          plain={plain}
-          counts={counts}
-          slots={slots}
-          snapshot={record.inputsSnapshot}
-        />
+        {isNil(tool) && (
+          <DetailsPrompt
+            plain={plain}
+            counts={counts}
+            slots={slots}
+            snapshot={record.inputsSnapshot}
+          />
+        )}
+        {!isNil(tool) && <ToolDetails tool={tool} />}
         <InputThumbs items={thumbItems(record)} />
         <DetailsSettings record={record} />
       </div>
@@ -134,14 +148,16 @@ function videoBody(params: VideoBodyParams) {
         hasEdits={!isNil(record.edits)}
         isCompact={isCompact}
       />
-      <div data-details-footer="" className="mt-auto shrink-0">
-        <DetailsActions
-          record={record}
-          isActive={isActive}
-          now={now}
-          onDeleted={params.onDeleted}
-        />
-      </div>
+      {!isPlaceholder && (
+        <div data-details-footer="" className="mt-auto shrink-0">
+          <DetailsActions
+            record={record}
+            isActive={isActive}
+            now={now}
+            onDeleted={params.onDeleted}
+          />
+        </div>
+      )}
     </>
   )
 }
@@ -151,18 +167,22 @@ function videoBody(params: VideoBodyParams) {
  */
 function imageBody(params: ImageBodyParams) {
   const { item, isCompact } = params
+  const { tool } = item
   const { counts, slots } = imageRecordSlots(item.source)
   const plain = canonicalizePrompt(item.source.input.prompt, counts)
 
   return (
     <>
       <div className="flex shrink-0 flex-col gap-3">
-        <DetailsPrompt
-          plain={plain}
-          counts={counts}
-          slots={slots}
-          snapshot={item.source.inputsSnapshot ?? {}}
-        />
+        {isNil(tool) && (
+          <DetailsPrompt
+            plain={plain}
+            counts={counts}
+            slots={slots}
+            snapshot={item.source.inputsSnapshot ?? {}}
+          />
+        )}
+        {!isNil(tool) && <ToolDetails tool={tool} />}
         <InputThumbs items={imageReferenceThumbItems(item.source)} />
         <ImageSettings item={item} />
       </div>
@@ -172,9 +192,11 @@ function imageBody(params: ImageBodyParams) {
         hasEdits={!isNil(item.source.edits)}
         isCompact={isCompact}
       />
-      <div data-details-footer="" className="mt-auto shrink-0">
-        <ImageActions item={item} onDeleted={params.onDeleted} />
-      </div>
+      {isNil(item.toolRunId) && (
+        <div data-details-footer="" className="mt-auto shrink-0">
+          <ImageActions item={item} onDeleted={params.onDeleted} />
+        </div>
+      )}
     </>
   )
 }
@@ -199,6 +221,8 @@ function body(params: BodyParams) {
       record: params.item.source,
       isActive: params.isActive,
       now: params.now,
+      tool: params.item.tool,
+      isPlaceholder: !isNil(params.item.toolRunId),
       onDeleted: params.onDeleted,
       isCompact: params.isCompact,
     })
@@ -211,11 +235,14 @@ function body(params: BodyParams) {
   })
 }
 
-/** Details for one grid item, video or image. */
+/**
+ * Details for one grid item, video or image.
+ */
 export function DetailsPanel(props: DetailsPanelProps) {
   const { item, isCompact = false, topRightInset: hasTopRightInset = false } = props
-  const isActive = isVideoItem(item) && ACTIVE_STATUSES.includes(item.source.status)
+  const isActive = isVideoItem(item) && isGenerationActiveStatus(item.source.status)
   const now = useNow(isActive)
+  const { tool } = item
   const header = panelHeader(item)
 
   return (
@@ -239,7 +266,7 @@ export function DetailsPanel(props: DetailsPanelProps) {
         )}
       </div>
 
-      <DetailsSource record={item.source} />
+      {isNil(tool) && <DetailsSource record={item.source} />}
 
       {body({ item, isActive, now, onDeleted: props.onDeleted, isCompact })}
     </div>

@@ -15,6 +15,7 @@ import { useModelEntry } from '@/lib/api/catalog'
 
 import {
   isMaskBlocked,
+  maskBlockReason,
   maskCountBlock,
   maskReferenceIds,
   promptError,
@@ -106,14 +107,21 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
     preset,
     primaryImageId: draft.maskPrimaryImageId,
     doc: draft.maskDoc,
-    refCount: maskRefIds.length,
+    refCount: draft.references.length + maskRefIds.length,
+  })
+
+  const maskBlock = maskBlockReason({
+    preset,
+    doc: draft.maskDoc,
+    prompt: draft.prompt,
+    countBlock,
   })
 
   const isBlocked = isMaskBlocked({
     issueCount: issues.length,
     isProviderReady: provider.isReady,
     isAtLimit,
-    countBlock,
+    countBlock: maskBlock,
   })
 
   const isDisabled = isBlocked
@@ -126,12 +134,11 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
     issue: first,
     isAtLimit,
     limitMessage,
-    countBlock,
+    countBlock: maskBlock,
   })
 
   const estimate = useImageEstimate(isSettingsValid && !provider.isEndpointChecking)
-  const priceUsd = estimate.usd ?? 0
-  const isPriceVisible = isPriceVisibleFor(entry, priceUsd)
+  const isPriceVisible = isPriceVisibleFor(entry, estimate.usd)
 
   const gate = useSubmitGate({
     isValid: !isBlocked,
@@ -166,6 +173,7 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
         <div
           className="rounded-panel glass p-1 shadow-prompt [--inset:0.25rem] [--r-outer:var(--radius-panel)]"
           data-landmark="prompt-bar-surface"
+          data-glass-refract
         >
           <div
             className="flex flex-col gap-3 concentric glass-control p-3"
@@ -177,7 +185,6 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
               preset={preset}
               onSubmit={handleGenerate}
               warnings={warnings}
-              liquidEnabled={!isDisabled && !estimate.isLoading && !isNil(estimate.usd)}
               generate={
                 <GenerateButton
                   variant="compact"

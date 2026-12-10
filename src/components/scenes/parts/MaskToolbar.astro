@@ -110,7 +110,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
             type="button"
             aria-label={maskCopy.invert}
             class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
-            data-src="features/tools/mask/mask-toolbar.tsx:46"
+            data-src="features/tools/mask/mask-toolbar.tsx:49"
           >
             <span set:html={ico(Contrast, 14)} />
           </button>
@@ -118,7 +118,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
             type="button"
             aria-label={maskCopy.clear}
             class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
-            data-src="features/tools/mask/mask-toolbar.tsx:57"
+            data-src="features/tools/mask/mask-toolbar.tsx:61"
           >
             <span set:html={ico(Trash2, 14)} />
           </button>
@@ -128,12 +128,12 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
 
     {
       !isMaskMode && (
-        <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:70">
+        <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:74">
           <button
             type="button"
             aria-label={maskCopy.clear}
             class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))}
-            data-src="features/tools/mask/mask-toolbar.tsx:72"
+            data-src="features/tools/mask/mask-toolbar.tsx:76"
           >
             <span set:html={ico(Trash2, 14)} />
           </button>
@@ -141,7 +141,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
       )
     }
 
-    <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:84">
+    <div data-mask-group class={cn(MASK_GROUP_CLASSES, 'gap-1')} data-src="features/tools/mask/mask-toolbar.tsx:88">
       <div class="ml-auto flex items-center gap-1" data-src="features/tools/mask/mask-history-buttons.tsx:19">
         <button type="button" aria-label={maskCopy.undo} class={cn(buttonClass('ghost', 'sm', MASK_CONTROL_CLASSES))} disabled>
           <span set:html={ico(Undo2, 14)} />

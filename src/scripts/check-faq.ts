@@ -15,11 +15,12 @@ const REPO = 'https://github.com/jefoce/unplatform-ai/blob/'
 interface ExpectedTable {
   id: 'statuses' | 'errors'
   heading: string
+  bullets?: boolean
 }
 
 const TABLES: ExpectedTable[] = [
   { id: 'statuses', heading: 'What the statuses mean' },
-  { id: 'errors', heading: 'Something went wrong?' },
+  { id: 'errors', heading: 'If something goes wrong', bullets: true },
 ]
 
 function normalize(text: string): string {
@@ -53,6 +54,36 @@ function readmeGrid(heading: string): string[][] {
   return [rows[0], ...rows.slice(2)]
 }
 
+function splitBullet(text: string): [string, string] {
+  const sentence = /^(.+?\.)\s+(.*)$/.exec(text)
+  if (sentence) return [sentence[1], sentence[2]]
+
+  const colon = /^([^:]+:)\s*(.*)$/.exec(text)
+  if (colon) return [colon[1], colon[2]]
+
+  return [text, '']
+}
+
+function readmeBulletGrid(heading: string): string[][] {
+  const lines = readFileSync(README, 'utf8').split('\n')
+  const start = lines.findIndex((line) => line.trim() === `## ${heading}`)
+  if (start < 0) throw new Error(`README section not found: ${heading}`)
+
+  const bullets: string[] = []
+  for (const line of lines.slice(start + 1)) {
+    const trimmed = line.trim()
+    if (trimmed.startsWith('## ')) break
+    const match = /^-\s+(.*)$/.exec(trimmed)
+    if (match) bullets.push(match[1])
+    else if (bullets.length > 0 && trimmed !== '') break
+  }
+
+  return [
+    ['What you see', 'What to do'],
+    ...bullets.map((line) => splitBullet(line).map((cell) => normalize(stripMarkdownLinks(cell)))),
+  ]
+}
+
 function decode(text: string): string {
   return text
     .replace(/&lt;/g, '<')
@@ -81,8 +112,8 @@ const html = readFileSync(HTML, 'utf8')
 const mismatches: string[] = []
 const counts: string[] = []
 
-for (const { id, heading } of TABLES) {
-  const expected = readmeGrid(heading)
+for (const { id, heading, bullets } of TABLES) {
+  const expected = bullets ? readmeBulletGrid(heading) : readmeGrid(heading)
   const rendered = htmlTable(html, id)
 
   if (rendered.cells.length !== expected.length) {

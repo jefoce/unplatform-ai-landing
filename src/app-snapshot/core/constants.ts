@@ -30,7 +30,7 @@ function isFastTiming(env: Dict<string | undefined>): boolean {
 }
 
 /**
- * Picks the normal or the e2e fast value for one timing constant.
+ * Picks the normal or the e2e fast value for one timing or bound constant.
  * E2E_FAST=0 forces normal before the mock gate or the build flag.
  * E2E_<NAME>_MS overrides both behind the same gate.
  */
@@ -58,11 +58,14 @@ export function fastTiming(params: FastTimingParams): number {
 
 /**
  * Active video generations. Image uses IMAGE_MAX_ACTIVE.
+ * E2E runs more at once so one shard cannot saturate the cap.
  */
-export const MAX_ACTIVE_JOBS = 4
+export const MAX_ACTIVE_JOBS = fastTiming({ name: 'MAX_ACTIVE_JOBS', normal: 4, fast: 128 })
 
-/** Active image generations, counted apart from video. */
-export const IMAGE_MAX_ACTIVE = 4
+/**
+ * Active image generations, counted apart from video.
+ */
+export const IMAGE_MAX_ACTIVE = fastTiming({ name: 'IMAGE_MAX_ACTIVE', normal: 4, fast: 128 })
 
 /**
  * Records one submit queue runs at once.
@@ -95,9 +98,9 @@ export const TOOL_RUN_POLL_MS = fastTiming({
 export const SEGMENT_MODEL_SIDE_PX = 1024
 
 /**
- * Image embeddings kept for repeated clicks on the same file.
+ * Image embeddings kept for repeated clicks on the same file, bounded by bytes.
  */
-export const SEGMENT_EMBEDDING_CACHE_SIZE = 3
+export const SEGMENT_EMBEDDING_CACHE_BYTES = 134_217_728
 
 /**
  * Brush radius bounds in image pixels.
@@ -345,6 +348,11 @@ export const LOW_RES_MIN_PX = 300
 export const MAX_IMAGE_PIXELS = 268_435_456
 
 /**
+ * Largest Clean up source. Its pixel cap is the product of both sides.
+ */
+export const CLEAN_UP_MAX_SIZE = { width: 5152, height: 2880 } as const
+
+/**
  * Green used behind a video matte.
  * Values are red, green and blue bytes.
  */
@@ -529,8 +537,15 @@ export const CUSTOM_CATALOG_MIN_REFRESH_MS = 15_000
 /** Provider model lists are paginated. More pages than this means the list is incomplete. */
 export const MODEL_LIST_MAX_PAGES = 20
 
-/** Longest wait for one custom image job, then the call fails. */
+/**
+ * Longest wait for one custom image job, then the call fails.
+ */
 export const CUSTOM_IMAGE_MAX_WAIT_MS = 15 * 60_000
+
+/**
+ * Longest wait for one custom video job or video tool run, then the call fails.
+ */
+export const CUSTOM_VIDEO_MAX_WAIT_MS = 60 * 60_000
 
 /** Combined reference seconds custom presets advertise. */
 export const CUSTOM_REF_TOTAL_SEC = 30

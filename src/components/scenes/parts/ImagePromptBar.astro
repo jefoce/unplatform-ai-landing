@@ -67,12 +67,12 @@ const BAR_ICON =
     <div
       class="rounded-panel glass glass-solid p-1 shadow-prompt [--inset:0.25rem] [--r-outer:var(--radius-panel)]"
       data-landmark="prompt-bar-surface"
-      data-src="features/image-generator/GenerateImagePromptBar.tsx:167"
+      data-src="features/image-generator/GenerateImagePromptBar.tsx:173"
     >
       <div
         class="flex flex-col gap-3 concentric glass-control p-3"
         data-landmark="prompt-bar-body"
-        data-src="features/image-generator/GenerateImagePromptBar.tsx:171"
+        data-src="features/image-generator/GenerateImagePromptBar.tsx:178"
         {...focusProps(step, 'prompt-bar')}
       >
         <ImageRefs step={step} count={win.references?.image ?? 0} isMask={isMask} />
@@ -80,7 +80,7 @@ const BAR_ICON =
         <div
           class="relative isolate flex min-w-0 flex-1 flex-col"
           data-landmark="prompt-controls"
-          data-src="features/image-generator/ImagePromptControls.tsx:82"
+          data-src="features/image-generator/ImagePromptControls.tsx:81"
         >
           <Fragment set:html={liquidFrame(true)} />
 
@@ -88,7 +88,7 @@ const BAR_ICON =
             data-image-prompt-input
             class="relative concentric glass-control glass-solid px-3 py-1 [--concentric-min:0px] [--glass-control-rim:0_0_transparent] [--inset:1rem]"
             data-landmark="prompt-input"
-            data-src="features/image-generator/ImagePromptControls.tsx:84"
+            data-src="features/image-generator/ImagePromptControls.tsx:83"
             {...focusProps(step, 'prompt')}
           >
             <div
@@ -105,13 +105,13 @@ const BAR_ICON =
           <div
             class="mt-3 flex min-w-0 items-center gap-2"
             data-landmark="prompt-row"
-            data-src="features/image-generator/ImagePromptControls.tsx:106"
+            data-src="features/image-generator/ImagePromptControls.tsx:105"
           >
             <div
               data-image-controls
               class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
               data-landmark="image-controls"
-              data-src="features/image-generator/ImagePromptControls.tsx:107"
+              data-src="features/image-generator/ImagePromptControls.tsx:106"
             >
               <span class={BAR_ICON} role="button" aria-label={imageMaskLabel} {...focusProps(step, 'mask')}>
                 <Fragment set:html={ico(Paintbrush, 14)} />

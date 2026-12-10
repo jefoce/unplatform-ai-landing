@@ -8,6 +8,7 @@ import { ToolOriginSchema } from '../tools/tool-origin'
 import { EditsSummarySchema } from './edit-stack'
 import { PresetSnapshotSchema } from './preset-snapshot'
 import { RecordSourceSchema } from './record-source'
+import { ToolItemMetaSchema } from './tool-item-meta'
 import { MediaKindSchema, UploadSourceSchema } from './upload-item'
 
 export const GENERATOR_TABS = ['frames', 'references'] as const
@@ -30,7 +31,7 @@ const JobStatusSchema = z.enum(JOB_STATUSES)
 
 export type JobStatus = z.infer<typeof JobStatusSchema>
 
-export const PRICE_SOURCES = ['live', 'fallback', 'mock', 'unknown'] as const
+export const PRICE_SOURCES = ['live', 'fallback', 'mock', 'local', 'unknown'] as const
 
 const PriceSourceSchema = z.enum(PRICE_SOURCES)
 
@@ -135,9 +136,9 @@ export type InputSnapshot = z.infer<typeof InputSnapshotSchema>
 
 const GenerationCostSchema = z.object({
   currency: z.literal('USD'),
-  pricePerSec: z.number(),
+  pricePerSec: z.number().nullable(),
   priceSource: PriceSourceSchema,
-  estimatedUsd: z.number(),
+  estimatedUsd: z.number().nullable(),
   actualUsd: z.number().nullable(),
 
   /** Reference video seconds billed with this run. Missing on old records. */
@@ -182,6 +183,7 @@ export const GenerationRecordSchema = z.object({
    */
   edits: EditsSummarySchema.optional(),
   origin: ToolOriginSchema.optional(),
+  tool: ToolItemMetaSchema.optional(),
   error: z.string().optional(),
   errorStatus: z.number().optional(),
 })
