@@ -11,6 +11,8 @@
     radial-gradient(circle at 85% 90%, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 45%),
     linear-gradient(135deg, rgb(96 173 33) 0%, rgb(55 99 43) 55%, rgb(38 92 28) 100%);
   background-repeat: no-repeat;
+  /* Pinned to the b6a8d3a body padding box so the card keeps that backdrop. */
+  background-size: 100% 4626.31px;
   color: #fff;
 }
 
@@ -560,9 +562,13 @@ html::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-hover-strong);
 }
 
-/* Touch devices drop the backdrop blur. The app's glass fills stay. */
+/* Touch devices drop the backdrop blur on the tile and app screen. The hero
+   card keeps its blur so the field behind it reads as it did before. */
 @media (hover: none) and (pointer: coarse) {
-  .glass-card,
+  .hero-field {
+    background-size: 100% 4104.12px;
+  }
+
   .app-mark,
   .hero-tabs-row,
   .hero-shot .glass {
