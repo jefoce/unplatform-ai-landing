@@ -42,7 +42,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     // Keep the small hero and ComfyUI scripts external instead of inlining them.
-    build: { assetsInlineLimit: (filePath) => (filePath.includes('ComfyBlock') || filePath.includes('Hero') ? false : undefined) },
+    build: {
+      // One first-screen stylesheet. The ?url tour stylesheet stays its own asset.
+      cssCodeSplit: false,
+      assetsInlineLimit: (filePath) => (filePath.includes('ComfyBlock') || filePath.includes('Hero') ? false : undefined),
+    },
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
     resolve: {
       alias: {
