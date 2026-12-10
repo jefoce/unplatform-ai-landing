@@ -60,45 +60,26 @@ summary {
   stroke: var(--liquid-rim, var(--color-line-strong));
 }
 
-/* Bottom-right bloom that sweeps from the button corner into the field glass. */
+/* Opaque prompt fill: the same layers as the field, so the silhouette meets it. */
 @utility liquid-blend {
-  background: conic-gradient(
-    from var(--ring-angle),
-    transparent 200deg,
-    var(--liquid-tone, var(--color-fg-3)) 250deg,
-    transparent 300deg
-  );
-  -webkit-mask-image: radial-gradient(
-    120% 120% at 100% 100%,
-    rgb(0 0 0) 0%,
-    rgb(0 0 0 / 0.55) 26%,
-    transparent 68%
-  );
-  mask-image: radial-gradient(
-    120% 120% at 100% 100%,
-    rgb(0 0 0) 0%,
-    rgb(0 0 0 / 0.55) 26%,
-    transparent 68%
-  );
-  opacity: 0.6;
-  transition: opacity 180ms ease;
-  filter: blur(6px);
+  background-color: var(--color-surface);
+  background-image: linear-gradient(var(--glass-control-tint), var(--glass-control-tint)), var(--glass-sheen);
 }
 
-[data-landmark='prompt-bar-body']:has([data-landmark='generate-action'] button:hover)
-  [data-liquid-blend] {
-  opacity: 0.85;
+/*
+ * Opaque prompt surfaces: the synced tint over the app surface colour, so the
+ * composite is alpha 1 on the step pages and the tour. The field drops its rim.
+ */
+.tour-prompt-surface {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--glass-sheen);
 }
 
-[data-landmark='prompt-bar-body']:has([data-landmark='generate-action'] button:active)
-  [data-liquid-blend] {
-  opacity: 1;
+.tour-prompt-control {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(var(--glass-control-tint), var(--glass-control-tint)), var(--glass-sheen);
 }
 
-[data-liquid-disabled] > .liquid-blend {
-  background: var(--color-disabled-surface);
-  animation: none;
-  opacity: 0.12;
-  filter: none;
-  transition: none;
+.tour-prompt-input {
+  box-shadow: none;
 }

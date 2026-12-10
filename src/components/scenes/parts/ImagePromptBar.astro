@@ -5,7 +5,7 @@
  * Sources: VideoGen/src/features/image-generator/ImagePromptBar.tsx,
  * GenerateImagePromptBar.tsx, ImagePromptControls.tsx, LiquidGenerate.tsx,
  * ImageOptionsRow.tsx, ImageCountStepper.tsx, ui/Chip.tsx,
- * generator/generate/GenerateButton.tsx.
+ * generator/generate/GenerateButton.tsx at d59e58a9.
  */
 import {
   ChevronRight,
@@ -16,7 +16,6 @@ import {
   Paintbrush,
   Plus,
   Sparkles,
-  Square,
 } from 'lucide-react'
 import { IMAGE_COUNT_MAX } from '@/core/constants'
 import { cn } from '@/lib/cn'
@@ -30,7 +29,7 @@ import {
   tourMedia,
 } from '../../../data/flows/window'
 import type { SceneState } from '../shared'
-import { generateButton, ico, liquidFrame, promptMarkup } from '../render'
+import { generateButton, ico, promptMarkup, ratioIcon } from '../render'
 import { focusProps, usdFromLabel } from '../shared'
 import ImageRefs from './ImageRefs.astro'
 
@@ -56,21 +55,18 @@ const chipThumb = (token: string) => {
 }
 const promptHtml = state.hasPrompt ? promptMarkup(win.prompt, chipThumb) : imagePromptPlaceholder
 
-const BAR_CONTROL =
-  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-hover px-2.5 text-sm font-semibold whitespace-nowrap text-fg'
-const BAR_ICON =
-  'flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover text-fg-2'
 ---
 
-<div class="tour-image-bar">
-  <div class="tour-image-bar-shell">
+<div class="tour-image-bar" data-image-prompt-bar data-landmark="image-prompt-bar">
+  <div class="tour-image-bar-shell w-full max-w-220" data-landmark="prompt-bar-shell">
     <div
-      class="rounded-panel glass glass-solid p-1 shadow-prompt [--inset:0.25rem] [--r-outer:var(--radius-panel)]"
+      class="rounded-panel glass p-1 shadow-prompt [--inset:0.25rem] [--r-outer:var(--radius-panel)] tour-prompt-surface"
       data-landmark="prompt-bar-surface"
+      data-glass-refract
       data-src="features/image-generator/GenerateImagePromptBar.tsx:173"
     >
       <div
-        class="flex flex-col gap-3 concentric glass-control p-3"
+        class="flex flex-col gap-3 concentric glass-control p-3 tour-prompt-control"
         data-landmark="prompt-bar-body"
         data-src="features/image-generator/GenerateImagePromptBar.tsx:178"
         {...focusProps(step, 'prompt-bar')}
@@ -82,11 +78,39 @@ const BAR_ICON =
           data-landmark="prompt-controls"
           data-src="features/image-generator/ImagePromptControls.tsx:81"
         >
-          <Fragment set:html={liquidFrame(true)} />
+          <div
+            class="pointer-events-none absolute inset-0 -z-10"
+            aria-hidden
+            data-liquid-generate
+            data-src="features/image-generator/LiquidGenerate.tsx:190"
+          >
+            <svg
+              class="absolute overflow-visible"
+              data-liquid-shape
+              data-src="features/image-generator/LiquidGenerate.tsx:196"
+            >
+              <defs>
+                <linearGradient id="liquid-fill-gradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="transparent"></stop>
+                  <stop data-liquid-surface-end offset="0%" stop-color="transparent"></stop>
+                  <stop offset="100%" stop-color="transparent"></stop>
+                </linearGradient>
+              </defs>
+              <path class="liquid-fill" data-src="features/image-generator/LiquidGenerate.tsx:204"></path>
+              <path
+                class="liquid-rim"
+                fill="none"
+                stroke-width="1"
+                data-src="features/image-generator/LiquidGenerate.tsx:205"></path>
+            </svg>
+            <div class="absolute overflow-hidden">
+              <div data-liquid-blend class="absolute inset-0 liquid-blend"></div>
+            </div>
+          </div>
 
           <div
             data-image-prompt-input
-            class="relative concentric glass-control glass-solid px-3 py-1 [--concentric-min:0px] [--glass-control-rim:0_0_transparent] [--inset:1rem]"
+            class="relative concentric glass-control px-3 py-1 [--concentric-min:0px] [--glass-control-rim:0_0_transparent] [--inset:1rem] tour-prompt-control tour-prompt-input"
             data-landmark="prompt-input"
             data-src="features/image-generator/ImagePromptControls.tsx:83"
             {...focusProps(step, 'prompt')}
@@ -97,7 +121,7 @@ const BAR_ICON =
                 mapViewportUnits('block max-h-[20dvh] min-h-12 w-full overflow-y-auto py-2 text-sm/5 wrap-break-word whitespace-pre-wrap outline-none'),
                 state.hasPrompt ? 'text-fg' : 'text-fg-2',
               )}
-              data-src="features/image-generator/ImagePromptControls.tsx:94"
+              data-src="features/image-generator/ImagePromptControls.tsx:88"
               set:html={promptHtml}
             ></div>
           </div>
@@ -113,67 +137,116 @@ const BAR_ICON =
               data-landmark="image-controls"
               data-src="features/image-generator/ImagePromptControls.tsx:106"
             >
-              <span class={BAR_ICON} role="button" aria-label={imageMaskLabel} {...focusProps(step, 'mask')}>
+              <button
+                type="button"
+                class="flex size-8 shrink-0 items-center justify-center rounded-control glass-control text-sm text-fg-2 transition hover:bg-hover-strong hover:text-fg"
+                aria-label={imageMaskLabel}
+                data-mask-toggle
+                data-src="features/image-generator/ImagePromptAddButtons.tsx:45"
+                {...focusProps(step, 'mask')}
+              >
                 <Fragment set:html={ico(Paintbrush, 14)} />
-              </span>
-              <span
-                class={BAR_ICON}
-                role="button"
+              </button>
+              <button
+                type="button"
+                class="flex size-8 shrink-0 items-center justify-center rounded-control glass-control text-sm text-fg-2 transition hover:bg-hover-strong hover:text-fg"
                 aria-label={imageReferencesLabel}
+                data-add-reference
+                data-landmark="image-add-reference"
+                data-src="features/image-generator/ImagePromptAddButtons.tsx:64"
                 {...focusProps(step, 'add-references')}
               >
                 <Fragment set:html={ico(ImagePlus, 14)} />
-              </span>
-              <span
-                class={BAR_ICON}
-                role="button"
+              </button>
+              <button
+                type="button"
+                class="flex size-8 shrink-0 items-center justify-center rounded-control glass-control text-sm text-fg-2 transition hover:bg-hover-strong hover:text-fg disabled:pointer-events-none disabled:opacity-40"
                 aria-label={clearDraftLabel}
+                data-clear-draft
+                data-landmark="clear-draft"
+                data-src="features/generator/prompt/ClearDraftButton.tsx:58"
                 {...focusProps(step, 'clear')}
               >
                 <Fragment set:html={ico(Eraser, 14)} />
-              </span>
+              </button>
 
-              <span class="h-4 w-px shrink-0 bg-divider" aria-hidden="true"></span>
+              <span class="h-4 w-px shrink-0 bg-divider" aria-hidden="true" data-src="features/image-generator/ImagePromptControls.tsx:111"></span>
 
-              <span class={BAR_CONTROL} {...focusProps(step, 'model')}>
-                <span class="shrink-0 text-fg-2" data-src="features/image-generator/ImageCountStepper.tsx:45"><Fragment set:html={ico(Sparkles, 16)} /></span>
-                {win.model}
-                <span class="shrink-0 text-fg-2" data-src="features/image-generator/ImageCountStepper.tsx:45"><Fragment set:html={ico(ChevronRight, 12)} /></span>
-              </span>
+              <button
+                type="button"
+                class="inline-flex items-center h-8 rounded-control glass-control text-sm font-semibold gap-1.5 shrink-0 px-2.5 whitespace-nowrap hover:bg-hover-strong text-fg"
+                data-model-chip
+                data-demo-model-trigger="image"
+                data-landmark="image-model-chip"
+                data-src="features/generator/model/ModelPickerTrigger.tsx:48"
+                {...focusProps(step, 'model')}
+              >
+                <Fragment set:html={ico(Sparkles, 16, 'shrink-0 text-fg-2')} />
+                <span class="whitespace-nowrap">{win.model}</span>
+                <Fragment set:html={ico(ChevronRight, 12, 'shrink-0 text-fg-2')} />
+              </button>
 
-              <span class="flex shrink-0 items-center gap-1" {...focusProps(step, 'settings')}>
-                {aspect !== undefined && (
-                  <span class={BAR_CONTROL}>
-                    <span class="flex size-4 shrink-0 items-center justify-center text-fg-2">
-                      <Fragment set:html={ico(Square, 14)} />
-                    </span>
-                    {aspect}
+              {aspect !== undefined && (
+                <button
+                  type="button"
+                  class="inline-flex items-center h-8 rounded-control glass-control text-sm font-semibold gap-1.5 shrink-0 px-2.5 whitespace-nowrap hover:bg-hover-strong text-fg"
+                  aria-label={`Aspect: ${aspect}`}
+                  data-src="features/image-generator/options/ImageOptionsRow.tsx:113"
+                  {...focusProps(step, 'settings')}
+                >
+                  <span class="flex size-4 shrink-0 items-center justify-center">
+                    <Fragment set:html={ratioIcon(aspect, 14)} />
                   </span>
-                )}
-                {resolution !== undefined && (
-                  <span class={BAR_CONTROL}>
-                    <span class="flex size-4 shrink-0 items-center justify-center text-fg-2">
-                      <Fragment set:html={ico(Monitor, 14)} />
-                    </span>
-                    {resolution}
+                  {aspect}
+                </button>
+              )}
+              {resolution !== undefined && (
+                <button
+                  type="button"
+                  class="inline-flex items-center h-8 rounded-control glass-control text-sm font-semibold gap-1.5 shrink-0 px-2.5 whitespace-nowrap hover:bg-hover-strong text-fg"
+                  aria-label={`Resolution: ${resolution}`}
+                  data-src="features/image-generator/options/ImageOptionsRow.tsx:124"
+                >
+                  <span class="flex size-4 shrink-0 items-center justify-center">
+                    <Fragment set:html={ico(Monitor, 14)} />
                   </span>
-                )}
-              </span>
+                  {resolution}
+                </button>
+              )}
 
-              <span class={BAR_CONTROL} {...focusProps(step, 'count')}>
-                <span class={cn('flex size-6 items-center justify-center', count <= 1 && 'opacity-40')}>
+              <div
+                data-demo-image-count={count}
+                class="flex h-8 shrink-0 items-center gap-0 rounded-control glass-control p-0.5 text-sm font-semibold"
+                data-src="features/image-generator/ImageCountStepper.tsx:35"
+                {...focusProps(step, 'count')}
+              >
+                <button
+                  type="button"
+                  aria-label="Decrease image count"
+                  disabled={count <= 1}
+                  class="flex size-7 shrink-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-fg-2 transition hover:bg-hover-strong hover:text-fg active:bg-hover-strong disabled:pointer-events-none disabled:opacity-40"
+                  data-src="features/image-generator/ImageCountStepper.tsx:39"
+                >
                   <Fragment set:html={ico(Minus, 12)} />
-                </span>
-                <span class="w-8 text-center whitespace-nowrap tabular-nums">
-                  <span class="font-semibold text-fg">{count}</span>
-                  <span class="text-fg-2" data-src="features/image-generator/ImageCountStepper.tsx:45">/{IMAGE_COUNT_MAX}</span>
-                </span>
+                </button>
                 <span
-                  class={cn('flex size-6 items-center justify-center', count >= IMAGE_COUNT_MAX && 'opacity-40')}
+                  aria-live="polite"
+                  class="w-8 text-center whitespace-nowrap tabular-nums"
+                  data-src="features/image-generator/ImageCountStepper.tsx:49"
+                >
+                  <span class="font-semibold text-fg">{count}</span>
+                  <span class="text-fg-2">/{IMAGE_COUNT_MAX}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase image count"
+                  disabled={count >= IMAGE_COUNT_MAX}
+                  class="flex size-7 shrink-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-fg-2 transition hover:bg-hover-strong hover:text-fg active:bg-hover-strong disabled:pointer-events-none disabled:opacity-40"
+                  data-src="features/image-generator/ImageCountStepper.tsx:53"
                 >
                   <Fragment set:html={ico(Plus, 12)} />
-                </span>
-              </span>
+                </button>
+              </div>
             </div>
 
             <Fragment

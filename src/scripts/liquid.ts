@@ -51,16 +51,12 @@ function paintLiquid(paint: LiquidPaint): void {
     panelRadius: half(radiusOf(getComputedStyle(panel).borderTopLeftRadius)),
     buttonRadius: half(radiusOf(getComputedStyle(button).borderTopLeftRadius)),
   }
-  const isDisabled = button.matches(':disabled')
   const paths = shapePaths({ ...geometry, inset: RIM_INSET })
   const bounds = paths.bounds
   const left = half(geometry.panelLeft + bounds.left)
   const top = half(geometry.panelTop + bounds.top)
-  const tone = isDisabled ? 'var(--color-disabled-surface)' : 'var(--color-fg-3)'
-  const rimColor = isDisabled ? 'var(--color-line)' : 'var(--color-line-strong)'
 
-  frame.style.setProperty('--liquid-tone', tone)
-  frame.style.setProperty('--liquid-rim', rimColor)
+  frame.style.setProperty('--liquid-rim', 'var(--color-line-strong)')
 
   shape.style.left = `${String(left)}px`
   shape.style.top = `${String(top)}px`
@@ -81,7 +77,6 @@ function paintLiquid(paint: LiquidPaint): void {
   paint.blend.style.width = `${String(bounds.width)}px`
   paint.blend.style.height = `${String(bounds.height)}px`
   paint.blend.style.clipPath = `path("${paths.fill}")`
-  paint.blend.toggleAttribute('data-liquid-disabled', isDisabled)
 }
 
 function liquidPaintOf(frame: HTMLElement): LiquidPaint | null {

@@ -237,6 +237,24 @@
   backdrop-filter: none;
 }
 
+/*
+ * Opaque prompt surfaces: the synced tint over the app surface colour, so the
+ * composite is alpha 1 and matches the app. The field drops its rim.
+ */
+.tour-window .tour-prompt-surface {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--glass-sheen);
+}
+
+.tour-window .tour-prompt-control {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(var(--glass-control-tint), var(--glass-control-tint)), var(--glass-sheen);
+}
+
+.tour-window .tour-prompt-input {
+  box-shadow: none;
+}
+
 .tour-zoom {
   display: block;
   inline-size: 96px;
