@@ -618,10 +618,9 @@ section.releases {
   }
 }
 
-/* Phones drop the backdrop blur and keep the app's opaque glass fill. */
-@media (max-width: 899px), (hover: none) {
+/* Touch devices drop the backdrop blur. The app's glass fill stays. */
+@media (hover: none) and (pointer: coarse) {
   .footer-links {
-    background-color: var(--color-solid-overlay);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
