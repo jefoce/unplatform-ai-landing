@@ -72,7 +72,7 @@ Every one of the 40 class failures was a stale `data-src` line or a changed clas
 
 ## Source mirrors
 
-The 56 raw copies under `src/app-snapshot/sources/` were refreshed from the new pin. They feed `check:classes` and `check-source`, they are not rendered.
+The 59 raw copies under `src/app-snapshot/sources/` were refreshed or added from the new pin (3 selection mirrors are new for the selection toolbar item). They feed `check:classes` and `check-source`, they are not rendered.
 
 ```
 features/generator/frames/FrameSlot.tsx.txt

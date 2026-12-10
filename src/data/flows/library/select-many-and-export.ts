@@ -1,5 +1,5 @@
 // Source: VideoGen/src/features/history/selection/SelectionToolbar.tsx,
-// SelectionToolbarActions.tsx and selection-actions.ts.
+// SelectionToolbarActions.tsx, SelectionUpscaleAction.tsx and SelectionStack.tsx.
 import type { Flow } from '../types'
 import { withCrop } from '../window'
 
@@ -48,7 +48,7 @@ export const selectManyAndExport: Flow = {
     withCrop({
       id: 'read-toolbar',
       label: 'Read the toolbar',
-      caption: 'Read the toolbar. It counts the selected videos and offers Upscale, Remove BG and Download.',
+      caption: 'Read the toolbar. It counts the selected videos and offers Reference, Upscale and Download.',
       region: 'feed',
       screen: 'app',
       baseChange: 'selection',
