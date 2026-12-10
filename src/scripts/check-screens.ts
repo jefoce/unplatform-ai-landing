@@ -205,6 +205,7 @@ async function checkRingTargets(): Promise<void> {
       await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
       await wait(700)
       for (const step of list) {
+        if (step.target === '') continue // No focus target means no ring to probe.
         await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
         await wait(700)
         const hit = await page.evaluate<RingHit | null>(PROBE)

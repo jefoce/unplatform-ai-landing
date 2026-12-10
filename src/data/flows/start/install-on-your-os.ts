@@ -31,7 +31,6 @@ export const installOnYourOs: Flow = {
       region: 'window',
       screen: 'os',
       scene: 'os-install',
-      focus: 'install-window',
       window: { ...base, install: { platform: 'macos' } },
     }),
     withCrop({

@@ -181,6 +181,7 @@ async function main(): Promise<void> {
       await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
       await wait(700)
       for (const step of list) {
+        if (step.target === '') continue // No focus target means no ring to measure.
         await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
         await page.evaluate(SETTLE(step.step - 1))
         const box = await page.evaluate<Box | null>(MEASURE)

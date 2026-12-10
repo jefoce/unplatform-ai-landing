@@ -212,6 +212,15 @@ const MEASURE = (tolerance: number): Omit<Clip, 'width' | 'path'>[] => {
   return found
 }
 
+/*
+ * A step without a focus target has no ring, no camera frame and no clip to
+ * measure, so it is skipped before either probe runs.
+ */
+const HAS_TARGET = `(() => {
+  const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
+  return Boolean(slide && slide.querySelector('[data-focus-target]'))
+})()`
+
 async function main(): Promise<void> {
   const flows = await readFlows(PREVIEW)
   console.log(`flows: ${flows.length}, steps: ${flows.reduce((sum, flow) => sum + flow.steps, 0)}`)
@@ -230,6 +239,8 @@ async function main(): Promise<void> {
         for (let step = 1; step <= flow.steps; step++) {
           const path = `${flow.topic}/${flow.flow}/${step}`
           await page.goto(`${PREVIEW}/?w=${width}#${path}`, width, HEIGHT)
+          const hasTarget = await page.evaluate<boolean>(HAS_TARGET)
+          if (!hasTarget) continue
           const rows = await page.evaluate<Omit<Clip, 'width' | 'path'>[]>(
             `(${MEASURE.toString()})(${TOLERANCE})`,
           )
