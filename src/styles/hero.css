@@ -174,18 +174,17 @@ html::-webkit-scrollbar-thumb:hover {
 .card-link-stars {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.2rem;
   margin-inline-start: 0.3rem;
+  /* Reserve icon + gap + a "9.9k" count, so a live update cannot move the nav.
+     The spare room sits left of the star, so the count hugs the label. */
+  min-inline-size: calc(14px + 0.2rem + 2.6em);
   text-transform: none;
 }
 
 .card-link-stars svg {
   display: block;
-}
-
-/* Reserve the count box so a live star update cannot move the nav. */
-.card-link-stars span {
-  min-inline-size: 2.6em;
 }
 
 /* App icon notch: a glass bubble straddling the card's top edge. Light rim,
