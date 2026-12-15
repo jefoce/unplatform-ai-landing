@@ -8,7 +8,6 @@ import type { ModelTier } from '../models/model-constants'
 import { builtinModelName } from '../models/model-names'
 import type { UpaiModel } from '../protocol/upai'
 import type { UpaiRestoreLabel, UpaiToolOption } from '../protocol/upai-tools'
-import type { ProviderKindId } from '../providers/types'
 
 export const TOOL_ROLES = [
   'upscale',
@@ -22,6 +21,9 @@ export const TOOL_ROLES = [
   'restore',
   'blur_background',
   'smooth_motion',
+  'depth_map',
+  'depth_map_video',
+  'restore_video',
 ] as const
 
 export type ToolRole = (typeof TOOL_ROLES)[number]
@@ -193,8 +195,6 @@ const LowMemoryBodySchema = z
   })
   .loose()
 
-export type LowMemoryBody = z.infer<typeof LowMemoryBodySchema>
-
 export const ToolErrorBodySchema = z.union([ModelMissingBodySchema, LowMemoryBodySchema])
 
 export type ToolErrorBody = z.infer<typeof ToolErrorBodySchema>
@@ -227,7 +227,7 @@ export class LowMemoryError extends Error {
     this.totalMb = totalMb
   }
 
-  get body(): LowMemoryBody {
+  get body(): z.infer<typeof LowMemoryBodySchema> {
     return {
       code: this.code,
       requiredMb: this.requiredMb,
@@ -318,6 +318,8 @@ const PROTOCOL_TOOL_ROLES: Record<string, ToolRole> = {
 const VIDEO_ROLE_OF: Partial<Record<ToolRole, ToolRole>> = {
   upscale: 'upscale_video',
   remove_background: 'remove_background_video',
+  depth_map: 'depth_map_video',
+  restore: 'restore_video',
 }
 
 /**
@@ -325,13 +327,6 @@ const VIDEO_ROLE_OF: Partial<Record<ToolRole, ToolRole>> = {
  */
 export function videoVariantOf(role: ToolRole): ToolRole | null {
   return VIDEO_ROLE_OF[role] ?? null
-}
-
-/**
- * Video role for an image role.
- */
-export function videoToolRole(role: ToolRole): ToolRole {
-  return videoVariantOf(role) ?? role
 }
 
 /**
@@ -391,12 +386,13 @@ export function isToolModel(model: UpaiModel): boolean {
 export interface ToolAvailabilityEntry {
   role: ToolRole
   engine: ToolEngine
-  provider: ProviderKindId | null
   endpointId: string | null
+  badge?: string | null
   modelId: string
   title: string
   kind: MediaKind
   maskMax: number
+  priceUsd: number | null
   tier: ModelTier | null
   installed: boolean
   minFreeMemoryMb: number | null
@@ -404,9 +400,5 @@ export interface ToolAvailabilityEntry {
   toolOptions: UpaiToolOption[]
   restore: UpaiRestoreLabel | null
   fps: number | null
-
-  /**
-   * Why a custom engine cannot run, when known.
-   */
   reason?: string | null
 }

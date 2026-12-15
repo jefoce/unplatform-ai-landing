@@ -7,23 +7,16 @@ import { cn } from '@/lib/cn'
 import { accentSurfaceClass } from '@/ui/accent-button'
 import { Tooltip } from '@/ui/Tooltip'
 
-import { buttonContent, priceHint } from './generate-button-content'
+import { buttonContent, isPriceBlocking, priceHint } from './generate-button-content'
 
 type GenerateButtonVariant = 'panel' | 'compact'
 
 /**
- * Tool verb shown on a prompt-field button.
- */
-interface ToolGenerateState {
-  label: string
-}
-
-/**
- * Demo hook kind and the optional tool run state.
+ * Demo hook kind and whether this button runs a tool.
  */
 interface DemoButtonState {
   kind?: 'video' | 'image'
-  tool?: ToolGenerateState
+  tool?: boolean
 }
 
 interface GenerateButtonProps {
@@ -35,10 +28,9 @@ interface GenerateButtonProps {
   disabled: boolean
   error?: string
   price: number | null
-  isPriceVisible?: boolean
   listPrice?: number | null
-  discount?: number
-  isApproximate?: boolean
+  isPriceVisible?: boolean
+  isPriceUnknown?: boolean
 }
 
 const WRAPPER_CLASSES: Record<GenerateButtonVariant, string> = {
@@ -48,12 +40,13 @@ const WRAPPER_CLASSES: Record<GenerateButtonVariant, string> = {
 
 const TOOL_WRAPPER_CLASSES: Record<GenerateButtonVariant, string> = {
   panel: 'flex w-full items-center gap-2',
-  compact: 'flex shrink-0 items-center gap-3',
+  compact: 'flex shrink-0 items-center gap-3 self-center',
 }
 
 const BUTTON_CLASSES: Record<GenerateButtonVariant, string> = {
-  panel: 'h-12 w-full gap-2 px-4 text-base font-semibold disabled:pointer-events-none',
-  compact: '-mt-6 h-12.5 min-w-8 gap-1.5 rounded-control px-2.5',
+  panel:
+    'h-12 w-full gap-2 rounded-control px-4 text-base font-semibold disabled:pointer-events-none',
+  compact: '-mt-6 h-12.5 min-w-8 gap-1.5 rounded-control px-2.5 text-xs',
 }
 
 const TOOL_BUTTON_CLASSES: Record<GenerateButtonVariant, string> = {
@@ -104,6 +97,7 @@ function toolBarPrimaryAttr(isTool: boolean): string | undefined {
 interface HintForToolParams {
   isPriceLoading: boolean
   price: number | null
+  isPriceUnknown: boolean
 }
 
 function hintForTool(isTool: boolean, params: HintForToolParams) {
@@ -142,36 +136,25 @@ function buttonClassOf(isTool: boolean, variant: GenerateButtonVariant): string 
   return TOOL_BUTTON_CLASSES[variant]
 }
 
-function toolLabel(tool: ToolGenerateState | undefined): string | undefined {
-  if (isNil(tool)) {
-    return undefined
-  }
-
-  return tool.label
-}
-
 interface ContentParams {
   buttonProps: GenerateButtonProps
   variant: GenerateButtonVariant
   isWorking: boolean
   isBlocked: boolean
   isPriceVisible: boolean
-  tool: ToolGenerateState | undefined
 }
 
 function contentOf(params: ContentParams) {
-  const { buttonProps, variant, isWorking, isBlocked, isPriceVisible, tool } = params
+  const { buttonProps, variant, isWorking, isBlocked, isPriceVisible } = params
 
   return buttonContent({
     isCompact: variant === 'compact',
     isBusy: isWorking,
     isBlocked,
     price: buttonProps.price,
-    isPriceVisible,
     listPrice: buttonProps.listPrice ?? null,
-    discount: buttonProps.discount ?? 0,
-    isApproximate: buttonProps.isApproximate ?? false,
-    label: toolLabel(tool),
+    isPriceVisible,
+    isPriceUnknown: buttonProps.isPriceUnknown ?? false,
   })
 }
 
@@ -191,6 +174,33 @@ function buttonDisabled(params: ButtonDisabledParams): boolean {
   return !isTool && isGenerating
 }
 
+interface ButtonBlockedParams {
+  isDisabled: boolean
+  isTool: boolean
+  isGenerating: boolean
+  isPriceLoading: boolean
+  price: number | null
+  isPriceUnknown: boolean
+}
+
+function isButtonBlocked(params: ButtonBlockedParams): boolean {
+  const { isDisabled, isTool, isGenerating, isPriceLoading, price, isPriceUnknown } = params
+
+  if (isDisabled) {
+    return true
+  }
+
+  if (isTool) {
+    return false
+  }
+
+  if (isGenerating) {
+    return true
+  }
+
+  return isPriceBlocking({ isPriceLoading, price, isPriceUnknown })
+}
+
 /**
  * Primary generate action with price, validation tooltip and in-flight spinner.
  */
@@ -203,16 +213,25 @@ export function GenerateButton(props: GenerateButtonProps) {
     disabled: isDisabled,
     error,
     price,
+    isPriceUnknown = false,
   } = props
 
-  const tool = demo?.tool
+  const isTool = demo?.tool === true
   const isPriceVisible = props.isPriceVisible !== false
-  const isTool = !isNil(tool)
   const toolBarPrimary = toolBarPrimaryAttr(isTool)
 
-  const hint = hintForTool(isTool, { isPriceLoading, price })
+  const hint = hintForTool(isTool, { isPriceLoading, price, isPriceUnknown })
   const isWorking = isGenerating || isPriceLoading
-  const isBlocked = isDisabled || (!isTool && isGenerating) || !isNil(hint)
+
+  const isBlocked = isButtonBlocked({
+    isDisabled,
+    isTool,
+    isGenerating,
+    isPriceLoading,
+    price,
+    isPriceUnknown,
+  })
+
   const errorId = useId()
   const hintId = useId()
   const surfaceClass = accentSurfaceClass(isBlocked)
@@ -228,11 +247,7 @@ export function GenerateButton(props: GenerateButtonProps) {
   }
 
   return (
-    <Tooltip
-      content={tooltipText({ isDisabled, error, hint })}
-      side="bottom"
-      canAvoidCollisions={false}
-    >
+    <Tooltip content={tooltipText({ isDisabled, error, hint })} side="top">
       <span className={wrapperClassOf(isTool, variant)} data-landmark="generate-action">
         <button
           type="button"
@@ -243,7 +258,7 @@ export function GenerateButton(props: GenerateButtonProps) {
           aria-busy={busyValue(isWorking)}
           aria-describedby={describedBy(describedIds)}
           className={cn(
-            'flex items-center justify-center rounded-control transition-transform duration-200',
+            'flex items-center justify-center transition-transform duration-200',
             BUTTON_CLASSES[variant],
             buttonClassOf(isTool, variant),
             surfaceClass,
@@ -255,7 +270,6 @@ export function GenerateButton(props: GenerateButtonProps) {
             isWorking,
             isBlocked,
             isPriceVisible,
-            tool,
           })}
         </button>
         {hintElement(error, errorId)}

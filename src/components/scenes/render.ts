@@ -224,9 +224,33 @@ export const viewTabs = historyViews.map((view) => {
 })
 
 export const settingsMarkup = (labels: string[]): string => {
-  return labels
+  const orderOf = (label: string): number => {
+    if (/^\d+s$/.test(label)) return 1
+    if (isAspect(label)) return 2
+    if (/Audio/.test(label)) return 3
+    return 0
+  }
+  const ordered = labels
+    .map((label, index) => ({ label, index }))
+    .toSorted((a, b) => {
+      return orderOf(a.label) - orderOf(b.label) || a.index - b.index
+    })
+    .map((entry) => entry.label)
+  return ordered
     .map((label) => {
-      return `<span data-text data-src="features/history/details/DetailsSettings.tsx:12" class="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-control bg-surface py-1.25 pl-1.5 pr-2.5 text-xxs font-semibold text-fg">${settingIconMarkup(label, 14, 'text-fg-2')}${label}</span>`
+      const icon = settingIconMarkup(label, 14, 'text-fg-2')
+      const classes =
+        'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-control bg-surface px-2.5 text-xxs/6 font-semibold text-fg'
+      if (isAspect(label)) {
+        return `<span data-text data-src="features/history/details/DetailsSettings.tsx:81" class="${classes}">${icon}${label}</span>`
+      }
+      if (/^\d+s$/.test(label)) {
+        return `<span data-text data-src="features/history/details/DetailsSettings.tsx:77" class="${classes}">${icon}${label}</span>`
+      }
+      if (/Audio/.test(label)) {
+        return `<span data-text data-src="features/history/details/DetailsSettings.tsx:85" class="${classes}">${icon}${label}</span>`
+      }
+      return `<span data-text data-src="features/history/details/DetailsSettings.tsx:69" class="${classes}">${icon}${label}</span>`
     })
     .join('')
 }
@@ -252,9 +276,7 @@ export const generateButton = (params: {
   isGenerating: boolean
   price: number | null
   listPrice: number | null
-  discount: number
   variant?: 'panel' | 'compact'
-  isApproximate?: boolean
   focus?: string
 }): string => {
   const html = markText(
@@ -266,8 +288,6 @@ export const generateButton = (params: {
         disabled: false,
         price: params.price,
         listPrice: params.listPrice,
-        discount: params.discount,
-        isApproximate: params.isApproximate,
         onGenerate: () => {},
       }),
     ),
@@ -281,12 +301,12 @@ export const generateButton = (params: {
 /**
  * The tool run action, at the same panel size as the generate button.
  */
-export const toolActionButton = (label: string, focus?: string): string => {
+export const toolActionButton = (focus?: string): string => {
   const html = markText(
     renderToStaticMarkup(
       createElement(GenerateButton, {
         variant: 'panel',
-        demo: { kind: 'video', tool: { label } },
+        demo: { kind: 'video', tool: true },
         onGenerate: () => {},
         isGenerating: false,
         isPriceLoading: false,

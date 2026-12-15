@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { MASK_LIMIT } from '../constants'
 import type { ImagePreset } from '../presets/image/types'
 import { type RefSlot, renderPromptForApi } from '../prompt-tokens'
+import { GUIDE_FOOTER, GUIDE_HEADER } from './guide-text'
 import type { MaskTransport } from './transport'
 
 /**
@@ -144,11 +145,6 @@ function regionLine(params: RegionLineParams): string {
 
   return `Area ${String(region.index)}: ${body}`
 }
-
-const GUIDE_HEADER =
-  'Edit only the numbered areas marked in the guide image. Keep everything else unchanged.'
-
-const GUIDE_FOOTER = 'Do not draw the outlines or numbers.'
 
 export interface BuildMaskGuidePromptParams {
   preset: ImagePreset

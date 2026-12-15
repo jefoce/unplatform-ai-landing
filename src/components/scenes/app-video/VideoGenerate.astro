@@ -46,15 +46,15 @@ const modelRows = VIDEO_PRESETS.map((preset) => {
 <div class="relative mt-4 tour-focus" data-region="generate">
   <button
     type="button"
-    class="flex w-full items-center justify-between rounded-xl glass-control px-4 py-3 text-left hover:bg-hover-strong"
-    data-src="features/generator/model/ModelPickerTrigger.tsx:59"
+    class="flex w-full items-center justify-between rounded-control glass-control px-4 py-3 text-left hover:bg-hover-strong"
+    data-src="features/generator/model/ModelPickerTrigger.tsx:102"
     {...focus('model')}
   >
-    <span class="flex flex-col" data-src="features/generator/model/ModelPickerTrigger.tsx:61">
-      <span class="flex items-center gap-2 text-xs text-fg-2" data-src="features/generator/model/ModelPickerTrigger.tsx:62">
+    <span class="flex flex-col" data-src="features/generator/model/ModelPickerTrigger.tsx:108">
+      <span class="flex items-center gap-2 text-xs text-fg-2" data-src="features/generator/model/ModelPickerTrigger.tsx:109">
         {tool ? 'Tool' : modelLabel}
       </span>
-      <span class="flex items-center gap-1.5 text-sm font-medium" data-src="features/generator/model/ModelPickerTrigger.tsx:66">
+      <span class="flex items-center gap-1.5 text-sm font-medium" data-src="features/generator/model/ModelPickerTrigger.tsx:113">
         {modelTitle}
       </span>
     </span>
@@ -64,17 +64,17 @@ const modelRows = VIDEO_PRESETS.map((preset) => {
   {isToolPickerOpen && (
     <div
       class={mapViewportUnits('tour-popover-panel absolute left-full top-0 z-50 ml-3 flex max-h-[min(70vh,var(--radix-popover-content-available-height))] w-80 flex-col gap-1 rounded-popover border-0 p-2 text-fg shadow-float outline-none glass [--glass-tint:var(--color-solid-overlay)]')}
-      data-src="features/generator/model/ModelPickerContent.tsx:43"
+      data-src="features/generator/model/ModelPickerContent.tsx:134"
       data-render="features/generator/model/ModelPickerContent.tsx#ModelPickerContent"
       {...focus('tool-picker')}
     >
-      <div class="relative shrink-0" data-src="features/generator/model/ModelPickerContent.tsx:47">
+      <div class="relative shrink-0" data-src="features/generator/model/ModelPickerContent.tsx:146">
         <input
           type="text"
           placeholder="Search..."
           aria-label="Search models"
           class="h-9 w-full rounded-control border border-line glass-control px-3 pr-9 text-sm text-fg outline-none placeholder:text-fg-2 disabled:opacity-50 aria-invalid:border-danger/60"
-          data-src="features/generator/model/ModelPickerContent.tsx:48"
+          data-src="features/generator/model/ModelPickerContent.tsx:147"
         />
         <button
           type="button"
@@ -86,7 +86,7 @@ const modelRows = VIDEO_PRESETS.map((preset) => {
       </div>
       <div
         class="@container min-h-0 flex-1 space-y-1 overflow-y-auto"
-        data-src="features/generator/model/ModelPickerContent.tsx:58"
+        data-src="features/generator/model/ModelPickerContent.tsx:164"
       >
         <div class="space-y-1" data-src="features/generator/model/ModelGroupList.tsx:27">
           <p class="px-2 pt-1 text-xs font-semibold text-fg-2" data-src="features/generator/model/ModelGroupList.tsx:28">

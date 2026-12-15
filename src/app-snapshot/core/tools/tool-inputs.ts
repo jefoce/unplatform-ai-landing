@@ -5,6 +5,7 @@ import { MASK_FEATHER_MAX_PX, MASK_GROW_MAX_PX } from '../constants'
 import { ModelIdSchema } from '../models/model-schema'
 import { BlurFocusSchema, BlurStrengthSchema } from './blur-background'
 import { CleanUpEngineSchema } from './clean-up'
+import { DepthMapToolInputSchema } from './depth-map'
 import { RestoreKindSchema } from './restore'
 import { SmoothMotionModeSchema } from './smooth-motion'
 import type { ToolRole } from './tool-types'
@@ -130,6 +131,7 @@ export const ToolInputsSchema = z.union([
   RestoreToolInputSchema,
   BlurBackgroundToolInputSchema,
   SmoothMotionToolInputSchema,
+  DepthMapToolInputSchema,
 ])
 
 export type ToolInputs = z.infer<typeof ToolInputsSchema>
@@ -148,6 +150,9 @@ export const ToolInputSchemaByRole = {
   remove_background_video: RemoveBackgroundToolInputSchema,
   clean_up: CleanUpToolInputSchema,
   restore: RestoreToolInputSchema,
+  restore_video: RestoreToolInputSchema,
   blur_background: BlurBackgroundToolInputSchema,
   smooth_motion: SmoothMotionToolInputSchema,
+  depth_map: DepthMapToolInputSchema,
+  depth_map_video: DepthMapToolInputSchema,
 } satisfies Record<ToolRole, z.ZodType>

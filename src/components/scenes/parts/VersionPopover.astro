@@ -43,7 +43,7 @@ const used = rows[0]
     <div
       class="relative w-56 shrink-0"
       style="height: 270px"
-      data-src="features/media-picker/references/ReferenceVersionColumn.tsx:40"
+          data-src="features/media-picker/references/ReferenceVersionColumn.tsx:41"
     >
       <div class="flex size-full flex-col gap-0.5 overflow-y-auto pr-0.5">
         {rows.map((row, index) => (
@@ -51,14 +51,14 @@ const used = rows[0]
             type="button"
             class={
               index === 0
-                ? 'flex w-full items-center gap-2 rounded-chip bg-hover p-1 text-left transition-colors hover:bg-hover'
-                : 'flex w-full items-center gap-2 rounded-chip p-1 text-left transition-colors hover:bg-hover'
+                ? 'flex w-full min-w-0 items-center gap-2 rounded-chip bg-hover px-1 py-1.5 text-left transition-colors hover:bg-hover'
+                : 'flex w-full min-w-0 items-center gap-2 rounded-chip px-1 py-1.5 text-left transition-colors hover:bg-hover'
             }
             data-src={index === 0 ? 'features/media-picker/references/ReferenceVersionRow.tsx:43' : undefined}
           >
             <span
               class="relative size-8 shrink-0 overflow-hidden rounded-chip bg-vignette-mid"
-              data-src="features/media-picker/references/ReferenceVersionRow.tsx:68"
+              data-src="features/media-picker/references/ReferenceVersionRow.tsx:81"
             >
               <img
                 src={media.src}
@@ -73,7 +73,7 @@ const used = rows[0]
               <span
                 class="truncate text-xs font-medium text-fg"
                 data-text
-                data-src="features/media-picker/references/ReferenceVersionRow.tsx:73"
+                data-src="features/media-picker/references/ReferenceVersionRow.tsx:86"
               >
                 {row.label}
               </span>

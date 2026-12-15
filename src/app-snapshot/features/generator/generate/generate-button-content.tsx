@@ -1,43 +1,34 @@
 import { isNil } from 'lodash-es'
 
-import { formatEstimate, formatUsd } from '@/core/pricing/format'
 import { progressView } from '@/core/progress'
-import { cn } from '@/lib/cn'
-import { Price } from '@/ui/Price'
+import { GenerateActionLabel } from '@/features/shared/GenerateActionLabel'
+import { GeneratePriceBlock } from '@/features/shared/GeneratePriceBlock'
 import { ProgressMark } from '@/ui/ProgressMark'
-
-interface PriceTextParams {
-  usd: number | null
-  isApproximate: boolean
-}
-
-function priceText(params: PriceTextParams): string | null {
-  const { usd, isApproximate } = params
-
-  if (isNil(usd)) {
-    return null
-  }
-
-  if (isApproximate) {
-    return formatEstimate(usd)
-  }
-
-  return formatUsd(usd)
-}
 
 interface PriceHintParams {
   isPriceLoading: boolean
   price: number | null
+  isPriceUnknown?: boolean
+}
+
+interface PriceBlockingParams {
+  isPriceLoading: boolean
+  price: number | null
+  isPriceUnknown: boolean
 }
 
 /**
  * Why the price is unknown, or null when the button can price the run.
  */
 export function priceHint(params: PriceHintParams): string | null {
-  const { isPriceLoading, price } = params
+  const { isPriceLoading, price, isPriceUnknown } = params
 
   if (isPriceLoading) {
     return 'Getting price'
+  }
+
+  if (isPriceUnknown === true) {
+    return 'Price unknown'
   }
 
   if (isNil(price)) {
@@ -48,46 +39,44 @@ export function priceHint(params: PriceHintParams): string | null {
 }
 
 /**
- * Tool verb, or the Generate label.
+ * True when a missing price stops the run.
+ * A mask run whose price is unknown stays allowed, the server prices it.
  */
-function actionText(label: string | undefined): string {
-  return label ?? 'Generate'
+export function isPriceBlocking(params: PriceBlockingParams): boolean {
+  const { isPriceLoading, price, isPriceUnknown } = params
+
+  if (isPriceLoading) {
+    return true
+  }
+
+  if (isNil(price)) {
+    return !isPriceUnknown
+  }
+
+  return false
 }
 
 interface PanelContentParams {
   isBusy: boolean
   isBlocked: boolean
   price: number | null
-  isPriceVisible: boolean
   listPrice: number | null
-  discount: number
-  isApproximate: boolean
-  label: string | undefined
+  isPriceVisible: boolean
+  isPriceUnknown?: boolean
 }
 
 /**
  * Full-width action for the generator panel.
  */
 function panelContent(params: PanelContentParams) {
-  const {
-    isBusy: isWorking,
-    isBlocked,
-    price,
-    isPriceVisible,
-    listPrice,
-    discount,
-    isApproximate,
-    label,
-  } = params
+  const { isBusy: isWorking, isBlocked, price, listPrice, isPriceVisible, isPriceUnknown } = params
 
   const tone = isBlocked ? 'disabled' : 'onAccent'
-  const isTool = !isNil(label)
-  const isPriceShown = !isTool && isPriceVisible && !isNil(price) && !isWorking
-  const format = isApproximate ? formatEstimate : formatUsd
+  const isPriceShown = isPriceVisible && (!isNil(price) || isPriceUnknown === true) && !isWorking
 
   return (
     <>
-      {actionText(label)}
+      <GenerateActionLabel isCompact={false} />
       {isWorking && (
         <ProgressMark
           view={progressView({ phase: 'running', progress: null })}
@@ -95,15 +84,7 @@ function panelContent(params: PanelContentParams) {
           spinnerTone={tone}
         />
       )}
-      {isPriceShown && (
-        <Price
-          current={price}
-          list={listPrice}
-          discount={discount}
-          format={format}
-          tone="onAccent"
-        />
-      )}
+      {isPriceShown && <GeneratePriceBlock price={price} listPrice={listPrice} isCompact={false} />}
     </>
   )
 }
@@ -112,26 +93,23 @@ interface CompactContentParams {
   isBusy: boolean
   isBlocked: boolean
   price: number | null
+  listPrice: number | null
   isPriceVisible: boolean
-  isApproximate: boolean
-  label: string | undefined
+  isPriceUnknown?: boolean
 }
 
 /**
  * Column action for the floating image prompt bar.
  */
 function compactContent(params: CompactContentParams) {
-  const { isBusy: isWorking, isBlocked, price, isPriceVisible, isApproximate, label } = params
+  const { isBusy: isWorking, isBlocked, price, listPrice, isPriceVisible, isPriceUnknown } = params
 
   const tone = isBlocked ? 'disabled' : 'onAccent'
-  const priceLabel = priceText({ usd: price, isApproximate })
-  const isTool = !isNil(label)
-  const isPriceShown = !isTool && isPriceVisible && !isNil(priceLabel) && !isWorking
+  const isPriceShown = isPriceVisible && (!isNil(price) || isPriceUnknown === true) && !isWorking
 
   return (
     <>
-      <span className={cn('flex items-center gap-1.5 text-xs font-bold', !isTool && 'uppercase')}>
-        {actionText(label)}
+      <GenerateActionLabel isCompact>
         {isWorking && (
           <ProgressMark
             view={progressView({ phase: 'running', progress: null })}
@@ -139,10 +117,8 @@ function compactContent(params: CompactContentParams) {
             spinnerTone={tone}
           />
         )}
-      </span>
-      {isPriceShown && (
-        <span className="text-xs font-medium whitespace-nowrap tabular-nums">{priceLabel}</span>
-      )}
+      </GenerateActionLabel>
+      {isPriceShown && <GeneratePriceBlock price={price} listPrice={listPrice} isCompact />}
     </>
   )
 }
@@ -152,34 +128,22 @@ interface ButtonContentParams {
   isBusy: boolean
   isBlocked: boolean
   price: number | null
-  isPriceVisible: boolean
   listPrice: number | null
-  discount: number
-  isApproximate: boolean
-  label: string | undefined
+  isPriceVisible: boolean
+  isPriceUnknown?: boolean
 }
 
 export function buttonContent(params: ButtonContentParams) {
-  const {
-    isCompact,
-    isBusy,
-    isBlocked,
-    price,
-    isPriceVisible,
-    listPrice,
-    discount,
-    isApproximate,
-    label,
-  } = params
+  const { isCompact, isBusy, isBlocked, price, listPrice, isPriceVisible, isPriceUnknown } = params
 
   if (isCompact) {
     return compactContent({
       isBusy,
       isBlocked,
       price,
+      listPrice,
       isPriceVisible,
-      isApproximate,
-      label,
+      isPriceUnknown,
     })
   }
 
@@ -187,10 +151,8 @@ export function buttonContent(params: ButtonContentParams) {
     isBusy,
     isBlocked,
     price,
-    isPriceVisible,
     listPrice,
-    discount,
-    isApproximate,
-    label,
+    isPriceVisible,
+    isPriceUnknown,
   })
 }

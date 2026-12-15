@@ -122,7 +122,7 @@ export const TOOL_CATALOG = {
     description: 'Repair and sharpen faces.',
     verb: 'Restore',
     media: 'image',
-    roles: ['restore'],
+    roles: ['restore', 'restore_video'],
   },
   blur_background: {
     label: 'Blur background',
@@ -137,6 +137,13 @@ export const TOOL_CATALOG = {
     verb: 'Smooth motion',
     media: 'video',
     roles: ['smooth_motion'],
+  },
+  depth_map: {
+    label: 'Depth map',
+    description: 'Turn the subject distance into a grayscale map.',
+    verb: 'Depth map',
+    media: 'image',
+    roles: ['depth_map', 'depth_map_video'],
   },
   mask: {
     label: 'Mask edit',

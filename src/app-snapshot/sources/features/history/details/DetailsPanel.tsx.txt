@@ -3,13 +3,9 @@
 import { isNil } from 'lodash-es'
 
 import type { ToolItemView } from '@/core/feed/grid-item'
-import { showPrice } from '@/core/pricing/visibility'
 import { canonicalizePrompt } from '@/core/prompt-tokens'
-import { recordSource } from '@/core/record-source'
 import type { GenerationRecord } from '@/core/schemas/generation-record'
-import type { ImageRecord } from '@/core/schemas/image-record'
 import { isGenerationActiveStatus } from '@/core/types'
-import { cn } from '@/lib/cn'
 import {
   type HistoryItem,
   type ImageGridItem,
@@ -18,11 +14,9 @@ import {
   recordSlots,
 } from '@/lib/feed/output-items'
 import { useNow } from '@/lib/use-now'
-import { EndpointBadge } from '@/ui/EndpointBadge'
-import { Tooltip } from '@/ui/Tooltip'
 
-import { type CostInfo, costInfo, imageCostInfo } from './details-info'
 import { DetailsActions } from './DetailsActions'
+import { DetailsPanelHeader } from './DetailsPanelHeader'
 import { DetailsPrompt } from './DetailsPrompt'
 import { DetailsSettings } from './DetailsSettings'
 import { DetailsSource } from './DetailsSource'
@@ -31,6 +25,11 @@ import { ImageSettings } from './ImageSettings'
 import { InputThumbs } from './InputThumbs'
 import { imageReferenceThumbItems, thumbItems } from './thumb-item'
 import { ToolDetails } from './ToolDetails'
+import {
+  maskDisplayItemOf,
+  shownImageItem,
+  useMaskVersionGeneration,
+} from './use-mask-version-generation'
 import { VersionList } from './VersionList'
 
 interface DetailsPanelProps {
@@ -57,56 +56,6 @@ function panelClasses(isCompact: boolean): string {
   }
 
   return `${PANEL_CLASSES} h-full min-h-0 pb-4`
-}
-
-interface PanelHeader {
-  badge: string | null
-  title: string
-  costText: string
-  costNote: string
-}
-
-function isLocalFree(record: GenerationRecord | ImageRecord, usd: number | null): boolean {
-  return !showPrice(recordSource(record), usd)
-}
-
-function costTextFor(record: GenerationRecord | ImageRecord, text: string): string {
-  const usd = record.cost.actualUsd ?? record.cost.estimatedUsd
-
-  if (isLocalFree(record, usd)) {
-    return ''
-  }
-
-  return text
-}
-
-/** Cost text and note for either kind, with the matching record shape. */
-function headerCost(item: HistoryItem): CostInfo {
-  if (isVideoItem(item)) {
-    return costInfo(item.source)
-  }
-
-  return imageCostInfo(item)
-}
-
-/**
- * Model, price and its note for either kind.
- * Local zero prices are hidden.
- */
-function panelHeader(item: HistoryItem): PanelHeader {
-  const source = recordSource(item.source)
-  const cost = headerCost(item)
-
-  if (!isNil(item.tool)) {
-    return { badge: null, title: item.tool.label, costText: cost.text, costNote: cost.note }
-  }
-
-  return {
-    badge: source.badge,
-    title: source.presetTitle,
-    costText: costTextFor(item.source, cost.text),
-    costNote: cost.note,
-  }
 }
 
 interface VideoBodyParams {
@@ -139,8 +88,8 @@ function videoBody(params: VideoBodyParams) {
           />
         )}
         {!isNil(tool) && <ToolDetails tool={tool} />}
-        <InputThumbs items={thumbItems(record)} />
-        <DetailsSettings record={record} />
+        {isNil(tool) && <InputThumbs items={thumbItems(record)} />}
+        {isNil(tool) && <DetailsSettings record={record} />}
       </div>
       <VersionList
         recordId={record.id}
@@ -166,10 +115,11 @@ function videoBody(params: VideoBodyParams) {
  * Prompt, supported settings and actions for one image output.
  */
 function imageBody(params: ImageBodyParams) {
-  const { item, isCompact } = params
-  const { tool } = item
-  const { counts, slots } = imageRecordSlots(item.source)
-  const plain = canonicalizePrompt(item.source.input.prompt, counts)
+  const { item, isCompact, displayItem = null } = params
+  const shown = shownImageItem(item, displayItem)
+  const { tool } = shown
+  const { counts, slots } = imageRecordSlots(shown.source)
+  const plain = canonicalizePrompt(shown.source.input.prompt, counts)
 
   return (
     <>
@@ -179,12 +129,12 @@ function imageBody(params: ImageBodyParams) {
             plain={plain}
             counts={counts}
             slots={slots}
-            snapshot={item.source.inputsSnapshot ?? {}}
+            snapshot={shown.source.inputsSnapshot ?? {}}
           />
         )}
         {!isNil(tool) && <ToolDetails tool={tool} />}
-        <InputThumbs items={imageReferenceThumbItems(item.source)} />
-        <ImageSettings item={item} />
+        {isNil(tool) && <InputThumbs items={imageReferenceThumbItems(shown.source)} />}
+        {isNil(tool) && <ImageSettings item={shown} />}
       </div>
       <VersionList
         recordId={item.recordId}
@@ -203,6 +153,7 @@ function imageBody(params: ImageBodyParams) {
 
 interface ImageBodyParams {
   item: ImageGridItem
+  displayItem?: ImageGridItem | null
   onDeleted?: () => void
   isCompact?: boolean
 }
@@ -211,6 +162,7 @@ interface BodyParams {
   item: HistoryItem
   isActive: boolean
   now: number
+  displayItem?: ImageGridItem | null
   onDeleted?: () => void
   isCompact?: boolean
 }
@@ -230,6 +182,7 @@ function body(params: BodyParams) {
 
   return imageBody({
     item: params.item,
+    displayItem: params.displayItem,
     onDeleted: params.onDeleted,
     isCompact: params.isCompact,
   })
@@ -243,32 +196,32 @@ export function DetailsPanel(props: DetailsPanelProps) {
   const isActive = isVideoItem(item) && isGenerationActiveStatus(item.source.status)
   const now = useNow(isActive)
   const { tool } = item
-  const header = panelHeader(item)
+
+  const maskView = useMaskVersionGeneration(
+    item.recordId,
+    !isVideoItem(item) && (!isNil(item.source.edits) || item.versionCount > 0),
+  )
+
+  const displayItem = maskDisplayItemOf(maskView)
 
   return (
     <div data-details-panel="" className={panelClasses(isCompact)}>
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-between gap-2',
-          hasTopRightInset && 'pr-10',
-        )}
-      >
-        <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-fg">
-          {!isNil(header.badge) && <EndpointBadge badge={header.badge} />}
-          {header.title}
-        </span>
-        {header.costText !== '' && (
-          <Tooltip content={header.costNote}>
-            <span className="inline-flex h-6 min-w-0 items-center truncate rounded-control border border-divider bg-transparent pr-2 pl-1.5 text-xxs font-semibold text-fg">
-              {header.costText}
-            </span>
-          </Tooltip>
-        )}
-      </div>
+      <DetailsPanelHeader
+        item={item}
+        displayItem={displayItem}
+        hasTopRightInset={hasTopRightInset}
+      />
 
       {isNil(tool) && <DetailsSource record={item.source} />}
 
-      {body({ item, isActive, now, onDeleted: props.onDeleted, isCompact })}
+      {body({
+        item,
+        isActive,
+        now,
+        displayItem,
+        onDeleted: props.onDeleted,
+        isCompact,
+      })}
     </div>
   )
 }

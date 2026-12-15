@@ -5,6 +5,7 @@ import type { KeyboardEvent } from 'react'
 import { Slider } from '@/ui/Slider'
 
 import { BlurFocusRow } from './blur-focus-row'
+import { useBlurPreviewStore } from './blur-preview-store'
 import { TOOL_PANEL_ROOMY_CLASSES, toolPanelClass, toolRunLabel } from './panel-layout'
 import { PanelToolOptions } from './panel-tool-options'
 import type { ToolPanelProps } from './panels/types'
@@ -18,8 +19,6 @@ import { ToolSourceRows } from './tool-source-rows'
  * Blur background strength row. The stage paints the preview behind the panel.
  */
 export function BlurPanel(props: ToolPanelProps) {
-  const { item, versionId } = props
-
   const {
     strength,
     setStrength,
@@ -34,14 +33,21 @@ export function BlurPanel(props: ToolPanelProps) {
     sources,
     isSourcesLoading,
     selectedKey,
+    priceUsd,
     handleSourceSelect,
     extraOptions,
     optionValues,
     handleOptionChange,
-  } = useBlurPanel({ item, versionId })
+  } = useBlurPanel(props)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     handleToolPanelKey({ event, onClose: props.onClose, onPrimary: handleRun })
+  }
+
+  const handleStrengthChange = (value: number) => {
+    // Blur shows the photo only, so a strength drag drops the focus dots.
+    useBlurPreviewStore.getState().hideDots()
+    setStrength(value)
   }
 
   const optionsKey = `${selectedKey ?? ''}|${strength}|${focus}|${isAutoFocus}|${JSON.stringify(optionValues)}`
@@ -71,7 +77,7 @@ export function BlurPanel(props: ToolPanelProps) {
           max={range.max}
           step={range.step}
           ariaLabel="Blur"
-          onValueChange={setStrength}
+          onValueChange={handleStrengthChange}
         />
 
         <BlurFocusRow
@@ -96,6 +102,7 @@ export function BlurPanel(props: ToolPanelProps) {
       <ToolPanelFooter
         primaryLabel={toolRunLabel({ ...props, label: 'Apply' })}
         isPrimaryDisabled={false}
+        priceUsd={priceUsd}
         optionsKey={optionsKey}
         onCancel={props.onClose}
         onPrimary={handleRun}

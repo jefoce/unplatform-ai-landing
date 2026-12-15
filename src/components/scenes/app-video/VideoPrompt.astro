@@ -33,11 +33,11 @@ const seedChip = iconChip(Dices, randomLabel)
 <div
   class="mt-4 min-h-40 concentric glass-control glass-solid"
   data-region="prompt"
-  data-src="features/generator/prompt/PromptField.tsx:168"
+  data-src="features/generator/prompt/PromptField.tsx:241"
   {...focus('prompt')}
 >
-  <div class="max-h-50 overflow-y-auto" data-src="features/generator/prompt/PromptField.tsx:169">
-    <div class="px-3 pt-3 text-sm/5 font-medium text-fg-2" data-src="features/generator/prompt/PromptField.tsx:170">
+  <div class="max-h-50 overflow-y-auto" data-src="features/generator/prompt/PromptField.tsx:242">
+    <div class="px-3 pt-3 text-sm/5 font-medium text-fg-2" data-src="features/generator/prompt/PromptField.tsx:243">
       {promptLabel}
     </div>
     <p
@@ -45,27 +45,27 @@ const seedChip = iconChip(Dices, randomLabel)
         'min-h-33 w-full p-3 text-sm/5 wrap-break-word whitespace-pre-wrap outline-none',
         state && !state.hasPrompt ? 'text-fg-2' : 'text-fg',
       )}
-      data-src="features/generator/prompt/PromptField.tsx:35"
+      data-src="features/generator/prompt/PromptField.tsx:42"
       set:html={promptHtml}
     ></p>
   </div>
   <div
     class="flex items-center gap-1 rounded-b-[inherit] px-3 pt-2 pb-3"
-    data-src="features/generator/prompt/PromptField.tsx:173"
+    data-src="features/generator/prompt/PromptField.tsx:246"
     {...focus('prompt-actions')}
   >
     <Fragment set:html={audioChip} />
     <Fragment set:html={seedChip} />
-    <div class="ml-auto flex min-w-0 items-center gap-1" data-src="features/generator/prompt/PromptField.tsx:179">
+    <div class="ml-auto flex min-w-0 items-center gap-1" data-src="features/generator/prompt/PromptField.tsx:252">
       <button
         type="button"
         aria-label="Clear prompt and inputs"
         class={cn(
           'flex',
           CONTROL_SQUARE_CLASSES.sm,
-          'shrink-0 items-center justify-center rounded-control text-fg-2 transition hover:bg-hover hover:text-fg',
+          'shrink-0 items-center justify-center rounded-control text-fg-2 transition hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40',
         )}
-        data-src="features/generator/prompt/ClearDraftButton.tsx:22"
+        data-src="features/generator/prompt/ClearDraftButton.tsx:60"
       >
         <Fragment set:html={ico(Eraser, 14)} />
       </button>

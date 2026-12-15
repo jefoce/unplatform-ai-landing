@@ -5,7 +5,7 @@ import { Download } from 'lucide-react'
 
 import { downloadLabel, downloadTargets, releasesUrl } from '../../../content/site'
 import type { FlowPanelToolState, FlowStep } from '../../../data/flows/types'
-import { discountLabel, listPrice, panelToolCopy, videoPreset, videoPrice } from '../../../data/flows/window'
+import { listPrice, videoPreset, videoPrice } from '../../../data/flows/window'
 import { focusProps, usdFromLabel } from '../shared'
 import { generateButton, ico, toolActionButton } from '../render'
 import type { PanelAction } from './types'
@@ -32,8 +32,6 @@ const resolution = settings.find((value) => /^\d+p$/.test(value)) ?? videoPreset
 const durationSeconds = Number(duration.replace('s', ''))
 const priceLabel = step?.window.price ?? videoPrice(durationSeconds, resolution)
 const listPriceLabel = step ? step.window.listPrice ?? null : listPrice
-const discountValue = listPriceLabel ? (step?.window.discount ?? discountLabel)?.replace(/[^0-9.]/g, '') : ''
-const discount = discountValue ? Number(discountValue) / 100 : 0
 const focus = (id: string) => step ? focusProps(step, id) : {}
 
 const button =
@@ -42,7 +40,6 @@ const button =
         isGenerating: step?.window.progress !== null && step?.window.progress !== undefined,
         price: usdFromLabel(priceLabel),
         listPrice: usdFromLabel(listPriceLabel),
-        discount,
       })
     : ''
 ---
@@ -51,7 +48,7 @@ const button =
   <span class="block w-full" data-src="features/generator/generate/GenerateButton.tsx:30" {...focus('generate')}>
     {
       tool ? (
-        <Fragment set:html={toolActionButton(panelToolCopy[tool.kind].verb, step?.focus === 'run' ? 'run' : undefined)} />
+        <Fragment set:html={toolActionButton(step?.focus === 'run' ? 'run' : undefined)} />
       ) : action === 'generate' ? (
         <Fragment set:html={button} />
       ) : (

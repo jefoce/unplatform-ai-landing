@@ -1,4 +1,4 @@
-import { isNil, isPlainObject } from 'lodash-es'
+import { isNil, isPlainObject, uniq } from 'lodash-es'
 import { z } from 'zod'
 
 export const MASK_AREA_SHAPES = ['rect', 'brush'] as const
@@ -22,6 +22,7 @@ export interface MaskArea {
   refId: string | null
   refVersionId: string | null
   createdAt: string
+  prompt?: string
 }
 
 export interface MaskDoc {
@@ -59,6 +60,7 @@ export const MaskAreaSchema = z
     refId: z.string().min(1).nullable(),
     refVersionId: z.string().min(1).nullable(),
     createdAt: z.string().min(1),
+    prompt: z.string().optional(),
   })
   .loose()
 
@@ -117,6 +119,32 @@ export function maskRefUsages(doc: MaskDoc): MaskRefUsage[] {
   return [...counts].map(([refId, count]) => {
     return { refId, count }
   })
+}
+
+export interface MaskUploadInput {
+  references?: readonly string[]
+  maskPrimaryImageId?: string | null
+  maskRefIds?: readonly string[]
+  maskDoc?: MaskDoc | null
+}
+
+/**
+ * Every upload id one image input carries, mask source and refs included.
+ */
+export function maskUploadIds(input: MaskUploadInput): string[] {
+  const ids = [...(input.references ?? []), ...(input.maskRefIds ?? [])]
+
+  if (!isNil(input.maskDoc)) {
+    for (const usage of maskRefUsages(input.maskDoc)) {
+      ids.push(usage.refId)
+    }
+  }
+
+  if (!isNil(input.maskPrimaryImageId)) {
+    ids.push(input.maskPrimaryImageId)
+  }
+
+  return uniq(ids)
 }
 
 /**

@@ -1,8 +1,10 @@
+import { isNil } from 'lodash-es'
 import { z } from 'zod'
 
 import { IMAGE_COUNT_MAX, MASK_LIMIT, SEED_MAX } from '../constants'
 import { isOneOf } from '../guards'
 import { MaskDocValueSchema } from '../mask/areas'
+import { MaskFrameSchema } from '../mask/frame'
 import { MaskRegionSchema } from '../mask/regions'
 import { MASK_TRANSPORTS } from '../mask/transport'
 import { IMAGE_BACKGROUNDS, IMAGE_COMPLEXITIES, IMAGE_QUALITIES } from '../presets/image/types'
@@ -99,10 +101,26 @@ export const ImageInputSchema = z.object({
   maskMode: ImageMaskModeSchema.optional(),
   maskSourceRecordId: z.string().nullable().optional(),
   maskDoc: MaskDocValueSchema.nullable().optional(),
+  maskFrame: MaskFrameSchema.optional(),
   seed: z.number().int().min(0).max(SEED_MAX).nullable(),
 })
 
 export type ImageGenerationInput = z.infer<typeof ImageInputSchema>
+
+/**
+ * Token usage a provider reports for one paid image call.
+ * Every field is optional so an older record still parses.
+ */
+const ImageCostUsageSchema = z.object({
+  generationId: z.string().nullish(),
+  inputTextTokens: z.number().int().nonnegative().nullish(),
+  inputImageTokens: z.number().int().nonnegative().nullish(),
+  outputImageTokens: z.number().int().nonnegative().nullish(),
+  reasoningTokens: z.number().int().nonnegative().nullish(),
+  reportedCostUsd: z.number().nullish(),
+})
+
+export type ImageCostUsage = z.infer<typeof ImageCostUsageSchema>
 
 const ImageCostSchema = z.object({
   currency: z.literal('USD'),
@@ -118,15 +136,52 @@ const ImageCostSchema = z.object({
    * True when an uncertain call may have reached the provider.
    */
   mayHaveBeenCharged: z.boolean().optional(),
+
+  /**
+   * Provider token usage, written when the actual cost finalizes.
+   */
+  usage: ImageCostUsageSchema.optional(),
 })
 
 export type ImageCost = z.infer<typeof ImageCostSchema>
 
-/** One image generation stored in `images/<uuid>.json`. */
+/**
+ * Numbers and debug files of one mask composite, kept for diagnosis.
+ */
+const MaskDebugSchema = z.object({
+  marginPx: z.number().int().nonnegative(),
+  grownPx: z.number().int().nonnegative(),
+  fallbacks: z.number().int().nonnegative(),
+  featherPx: z.number().int().nonnegative(),
+  regionFile: z.string().optional(),
+  alphaFile: z.string().optional(),
+})
+
+export type MaskDebug = z.infer<typeof MaskDebugSchema>
+
+/**
+ * Source record and version a mask run wrote its result into.
+ * The record stays for billing but never becomes a History card.
+ */
+const AttachedToSchema = z.object({
+  recordId: z.string().min(1),
+  versionId: z.string().min(1),
+})
+
+export type AttachedTo = z.infer<typeof AttachedToSchema>
+
+/**
+ * One image generation stored in `images/<uuid>.json`.
+ */
 export const ImageRecordSchema = z.object({
   id: z.uuid(),
   createdAt: z.string(),
   updatedAt: z.string(),
+
+  /**
+   * Latest activity time, kept in sync from the newest edit version.
+   */
+  activityAt: z.string().optional(),
   status: z.enum(IMAGE_RECORD_STATUSES),
   provider: z.enum(PROVIDER_KIND_IDS).default('openrouter'),
   source: RecordSourceSchema.optional(),
@@ -150,9 +205,19 @@ export const ImageRecordSchema = z.object({
   edits: EditsSummarySchema.optional(),
 
   /**
+   * Margin, growth and feather of the last mask composite, with its debug PNGs.
+   */
+  maskDebug: MaskDebugSchema.optional(),
+
+  /**
    * Source record id when this card was saved from one of its versions.
    */
   derivedFrom: z.string().optional(),
+
+  /**
+   * Set when a mask run wrote its result into another record's versions.
+   */
+  attachedTo: AttachedToSchema.optional(),
   origin: ToolOriginSchema.optional(),
   tool: ToolItemMetaSchema.optional(),
   cost: ImageCostSchema,
@@ -179,4 +244,12 @@ export function isImageActiveStatus(status: ImageRecordStatus): boolean {
  */
 export function isImageActive(record: ImageRecord): boolean {
   return isImageActiveStatus(record.status)
+}
+
+/**
+ * True when the record only feeds another record's versions.
+ * It never becomes a History card.
+ */
+export function isAttachedImage(record: ImageRecord): boolean {
+  return !isNil(record.attachedTo)
 }

@@ -27,9 +27,9 @@ const isAutoFocus = state.isAutoFocus === true
     class={`absolute top-16 right-3 z-20 w-72 space-y-3 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'blur-panel')}
   >
     <div class="space-y-1 px-2 pt-1" {...focusProps(step, 'strength')}>
-      <div class="flex items-center justify-between text-xs" data-src="features/tools/blur-panel.tsx:63">
-        <span data-text class="font-medium text-fg" data-src="features/tools/blur-panel.tsx:64">{blurCopy.strengthLabel}</span>
-        <span data-text class="text-fg-2 tabular-nums" data-src="features/tools/blur-focus-row.tsx:52">{state.strength}</span>
+      <div class="flex items-center justify-between text-xs" data-src="features/tools/blur-panel.tsx:69">
+        <span data-text class="font-medium text-fg" data-src="features/tools/blur-panel.tsx:70">{blurCopy.strengthLabel}</span>
+        <span data-text class="text-fg-2 tabular-nums" data-src="features/tools/blur-panel.tsx:71">{state.strength}</span>
       </div>
       <div class="relative flex h-8 w-full items-center">
         <span class="relative h-1 w-full overflow-hidden rounded-full bg-hover shadow-pill">
@@ -47,17 +47,17 @@ const isAutoFocus = state.isAutoFocus === true
       </div>
       <div
         class="space-y-2"
-        data-src="features/tools/blur-focus-row.tsx:48"
+        data-src="features/tools/blur-focus-row.tsx:65"
         {...focusProps(step, 'focus')}
       >
         <div class="flex items-center justify-between text-xs">
-          <span data-text class="font-medium text-fg" data-src="features/tools/blur-focus-row.tsx:50">Focus</span>
+          <span data-text class="font-medium text-fg" data-src="features/tools/blur-focus-row.tsx:67">Focus</span>
           <div class="flex items-center gap-2">
             <span
               data-text
               class="text-fg-2 tabular-nums"
               data-blur-focus-value
-              data-src="features/tools/blur-focus-row.tsx:52"
+              data-src="features/tools/blur-focus-row.tsx:69"
             >
               {isAutoFocus ? 'Auto' : String(focus)}
             </span>

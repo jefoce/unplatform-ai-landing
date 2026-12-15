@@ -95,7 +95,6 @@ export function GeneratorPanel() {
   const {
     price,
     listPrice,
-    discount,
     isLoading: isPriceLoading,
   } = usePanelPrice(
     draft.settingsValidation.ok && !draft.isSecretsFailed && !draft.provider.isEndpointChecking,
@@ -188,6 +187,7 @@ export function GeneratorPanel() {
           <VideoToolAction
             toolKind={toolKind}
             recordId={videoTool.recordId}
+            priceUsd={videoTool.priceUsd}
             isDisabled={videoTool.isDisabled}
             onRun={videoTool.run}
           />
@@ -231,10 +231,8 @@ export function GeneratorPanel() {
           disabled={!isReady}
           error={error}
           price={price}
-          isPriceVisible={isPriceVisible}
-          isApproximate
           listPrice={listPrice}
-          discount={discount}
+          isPriceVisible={isPriceVisible}
         />
       </div>
     </div>

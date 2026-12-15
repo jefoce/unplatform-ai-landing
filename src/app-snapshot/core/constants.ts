@@ -16,7 +16,7 @@ export const E2E_FAST_MARKER = '__UPAI_E2E_FAST_TIMINGS__'
 /**
  * True only when Next inlined both public e2e build flags.
  */
-const IS_INLINED_E2E =
+export const IS_INLINED_E2E =
   process.env.NEXT_PUBLIC_E2E_FAST === '1' && process.env.NEXT_PUBLIC_E2E_BUILD === '1'
 
 /**
@@ -146,11 +146,6 @@ export const MASK_FEATHER_MAX_PX = 32
 export const MASK_COMPOSITE_FEATHER_PX = 3
 
 /**
- * Smallest guide feather, alongside 1% of the short side.
- */
-export const MASK_GUIDE_FEATHER_MIN_PX = 4
-
-/**
  * Guide color match: Reinhard strength and the ring band outside an area.
  */
 export const MASK_COLOR_MATCH_STRENGTH = 0.7
@@ -187,6 +182,11 @@ export const MATTING_ALPHA_THRESHOLD = 0.5
  * Long side cap for a blur preview render in pixels.
  */
 export const BLUR_PREVIEW_MAX_SIDE_PX = 1024
+
+/**
+ * High Detail runs the depth model at this multiple of its standard input side.
+ */
+export const DEPTH_MAP_HIGH_INPUT_SCALE = 2
 
 /**
  * Side of the face restorer and colorizer crops in pixels.
@@ -343,9 +343,9 @@ export const UPDATE_CHECK_INTERVAL_MS = 43200000
 export const LOW_RES_MIN_PX = 300
 
 /**
- * Decode cap for every user image, a 16384 px square.
+ * User image decode cap and the largest output side the encoders store.
  */
-export const MAX_IMAGE_PIXELS = 268_435_456
+export const [MAX_IMAGE_PIXELS, ENCODER_MAX_SIDE_PX] = [268_435_456, 65_535]
 
 /**
  * Largest Clean up source. Its pixel cap is the product of both sides.
@@ -577,7 +577,9 @@ export const ENDPOINT_FAILURE_THRESHOLD = 2
 /** Consecutive failures before an endpoint with a running job is reported offline. */
 export const ENDPOINT_JOB_FAILURE_THRESHOLD = 3
 
-/** Cached server tests kept in memory, oldest insertion evicted first. */
+/**
+ * Cached server tests kept in memory, oldest insertion evicted first.
+ */
 export const ENDPOINT_TEST_CACHE_LIMIT = 32
 
 export const SUBMIT_GRACE_MS = fastTiming({ name: 'SUBMIT_GRACE', normal: 10_000, fast: 1_000 })

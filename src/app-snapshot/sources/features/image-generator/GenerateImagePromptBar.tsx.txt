@@ -139,6 +139,7 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
 
   const estimate = useImageEstimate(isSettingsValid && !provider.isEndpointChecking)
   const isPriceVisible = isPriceVisibleFor(entry, estimate.usd)
+  const priceHint = estimate.isLearned ? 'Based on your last run' : null
 
   const gate = useSubmitGate({
     isValid: !isBlocked,
@@ -146,6 +147,7 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
     isAtLimit,
     isPriceLoading: estimate.isLoading,
     price: estimate.usd,
+    isPriceUnknown: estimate.isPriceUnknown,
     limitMessage,
   })
 
@@ -176,7 +178,7 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
           data-glass-refract
         >
           <div
-            className="flex flex-col gap-3 concentric glass-control p-3"
+            className="@container flex flex-col gap-3 concentric glass-control p-3"
             data-landmark="prompt-bar-body"
           >
             <ImageReferences isUploadsLoading={isUploadsLoading} />
@@ -185,6 +187,7 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
               preset={preset}
               onSubmit={handleGenerate}
               warnings={warnings}
+              priceHint={priceHint}
               generate={
                 <GenerateButton
                   variant="compact"
@@ -195,8 +198,9 @@ export function GenerateImagePromptBar(props: GenerateImagePromptBarProps) {
                   disabled={isDisabled}
                   error={error}
                   price={estimate.usd}
+                  listPrice={estimate.listPrice}
                   isPriceVisible={isPriceVisible}
-                  isApproximate={estimate.isApproximate}
+                  isPriceUnknown={estimate.isPriceUnknown}
                 />
               }
             />

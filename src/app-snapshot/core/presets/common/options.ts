@@ -72,7 +72,9 @@ interface TokenPricingParams {
   inputImageUsd?: number
   inputTextUsd?: number
 
-  /** Used only when no per-context rules are given. */
+  /**
+   * Used only when no per-context rules are given.
+   */
   outputTokens?: number
   outputTokenRules?: readonly [TokenRule, ...TokenRule[]]
   referenceTokens: number
@@ -118,13 +120,16 @@ export const tokenPricing = (params: TokenPricingParams): PricingConfig => {
 interface ImagePricingParams {
   skuRules: readonly SkuRule[]
   fallback: Dict<number>
+  isMaskPriceUnknown?: boolean
 }
 
-/** Rate per output image. Variants select the resolution line. */
+/**
+ * Rate per output image. Variants select the resolution line.
+ */
 export const imagePricing = (params: ImagePricingParams): PricingConfig => {
-  const { skuRules, fallback } = params
+  const { skuRules, fallback, isMaskPriceUnknown } = params
 
-  return { formula: 'perImage', skuRules, fallback }
+  return { formula: 'perImage', skuRules, fallback, isMaskPriceUnknown }
 }
 
 /** Aspect ratios every Gemini model can accept, plus the two narrower lists. */
