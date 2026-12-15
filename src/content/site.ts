@@ -31,7 +31,7 @@ export type WordRow = readonly [left: string, right: string]
 export const wordFieldRows = [
   ['Open source', 'ComfyUI as models'],
   ['Remove background', 'Upscale 4x'],
-  ['GPT Image 2.x', 'Wan 3.x'],
+  ['GPT Image 2.x', 'Wan 3.0'],
   ['Your own key', 'Magic mask'],
   ['Seedance 2.x', 'Seedream 5'],
   ['Restore faces', 'All content as reference'],
@@ -254,12 +254,12 @@ export const faqItems: FaqItem[] = [
   {
     question: 'Where are my files?',
     answer:
-      'Everything is in the hidden .unplatform-ai folder in your home folder: videos, images, uploads and the cache. To back up or move to a new computer, copy the whole folder, then enter your keys again.',
+      'Everything is in the hidden .unplatform-ai folder in your home folder: videos, images, models, edits, masks, uploads, data, the cache and the runtime. To back up or move to a new computer, copy the whole folder, then enter your keys again.',
   },
   {
     question: 'Why does macOS warn me, and what do I run?',
     answer:
-      'The app has no paid code signing certificate yet, so macOS asks more than usual and every unsigned update counts as a new app. Run this in Terminal before the first launch. If macOS still blocks the app, press Open Anyway.',
+      'The app has no paid code signing certificate yet, so macOS asks more than usual and every unsigned update counts as a new app. Run this in Terminal before the first launch. If macOS still blocks it, use System Settings > Privacy & Security > Open Anyway.',
     command: macQuarantineCommand,
     link: { label: 'Open the macOS install step', href: '#start/install/3' },
   },
@@ -276,7 +276,7 @@ export const faqItems: FaqItem[] = [
   {
     question: 'Which tools run on my computer?',
     answer:
-      'Remove background, Upscale, Clean up, Restore, Blur background, Depth map, Smooth motion and Mask. They run on your computer and download their model on first use. Models are kept in ~/.unplatform-ai/models. Settings > Storage removes them.',
+      'Upscale, Remove background, Clean up, Restore, Blur background, Depth map, Smooth motion and Mask edit. They run on your computer and download their model on first use. Models are kept in ~/.unplatform-ai/models. Settings > Storage removes them.',
     table: toolFaqTable,
   },
   {

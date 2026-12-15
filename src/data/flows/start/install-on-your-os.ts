@@ -57,7 +57,7 @@ export const installOnYourOs: Flow = {
     withCrop({
       id: 'open-anyway',
       label: 'Open Anyway',
-      caption: 'If macOS still blocks it, press Open Anyway in Privacy and Security.',
+      caption: 'If macOS still blocks it, use System Settings > Privacy & Security > Open Anyway.',
       region: 'window',
       screen: 'os',
       scene: 'os-install',
@@ -67,7 +67,7 @@ export const installOnYourOs: Flow = {
     withCrop({
       id: 'windows',
       label: 'On Windows',
-      caption: 'Run the setup file. If Windows protected your PC, press More info then Run anyway.',
+      caption: 'Run the setup file. If Windows protected your PC, choose More info, then Run anyway.',
       region: 'window',
       screen: 'os',
       scene: 'os-install',
@@ -77,7 +77,7 @@ export const installOnYourOs: Flow = {
     withCrop({
       id: 'linux',
       label: 'On Linux',
-      caption: 'Use the .deb or .rpm package. The AppImage needs glibc 2.35 or newer.',
+      caption: 'Use the .deb or .rpm package. The AppImage is a portable fallback with older bundled libraries.',
       region: 'window',
       screen: 'os',
       scene: 'os-install',
