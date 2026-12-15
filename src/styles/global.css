@@ -60,12 +60,6 @@ summary {
   stroke: var(--liquid-rim, var(--color-line-strong));
 }
 
-/* Opaque prompt fill: the same layers as the field, so the silhouette meets it. */
-@utility liquid-blend {
-  background-color: var(--color-surface);
-  background-image: linear-gradient(var(--glass-control-tint), var(--glass-control-tint)), var(--glass-sheen);
-}
-
 /*
  * Opaque prompt surfaces: the synced tint over the app surface colour, so the
  * composite is alpha 1 on the step pages and the tour. The field drops its rim.

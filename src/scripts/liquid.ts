@@ -17,7 +17,6 @@ interface LiquidPaint {
   fill: SVGPathElement
   rim: SVGPathElement
   surfaceEnd: SVGStopElement
-  blend: HTMLElement
 }
 
 function paintLiquid(paint: LiquidPaint): void {
@@ -56,8 +55,6 @@ function paintLiquid(paint: LiquidPaint): void {
   const left = half(geometry.panelLeft + bounds.left)
   const top = half(geometry.panelTop + bounds.top)
 
-  frame.style.setProperty('--liquid-rim', 'var(--color-line-strong)')
-
   shape.style.left = `${String(left)}px`
   shape.style.top = `${String(top)}px`
   shape.style.width = `${String(bounds.width)}px`
@@ -71,12 +68,6 @@ function paintLiquid(paint: LiquidPaint): void {
   paint.fill.setAttribute('d', paths.fill)
   paint.rim.setAttribute('d', paths.fill)
   paint.surfaceEnd.setAttribute('offset', `${String(paths.surfaceEnd * 100)}%`)
-
-  paint.blend.style.left = `${String(left)}px`
-  paint.blend.style.top = `${String(top)}px`
-  paint.blend.style.width = `${String(bounds.width)}px`
-  paint.blend.style.height = `${String(bounds.height)}px`
-  paint.blend.style.clipPath = `path("${paths.fill}")`
 }
 
 function liquidPaintOf(frame: HTMLElement): LiquidPaint | null {
@@ -84,11 +75,10 @@ function liquidPaintOf(frame: HTMLElement): LiquidPaint | null {
   const fill = frame.querySelector<SVGPathElement>('path.liquid-fill')
   const rim = frame.querySelector<SVGPathElement>('path.liquid-rim')
   const surfaceEnd = frame.querySelectorAll<SVGStopElement>('linearGradient stop')[1]
-  const blend = frame.querySelector<HTMLElement>('div.absolute.overflow-hidden')
-  if (shape === null || fill === null || rim === null || surfaceEnd === undefined || blend === null) {
+  if (shape === null || fill === null || rim === null || surfaceEnd === undefined) {
     return null
   }
-  return { frame, shape, fill, rim, surfaceEnd, blend }
+  return { frame, shape, fill, rim, surfaceEnd }
 }
 
 const paints = new Map<HTMLElement, LiquidPaint>()
@@ -98,10 +88,15 @@ const watch = (frame: HTMLElement): void => {
   const paint = liquidPaintOf(frame)
   const container = frame.parentElement
   if (paint === null || container === null) return
+  const panel = container.querySelector<HTMLElement>(PANEL)
+  const button = container.querySelector<HTMLElement>(BUTTON)
   paints.set(frame, paint)
-  new ResizeObserver(() => {
+  frame.style.setProperty('--liquid-rim', 'var(--color-line-strong)')
+  const observer = new ResizeObserver(() => {
     paintLiquid(paint)
-  }).observe(container)
+  })
+  if (panel !== null) observer.observe(panel)
+  if (button !== null) observer.observe(button)
   paintLiquid(paint)
 }
 
