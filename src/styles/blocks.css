@@ -507,6 +507,16 @@ section.releases {
   text-wrap: pretty;
 }
 
+.footer-disclaimer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.footer-disclaimer a:hover {
+  color: var(--color-fg);
+}
+
 /* ComfyUI block: heading, two-line text and the app screenshot in a dark slot. */
 .comfy-text {
   max-width: 44rem;

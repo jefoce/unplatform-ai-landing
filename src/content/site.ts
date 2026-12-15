@@ -49,6 +49,9 @@ export const description =
   'Open-source desktop app for AI images and videos. Pay only the model price through your own OpenRouter key: no subscription, no markup, no tracking.'
 export const ogTitle = 'Unplatform AI · free from any platform'
 export const disclaimer = 'Not affiliated with any commercial AI video platform.'
+export const noticesLabel = 'Third-party notices'
+export const noticesUrl =
+  'https://github.com/jefoce/unplatform-ai-landing/blob/HEAD/THIRD_PARTY_NOTICES.md'
 
 export const repoSlug = 'jefoce/unplatform-ai'
 export const repoUrl = `https://github.com/${repoSlug}`

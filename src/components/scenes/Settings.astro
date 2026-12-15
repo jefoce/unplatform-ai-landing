@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 import { ACCENT_DISABLED_CLASSES } from '@/ui/accent-button'
 import type { FlowStep } from '../../data/flows/types'
 import { dialogSizes } from '../../data/flows/window'
+import { endpointBadge } from '../../lib/app-icons'
 import { ico } from './render'
 import { focusProps, focusRoot } from './shared'
 
@@ -110,12 +111,7 @@ if (!settings) {
               {settings.endpoints.map((endpoint) => (
                 <div data-endpoint-row class="rounded-xl border border-line">
                   <div class="flex items-center gap-3 px-3 py-2.5">
-                    <span
-                      data-text
-                      class="flex h-6 w-10 shrink-0 items-center justify-center rounded-md bg-hover font-mono text-xxs text-fg-2"
-                    >
-                      {endpoint.badge}
-                    </span>
+                    <Fragment set:html={endpointBadge(endpoint.badge)} />
                     <span class="min-w-0 flex-1 space-y-0.5">
                       <span class="flex items-center gap-2">
                         <span data-text class="truncate text-sm font-medium text-fg">

@@ -1,14 +1,23 @@
 ---
 import { MODEL_TITLES } from '../content/site'
+import { modelIcon } from '../lib/app-icons'
+
+const items = MODEL_TITLES.map((title) => {
+  return {
+    title,
+    icon: modelIcon({ modelId: '', title, size: 14, fallback: null, className: 'text-current' }),
+  }
+})
 ---
 
 <div class="model-strip" aria-hidden="true" data-pause-offscreen>
   <div class="model-strip-band">
     <div class="model-strip-track">
       <ul class="model-strip-list">
-        {[...MODEL_TITLES, ...MODEL_TITLES].map((title) => (
+        {[...items, ...items].map((item) => (
           <li class="model-strip-item">
-            {title}
+            <Fragment set:html={item.icon} />
+            {item.title}
             <span class="model-strip-dot"></span>
           </li>
         ))}

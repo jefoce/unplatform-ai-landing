@@ -4,6 +4,8 @@ import {
   disclaimer,
   footerLinks,
   license,
+  noticesLabel,
+  noticesUrl,
   projectLinksLabel,
 } from '../content/site'
 import { loadRelease } from '../lib/release'
@@ -24,6 +26,9 @@ const release = await loadRelease()
       ))}
     </nav>
 
-    <p class="footer-disclaimer">{disclaimer}</p>
+    <p class="footer-disclaimer">
+      {disclaimer}{' '}
+      <a href={noticesUrl} rel="noopener">{noticesLabel}</a>
+    </p>
   </div>
 </footer>
