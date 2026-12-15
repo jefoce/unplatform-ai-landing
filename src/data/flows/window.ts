@@ -680,6 +680,7 @@ export const maskCopy = {
     { label: 'Image 3', area: 'Unlinked' },
   ],
   versionLabel: 'V2 · Remove background',
+  editMask: 'Edit mask',
   footer: '2048 × 1152 px · editing V2 · Remove background',
   cancel: 'Cancel',
   export: 'Export mask',

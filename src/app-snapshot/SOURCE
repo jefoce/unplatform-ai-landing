@@ -2,7 +2,7 @@ repo: ../VideoGen
 branch: 0.6.0
 commit: 16879e4f03b64a5d005b3b4925accb20a631c988
 date: 2026-12-15T10:38:50+02:00
-files: 327
+files: 336
 readme: README.md
 
 src/app-snapshot/core/api/edits.ts
@@ -27,6 +27,7 @@ src/app-snapshot/core/guards.ts
 src/app-snapshot/core/mask/areas.ts
 src/app-snapshot/core/mask/frame.ts
 src/app-snapshot/core/mask/guide-text.ts
+src/app-snapshot/core/mask/prompt.ts
 src/app-snapshot/core/mask/regions.ts
 src/app-snapshot/core/mask/transport.ts
 src/app-snapshot/core/media/aspect.ts
@@ -147,6 +148,7 @@ src/app-snapshot/core/tools/blur-background.ts
 src/app-snapshot/core/tools/clean-up-preview.ts
 src/app-snapshot/core/tools/clean-up.ts
 src/app-snapshot/core/tools/depth-map.ts
+src/app-snapshot/core/tools/mask/masks.ts
 src/app-snapshot/core/tools/restore-gate.ts
 src/app-snapshot/core/tools/restore.ts
 src/app-snapshot/core/tools/smooth-motion.ts
@@ -174,6 +176,7 @@ src/app-snapshot/features/history/actions/card-action-styles.ts
 src/app-snapshot/features/history/actions/card-action.ts
 src/app-snapshot/features/history/details/EditStripMeta.tsx
 src/app-snapshot/features/history/details/EditStripOpenButton.tsx
+src/app-snapshot/features/history/details/EditStripRow.tsx
 src/app-snapshot/features/history/details/EditStripThumb.tsx
 src/app-snapshot/features/history/details/PromptSlot.tsx
 src/app-snapshot/features/history/details/VersionPrice.tsx
@@ -210,6 +213,7 @@ src/app-snapshot/features/shared/ModelIcon.tsx
 src/app-snapshot/features/shared/aspect-label.ts
 src/app-snapshot/features/shared/history-version-store.ts
 src/app-snapshot/features/shared/history-viewer-store.ts
+src/app-snapshot/features/shared/mask-regions-store.ts
 src/app-snapshot/features/tools/blur-focus-row.tsx
 src/app-snapshot/features/tools/blur-panel.tsx
 src/app-snapshot/features/tools/blur-preview-cache.ts
@@ -221,6 +225,10 @@ src/app-snapshot/features/tools/download-dialog-actions.tsx
 src/app-snapshot/features/tools/download-model-confirm-row.tsx
 src/app-snapshot/features/tools/download-model-row.tsx
 src/app-snapshot/features/tools/download-models-dialog.tsx
+src/app-snapshot/features/tools/mask/mask-area-geometry.ts
+src/app-snapshot/features/tools/mask/mask-area-model.ts
+src/app-snapshot/features/tools/mask/mask-area-pill.ts
+src/app-snapshot/features/tools/mask/mask-doc.ts
 src/app-snapshot/features/tools/model-option-list.tsx
 src/app-snapshot/features/tools/model-option-row.tsx
 src/app-snapshot/features/tools/model-option.tsx
@@ -308,6 +316,7 @@ src/app-snapshot/ui/Button.tsx
 src/app-snapshot/ui/Chip.tsx
 src/app-snapshot/ui/EndpointBadge.tsx
 src/app-snapshot/ui/IconButton.tsx
+src/app-snapshot/ui/MaskVersionEditButton.tsx
 src/app-snapshot/ui/MediaPlaceholder.tsx
 src/app-snapshot/ui/Modal.tsx
 src/app-snapshot/ui/Popover.tsx

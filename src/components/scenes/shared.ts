@@ -19,8 +19,8 @@ import { markText } from './render'
 
 const renderToStaticMarkup = (node: ReactNode): string => mapSceneHtml(renderReact(node))
 
-export type SceneButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger'
-export type SceneButtonSize = 'sm' | 'md' | 'icon'
+export type SceneButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'soft' | 'danger'
+export type SceneButtonSize = 'sm' | 'md' | 'footer' | 'icon'
 
 /**
  * Reads a formatted USD label back to the number the app button expects.

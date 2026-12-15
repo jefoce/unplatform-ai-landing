@@ -31,6 +31,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/core/mask/areas.ts` | `+29 -1` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/mask/frame.ts` | `+163 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/mask/guide-text.ts` | `+4 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
+| `src/core/mask/prompt.ts` | `+68 -8` | `parts/MaskAreaLayer.astro`, `src/data/flows/tools/magic-mask.ts` | Adapted | New at the pin, `MaskAreaLayer.astro` renders per-area text from its helpers for the mask flow. |
 | `src/core/mask/regions.ts` | `+1 -5` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/mask/transport.ts` | `+1 -1` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/media/aspect.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
@@ -151,6 +152,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/core/tools/clean-up-preview.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/core/tools/clean-up.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/core/tools/depth-map.ts` | `+26 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
+| `src/core/tools/mask/masks.ts` | `+0 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/core/tools/restore-gate.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/core/tools/restore.ts` | `+28 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/tools/smooth-motion-rules.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
@@ -208,7 +210,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/history/details/EditStripList.tsx` | `+12 -0` | `app-video/VideoDetails.astro` | Adapted | Strip list markup moves to line 98. `VideoDetails.astro` cites it. Mirror only. |
 | `src/features/history/details/EditStripMeta.tsx` | `+48 -25` | `app-video/VideoDetails.astro` | Adapted | Meta uses one baseline row with the size, price and duration spans. `VideoDetails.astro` follows. |
 | `src/features/history/details/EditStripOpenButton.tsx` | `+31 -5` | `app-video/VideoDetails.astro` | Adapted | Button adds container span and meta separation. `VideoDetails.astro` follows the new markup. |
-| `src/features/history/details/EditStripRow.tsx` | `+62 -14` | `app-video/VideoDetails.astro` | Adapted | Row line class moves to line 78. `VideoDetails.astro` cites it. Mirror only. |
+| `src/features/history/details/EditStripRow.tsx` | `+62 -14` | `app-video/VideoDetails.astro` | Adapted | Row line class moves to line 78. `VideoDetails.astro` cites it and `MaskVersionEditButton` renders the Edit mask action. |
 | `src/features/history/details/EditStripThumb.tsx` | `+2 -20` | `app-video/VideoDetails.astro` | Adapted | Thumb wrapper moves to line 34. `VideoDetails.astro` cites the new lines. |
 | `src/features/history/details/InputThumb.tsx` | `+0 -0` | `app-video/VideoDetails.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/history/details/InputThumbs.tsx` | `+1 -1` | `app-video/VideoDetails.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
@@ -327,6 +329,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/shared/aspect-label.ts` | `+28 -1` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/shared/history-version-store.ts` | `+21 -14` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/shared/history-viewer-store.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/features/shared/mask-regions-store.ts` | `+0 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/shared/references/ReferenceTileList.tsx` | `+0 -0` | `app-video/VideoReferences.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/studio/Studio.tsx` | `+2 -0` | `app-video/VideoGenerator.astro`, `app-video/VideoHistory.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/blur-focus-row.tsx` | `+28 -9` | `Blur.astro` | Adapted | Focus markup moves lines. `Blur.astro` cites it. Mirror only. |
@@ -347,17 +350,33 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/tools/download-models-dialog.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/mask/edit-stage.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/mask/mask-action-bar.tsx` | `+9 -1` | `CleanUp.astro`, `MaskEditor.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/mask/mask-area-brush.tsx` | `+36 -38` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, `MaskAreaLayer.astro` mirrors the brush area pill. Mirror only. |
+| `src/features/tools/mask/mask-area-controls.tsx` | `+113 -0` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, numbered pill and text field mirrored for the mask flow. Mirror only. |
+| `src/features/tools/mask/mask-area-geometry.ts` | `+22 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/mask/mask-area-hit.ts` | `+0 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/mask/mask-area-layer.tsx` | `+20 -22` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, `MaskAreaLayer.astro` mirrors the area overlay order. Mirror only. |
+| `src/features/tools/mask/mask-area-model.ts` | `+15 -4` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/mask/mask-area-pill.ts` | `+69 -0` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, pill positioning mirrored for the mask flow. Mirror only. |
+| `src/features/tools/mask/mask-area-popover.tsx` | `+0 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/mask/mask-area-rect-thumb.tsx` | `+26 -0` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, reference thumb inside a rect area mirrored for the mask flow. Mirror only. |
+| `src/features/tools/mask/mask-area-rect.tsx` | `+28 -33` | `parts/MaskAreaLayer.astro` | Adapted | New at the pin, rect area overlay mirrored for the mask flow. Mirror only. |
+| `src/features/tools/mask/mask-doc.ts` | `+27 -5` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/mask/mask-brush-controls.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-edit-actions.tsx` | `+0 -0` | `parts/MaskFooter.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-edit-body.tsx` | `+43 -7` | `MaskEditor.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-edit-footer.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/mask/mask-edit-stage.tsx` | `+2 -25` | `parts/MaskStage.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/mask/mask-editor-overlays.tsx` | `+49 -0` | `parts/MaskStage.astro` | Adapted | New at the pin, `MaskStage.astro` renders its area overlay. Mirror only. |
 | `src/features/tools/mask/mask-history-buttons.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/mask/mask-layer-reference.tsx` | `+50 -0` | `parts/MaskLayers.astro` | Adapted | New at the pin, `MaskLayers.astro` mirrors the reference thumb and unlink action. Mirror only. |
+| `src/features/tools/mask/mask-layer-swatch.tsx` | `+0 -0` | `parts/MaskLayers.astro` | Adapted | New at the pin, `MaskLayers.astro` mirrors the swatch canvas. Mirror only. |
 | `src/features/tools/mask/mask-layer-row.tsx` | `+8 -12` | `parts/MaskLayers.astro` | Adapted | Reference thumb moves to `MaskLayerReference`. `MaskLayers.astro` cites the new lines. Mirror only. |
 | `src/features/tools/mask/mask-layers-list.tsx` | `+2 -0` | `parts/MaskLayers.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/mask/mask-magic-outline.tsx` | `+0 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/mask/mask-refine-popover.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-tool-buttons.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-toolbar.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/mask/use-area-text.ts` | `+87 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/mask/use-mask-editor.ts` | `+49 -11` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/model-option-list.tsx` | `+3 -2` | `render.ts` | Adapted | Updated at the pin with the Built in and ComfyUI groups; `render.ts` renders the Upscale engine menu for Models download. |
 | `src/features/tools/model-option-row.tsx` | `+2 -0` | `render.ts` | Kept | Updated at the pin, rendered in the tool engine menu rows. Mirror only. |
@@ -458,6 +477,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/ui/DockedPanel.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/ui/EndpointBadge.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/ui/IconButton.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/ui/MaskVersionEditButton.tsx` | `+60 -0` | `parts/MaskVersionEditButton.astro`, `app-video/VideoDetails.astro` | Adapted | New at the pin, `VersionPopover.astro` and the mask version rows mirror its Edit mask action. Mirror only. |
 | `src/ui/MediaPlaceholder.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/ui/Modal.tsx` | `+0 -0` | `parts/PreviewShell.astro` | Kept | Unchanged since the old pin, rendered or cited at build, no landing edit needed. |
 | `src/ui/OptionPopover.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |

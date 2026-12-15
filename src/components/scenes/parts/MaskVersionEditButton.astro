@@ -1,0 +1,38 @@
+---
+/*
+ * Brush button on a Mask edit version row, from ui/MaskVersionEditButton.tsx
+ * at 16879e4f0. The label comes from the app mask version edit module.
+ */
+import { Paintbrush } from 'lucide-react'
+import { maskCopy } from '../../../data/flows/window'
+import type { FlowStep } from '../../../data/flows/types'
+import { ico } from '../render'
+import { buttonClass, focusProps } from '../shared'
+
+interface Props {
+  step?: FlowStep
+  focusId?: string
+  isUnavailable?: boolean
+}
+
+const { step, focusId, isUnavailable = false } = Astro.props
+const focusAttrs = step !== undefined && focusId !== undefined ? focusProps(step, focusId) : {}
+---
+
+<span
+  data-mask-edit-trigger
+  aria-disabled={isUnavailable ? 'true' : undefined}
+  class="inline-flex"
+  data-src="ui/MaskVersionEditButton.tsx:44"
+  {...focusAttrs}
+>
+  <button
+    type="button"
+    data-edit-slot=""
+    aria-label={maskCopy.editMask}
+    class={buttonClass('ghost', 'sm', 'size-7 shrink-0 px-0')}
+    disabled={isUnavailable}
+  >
+    <Fragment set:html={ico(Paintbrush, 14)} />
+  </button>
+</span>

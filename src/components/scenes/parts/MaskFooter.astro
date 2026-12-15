@@ -1,7 +1,8 @@
 ---
 /*
- * Mirrors src/features/tools/mask/mask-edit-footer.tsx and
- * mask-edit-actions.tsx in VideoGen at 24deb5a5.
+ * Mirrors src/features/tools/mask/mask-edit-footer.tsx,
+ * mask-edit-actions.tsx and features/shared/InlineErrorSlot.tsx in VideoGen at
+ * 16879e4f0.
  */
 import type { FlowStep } from '../../../data/flows/types'
 import { maskCopy } from '../../../data/flows/window'
@@ -15,16 +16,19 @@ interface Props {
 
 const { step, isDirty, isApplying } = Astro.props
 const isApplyDisabled = !isDirty || isApplying
+const MASK_CONTROL_CLASSES = 'h-[var(--control-md)]'
 ---
 
-<div class="flex items-center gap-3 px-1" {...focusProps(step, 'footer')} data-src="features/tools/mask/mask-edit-actions.tsx:29">
-  <p data-text class="text-xs text-fg-3">{maskCopy.footer}</p>
+<div class="flex items-center gap-3 px-1" data-mask-actions {...focusProps(step, 'footer')} data-src="features/tools/mask/mask-edit-actions.tsx:29">
+  <div data-tool-error-slot class="flex h-5 min-w-0 flex-1 items-center">
+    <span class="block min-w-0 truncate text-xs text-fg-3" data-text>{maskCopy.footer}</span>
+  </div>
   <div class="flex shrink-0 items-center gap-2" data-src="features/tools/mask/mask-edit-actions.tsx:34">
-    <button type="button" data-text class={buttonClass('ghost')}>{maskCopy.cancel}</button>
+    <button type="button" data-text class={buttonClass('soft', 'footer', MASK_CONTROL_CLASSES)}>{maskCopy.cancel}</button>
     <button
       type="button"
       data-text
-      class={buttonClass('outline', 'sm', !isDirty ? 'opacity-40' : '')}
+      class={buttonClass('soft', 'footer', `${MASK_CONTROL_CLASSES}${!isDirty ? ' opacity-40' : ''}`)}
       disabled={!isDirty}
     >
       {maskCopy.export}
@@ -32,7 +36,8 @@ const isApplyDisabled = !isDirty || isApplying
     <button
       type="button"
       data-text
-      class={buttonClass('primary', 'sm', isApplyDisabled ? 'opacity-40' : '')}
+      data-demo-apply="mask"
+      class={buttonClass('primary', 'footer', `${MASK_CONTROL_CLASSES}${isApplyDisabled ? ' opacity-40' : ''}`)}
       disabled={isApplyDisabled}
       {...focusProps(step, 'apply')}
     >

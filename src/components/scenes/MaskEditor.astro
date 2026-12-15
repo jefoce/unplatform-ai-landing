@@ -1,6 +1,6 @@
 ---
 /*
- * Mirrors src/features/tools/mask/mask-edit-body.tsx at 24deb5a5: the stage and
+ * Mirrors src/features/tools/mask/mask-edit-body.tsx at 16879e4f0: the stage and
  * action bar on the left, the embedded picker and layer list on the right, the
  * footer at the bottom.
  */
@@ -24,6 +24,7 @@ const media = step.result ?? tourMedia.snowboard
 const isDirty = state.isDirty === true
 const isApplying = state.isApplying === true
 const isHand = state.tool === 'hand'
+const areas = state.areas ?? [{ shape: 'brush' as const, rect: { x: 0.33, y: 0.35, w: 0.34, h: 0.4 } }]
 ---
 
 <div
@@ -37,9 +38,9 @@ const isHand = state.tool === 'hand'
     class={mapViewportUnits('tour-dialog relative z-50 m-auto flex h-[calc(100vh-48px)] max-h-275 w-[calc(100vw-48px)] max-w-450 flex-col overflow-hidden rounded-panel glass glass-solid p-3')}
   >
     <div class="flex size-full min-h-0 flex-col gap-2" data-mask-editor>
-    <div class="flex min-h-0 flex-1 gap-2" data-src="features/tools/mask/mask-edit-body.tsx:173">
-      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2" data-src="features/tools/mask/mask-edit-body.tsx:174">
-        <div class="min-h-0 flex-1" data-src="features/tools/mask/mask-edit-body.tsx:175">
+    <div class="flex min-h-0 flex-1 gap-2" data-src="features/tools/mask/mask-edit-body.tsx:208">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2" data-src="features/tools/mask/mask-edit-body.tsx:209">
+        <div class="min-h-0 flex-1" data-src="features/tools/mask/mask-edit-body.tsx:210">
           <MaskStage
             step={step}
             src={media.src}
@@ -48,28 +49,30 @@ const isHand = state.tool === 'hand'
             height={media.height}
             isDirty={isDirty}
             isHand={isHand}
+            areas={areas}
+            activeArea={state.activeArea}
           />
         </div>
         <div
           data-mask-bar
           class="flex w-full shrink-0 flex-wrap items-center justify-center gap-2"
-          data-src="features/tools/mask/mask-action-bar.tsx:17"
+          data-src="features/tools/mask/mask-action-bar.tsx:24"
           data-render="features/tools/mask/mask-action-bar.tsx#MaskActionBar"
         >
           <MaskToolbar step={step} tool={state.tool} mode="mask" />
         </div>
       </div>
 
-      <div class="flex min-h-0 w-90 shrink-0 flex-col gap-2" data-src="features/tools/mask/mask-edit-body.tsx:182">
+      <div class="flex min-h-0 w-90 shrink-0 flex-col gap-2" data-src="features/tools/mask/mask-edit-body.tsx:217">
         <div
           data-mask-picker
           class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-control border border-line bg-surface-2"
-          data-src="features/tools/mask/mask-edit-body.tsx:185"
+          data-src="features/tools/mask/mask-edit-body.tsx:220"
         >
           <MaskPicker step={step} />
         </div>
-        <MaskLayers step={step} />
-        <p data-mask-hint class="px-1 text-xs text-fg-3" data-src="features/tools/mask/mask-edit-body.tsx:203">
+        <MaskLayers step={step} areas={areas} activeArea={state.activeArea} />
+        <p data-mask-hint class="px-1 text-xs text-fg-3" data-src="features/tools/mask/mask-edit-body.tsx:239">
           Need at least one mask
         </p>
       </div>

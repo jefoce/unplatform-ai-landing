@@ -1,7 +1,11 @@
 /*
- * Source: VideoGen/src/features/tools/mask at 24deb5a5. The toolbar carries
- * Segment, Brush, Erase and Hand, the footer Apply, and the side panel refs.
+ * Source: VideoGen/src/features/tools/mask at 16879e4f0. Area pills carry the
+ * per-area text, a reference links to one area, Apply runs the mask edit, the
+ * version list keeps Mask edit with its Raw model output sub-version and the
+ * Edit mask action reopens the areas.
  */
+import { TOOL_CATALOG } from '@/core/tools/tool-catalog'
+import { formatEditVersionLabel, FULL_OUTPUT_LABEL } from '@/core/edits/edit-stack-types'
 import type { Flow } from '../types'
 import {
   imagePreset,
@@ -36,83 +40,79 @@ const base = {
   preview: { versions: [previewCopy.versions[0]], version: 1 },
 }
 
+const rectArea = { x: 0.12, y: 0.2, w: 0.42, h: 0.56 }
+const brushArea = { x: 0.72, y: 0.22, w: 0.2, h: 0.2 }
+
+const maskEditLabel = formatEditVersionLabel({ number: 2, tool: TOOL_CATALOG.mask.label })
+const rawOutputLabel = formatEditVersionLabel({ number: 3, tool: FULL_OUTPUT_LABEL })
+
+const versionRows = [
+  { id: 'version-1', label: previewCopy.versions[0], size: '2048×1152' },
+  { id: 'version-2', label: maskEditLabel, size: '2048×1152', isMaskEdit: true, isCurrent: true },
+  { id: 'version-3', label: rawOutputLabel, size: '2048×1152', isChild: true },
+]
+
 export const magicMask: Flow = {
   slug: 'mask',
   label: 'Mask',
   time: 'about 3 minutes',
-  verifiedAgainst: '24deb5a5',
+  verifiedAgainst: '16879e4f0',
   steps: [
     withCrop({
-      id: 'open-mask',
-      label: 'Open the mask tool',
+      id: 'area-pills',
+      label: 'Write area text',
       need: 'Built-in models',
-      caption: 'Press Mask in Tools. The mask editor opens on the image.',
+      caption: 'Each numbered area pill opens the text for that area.',
       region: 'window',
       screen: 'app',
       kind: 'image',
       scene: 'mask-editor',
-      focus: 'brush',
-      window: { ...base, mask: { tool: 'brush', width: 2048, height: 1152 } },
+      focus: 'area-pills',
+      window: {
+        ...base,
+        mask: {
+          tool: 'rectangle',
+          width: 2048,
+          height: 1152,
+          isDirty: true,
+          activeArea: 1,
+          areas: [
+            { shape: 'rect', rect: rectArea, isSelected: true, isTextOpen: true },
+            { shape: 'brush', rect: brushArea },
+          ],
+        },
+      },
     }),
     withCrop({
-      id: 'segment-tool',
-      label: 'Segment the subject',
+      id: 'area-reference',
+      label: 'Add a reference on an area',
       need: 'Built-in models',
-      caption: 'Pick Segment, then click the subject once.',
-      region: 'window',
-      screen: 'app',
-      kind: 'image',
-      scene: 'mask-editor',
-      focus: 'segment',
-      shortcut: 'S',
-      window: { ...base, mask: { tool: 'segment', width: 2048, height: 1152 } },
-    }),
-    withCrop({
-      id: 'hand-tool',
-      label: 'Pan with Hand',
-      need: 'Built-in models',
-      caption: 'Pick Hand to pan a large image without painting it.',
-      region: 'window',
-      screen: 'app',
-      kind: 'image',
-      scene: 'mask-editor',
-      focus: 'hand',
-      shortcut: 'H',
-      window: { ...base, mask: { tool: 'hand', width: 2048, height: 1152 } },
-    }),
-    withCrop({
-      id: 'link-ref',
-      label: 'Link a reference',
-      need: 'Built-in models',
-      caption: 'Drag a reference onto a region to point the next edit at it.',
+      caption: 'A reference on an area fills its text with the blend prompt.',
       region: 'window',
       screen: 'app',
       kind: 'image',
       scene: 'mask-editor',
       focus: 'refs',
-      window: { ...base, mask: { tool: 'brush', refs: true, width: 2048, height: 1152 } },
-    }),
-    withCrop({
-      id: 'paint-mask',
-      label: 'Paint the edges',
-      need: 'Built-in models',
-      caption: 'Paint the rest, then press Apply when the edges look right.',
-      region: 'window',
-      screen: 'app',
-      kind: 'image',
-      scene: 'mask-editor',
-      focus: 'brush',
-      shortcut: 'B',
       window: {
         ...base,
-        mask: { tool: 'brush', refs: true, isDirty: true, width: 2048, height: 1152 },
+        mask: {
+          tool: 'brush',
+          width: 2048,
+          height: 1152,
+          isDirty: true,
+          activeArea: 1,
+          areas: [
+            { shape: 'rect', rect: rectArea, hasRef: true, isSelected: true, isTextOpen: true },
+            { shape: 'brush', rect: brushArea, hasRef: true },
+          ],
+        },
       },
     }),
     withCrop({
       id: 'apply-mask',
       label: 'Apply the mask',
       need: 'Built-in models',
-      caption: 'Apply hands the mask to the prompt box Mask reference and closes the editor.',
+      caption: 'Apply sends the masked areas to the prompt box and closes the editor.',
       region: 'window',
       screen: 'app',
       kind: 'image',
@@ -123,28 +123,54 @@ export const magicMask: Flow = {
         ...base,
         mask: {
           tool: 'brush',
-          refs: true,
-          isDirty: true,
-          isApplying: true,
           width: 2048,
           height: 1152,
+          isDirty: true,
+          activeArea: 1,
+          areas: [
+            { shape: 'rect', rect: rectArea, hasRef: true, isSelected: true },
+            { shape: 'brush', rect: brushArea, hasRef: true },
+          ],
         },
       },
     }),
     withCrop({
-      id: 'see-row',
+      id: 'mask-edit-row',
       baseChange: 'versions',
-      label: 'See the versions',
+      label: 'See the Mask edit row',
       need: 'Built-in models',
-      caption: 'The history row lists both versions of the record.',
-      region: 'feed',
+      caption: 'The version list keeps Mask edit and its Raw model output sub-version.',
+      region: 'window',
       screen: 'app',
       kind: 'image',
-      scene: 'generator',
-      focus: 'card',
+      scene: 'preview',
+      focus: 'versions',
       window: {
         ...base,
-        preview: { versions: [previewCopy.versions[0], previewCopy.versions[1]], version: 2 },
+        preview: {
+          versions: versionRows.map((row) => row.label),
+          version: 2,
+          rows: versionRows,
+        },
+      },
+    }),
+    withCrop({
+      id: 'edit-mask',
+      label: 'Edit the mask again',
+      need: 'Built-in models',
+      caption: 'Press Edit mask on that version to reopen its areas.',
+      region: 'window',
+      screen: 'app',
+      kind: 'image',
+      scene: 'preview',
+      focus: 'edit-mask',
+      window: {
+        ...base,
+        preview: {
+          versions: versionRows.map((row) => row.label),
+          version: 2,
+          rows: versionRows,
+        },
       },
     }),
   ],

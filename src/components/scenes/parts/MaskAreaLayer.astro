@@ -1,0 +1,201 @@
+---
+/*
+ * Numbered mask areas over the stage, from mask-area-layer.tsx,
+ * mask-area-rect.tsx, mask-area-brush.tsx, mask-area-controls.tsx and
+ * mask-area-rect-thumb.tsx at 16879e4f0.
+ */
+import { Pencil } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { areaPromptLine, areaText } from '@/core/mask/prompt'
+import { MASK_AREA_PILL_CLASSES } from '@/features/tools/mask/mask-area-pill'
+import type { FlowMaskArea, FlowStep } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { ico } from '../render'
+import { focusProps } from '../shared'
+
+interface Props {
+  step: FlowStep
+  areas: FlowMaskArea[]
+  activeArea?: number
+}
+
+const { step, areas, activeArea } = Astro.props
+
+const pct = (value: number): string => `${String(value * 100)}%`
+
+const rectStyle = (area: FlowMaskArea): string => {
+  const { x, y, w, h } = area.rect
+  return `left: ${pct(x)}; top: ${pct(y)}; width: ${pct(w)}; height: ${pct(h)};`
+}
+
+const pillStyle = (area: FlowMaskArea): string => {
+  if (area.shape === 'rect') {
+    return 'left: 0%; top: 0%; transform: translate(-100%, -100%); padding-right: 8px; padding-bottom: 8px;'
+  }
+  const { x, y } = area.rect
+  return `left: ${pct(x)}; top: ${pct(y)}; transform: translate(-100%, -100%); padding-right: 8px; padding-bottom: 8px;`
+}
+
+const views = areas.map((area, index) => {
+  const number = index + 1
+  const refId = area.hasRef === true ? `area-ref-${String(number)}` : null
+  const params = { prompt: area.prompt ?? '', refId }
+  const text = areaText(params)
+  const line = areaPromptLine({
+    area: { number, rect: area.rect, refId },
+    transport: 'guide',
+    refs: area.hasRef === true ? [{ id: `area-ref-${String(number)}`, label: 'Image 2', versionId: null }] : [],
+    labelTemplate: '',
+    body: area.prompt ?? null,
+  })
+  const isCustom = text.isCustom
+  const title = isCustom ? text.value.split('\n')[0]?.trim() ?? '' : `Edit text for area ${String(number)}`
+  return { area, number, text, line, isCustom, title }
+})
+---
+
+<div
+  data-mask-area-layer
+  class="pointer-events-none absolute inset-0 z-10"
+  data-src="features/tools/mask/mask-area-layer.tsx:165"
+>
+  {
+    views.map(({ area, number, text, line, isCustom, title }, index) => {
+      const isSelected = activeArea === number || area.isSelected === true
+      const isRect = area.shape === 'rect'
+      const textClass = isCustom ? 'text-accent' : 'text-fg'
+      const textState = isCustom ? 'filled' : 'add'
+      const refMedia = tourMedia.cabin
+      return isRect ? (
+        <div
+          data-mask-area-rect
+          data-area-id={`area-${String(number)}`}
+          class={cn('pointer-events-none absolute', isSelected && 'z-10')}
+          style={rectStyle(area)}
+          data-src="features/tools/mask/mask-area-rect.tsx:84"
+        >
+          {area.hasRef === true && (
+            <div
+              class="pointer-events-none absolute inset-0 overflow-hidden border-[1.5px] border-accent bg-page-2/20"
+              data-src="features/tools/mask/mask-area-rect-thumb.tsx:13"
+            >
+              <img
+                src={refMedia.src}
+                alt={`Image ${String(number)}`}
+                draggable="false"
+                class="size-full object-contain"
+                data-src="features/tools/mask/mask-area-rect-thumb.tsx:17"
+              />
+            </div>
+          )}
+
+          <div
+            class={MASK_AREA_PILL_CLASSES}
+            style={pillStyle(area)}
+            data-drag-pill
+          >
+            <div
+              data-mask-area-controls
+              class={cn(
+                'pointer-events-auto flex items-center overflow-hidden rounded-control glass-control',
+                isSelected === true && 'ring-2 ring-fg/80',
+              )}
+              data-src="features/tools/mask/mask-area-controls.tsx:55"
+              {...(index === 0 ? focusProps(step, 'area-pills') : {})}
+            >
+              <button
+                type="button"
+                data-mask-area-number
+                aria-label={`Move area ${String(number)}`}
+                title={`Drag to move area ${String(number)}`}
+                class="flex size-5 cursor-move touch-none items-center justify-center text-xxs font-semibold text-fg"
+                data-src="features/tools/mask/mask-area-controls.tsx:70"
+              >
+                {number}
+              </button>
+              <button
+                type="button"
+                data-mask-area-text={textState}
+                aria-label={`Edit text for area ${String(number)}`}
+                title={title}
+                class={cn(
+                  'flex size-5 cursor-pointer items-center justify-center border-l border-line hover:bg-fg/10',
+                  textClass,
+                )}
+                data-src="features/tools/mask/mask-area-controls.tsx:84"
+              >
+                <Fragment set:html={ico(Pencil, 12)} />
+              </button>
+            </div>
+          </div>
+
+          {area.isTextOpen === true && (
+            <div
+              data-mask-area-text-popover
+              class="absolute z-50 w-64 max-w-100 min-w-40 rounded-popover border-0 p-2 text-fg shadow-float outline-none glass [--glass-tint:var(--color-solid-overlay)]"
+              style="left: 2.5rem; top: 0;"
+            >
+              <div class="space-y-2">
+                <textarea
+                  aria-label={`Text for area ${String(number)}`}
+                  placeholder={text.placeholder}
+                  class="min-h-16 w-full cursor-text resize-none rounded-control border border-line glass-control px-3 py-2 text-sm text-fg outline-none select-text placeholder:text-fg-2 disabled:opacity-50 aria-invalid:border-danger/60"
+                  data-mask-area-text-field
+                  data-mask-area-prompt-line={line}
+                >{text.value}</textarea>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+          data-mask-area-brush
+          data-area-id={`area-${String(number)}`}
+          class={cn(MASK_AREA_PILL_CLASSES, 'flex items-center gap-1')}
+          style={pillStyle(area)}
+          data-src="features/tools/mask/mask-area-brush.tsx:74"
+        >
+          <div class="flex items-center gap-1">
+            {area.hasRef === true && (
+              <img
+                src={refMedia.src}
+                alt={`Image ${String(number)}`}
+                draggable="false"
+                class="size-7 rounded-full border border-accent object-cover"
+              />
+            )}
+            <div
+              data-mask-area-controls
+              class={cn(
+                'pointer-events-auto flex items-center overflow-hidden rounded-control glass-control',
+                isSelected === true && 'ring-2 ring-fg/80',
+              )}
+            >
+              <button
+                type="button"
+                data-mask-area-number
+                aria-label={`Move area ${String(number)}`}
+                title={`Drag to move area ${String(number)}`}
+                class="flex size-5 cursor-move touch-none items-center justify-center text-xxs font-semibold text-fg"
+              >
+                {number}
+              </button>
+              <button
+                type="button"
+                data-mask-area-text={textState}
+                aria-label={`Edit text for area ${String(number)}`}
+                title={title}
+                class={cn(
+                  'flex size-5 cursor-pointer items-center justify-center border-l border-line hover:bg-fg/10',
+                  textClass,
+                )}
+              >
+                <Fragment set:html={ico(Pencil, 12)} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )
+    })
+  }
+</div>

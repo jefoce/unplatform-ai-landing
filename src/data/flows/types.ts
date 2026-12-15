@@ -226,6 +226,20 @@ export interface FlowHistory {
 }
 
 /**
+ * One structured version row when the scene shows edit stack details.
+ */
+export interface FlowPreviewVersionRow {
+  id?: string
+  label: string
+  size: string
+  isChild?: boolean
+  isMaskEdit?: boolean
+  isCover?: boolean
+  isCurrent?: boolean
+  price?: string
+}
+
+/**
  * Preview modal state shared by the preview, Tools menu and popover scenes.
  * Version rows are labelled from the app edit stack, one based.
  */
@@ -233,6 +247,7 @@ export interface FlowPreviewState {
   versions: string[]
   version?: number
   cover?: number
+  rows?: FlowPreviewVersionRow[]
 }
 
 /**
@@ -320,6 +335,18 @@ export interface FlowDownloadState {
 export type FlowMaskTool = 'segment' | 'brush' | 'circle' | 'rectangle' | 'erase' | 'hand'
 
 /**
+ * One mask area on the stage with its own text and optional reference.
+ */
+export interface FlowMaskArea {
+  shape?: 'rect' | 'brush'
+  rect: { x: number; y: number; w: number; h: number }
+  hasRef?: boolean
+  isSelected?: boolean
+  isTextOpen?: boolean
+  prompt?: string
+}
+
+/**
  * Mask editor state: active tool, open Refine popover and refs panel.
  */
 export interface FlowMaskState {
@@ -332,6 +359,8 @@ export interface FlowMaskState {
   width?: number
   height?: number
   versionLabel?: string
+  areas?: FlowMaskArea[]
+  activeArea?: number
 }
 
 /**
@@ -340,6 +369,7 @@ export interface FlowMaskState {
 export interface FlowVersionRow {
   label: string
   size: string
+  isMaskEdit?: boolean
 }
 
 /**

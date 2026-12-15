@@ -2,7 +2,7 @@
 /*
  * Mirrors src/features/tools/mask/mask-toolbar.tsx, mask-tool-buttons.tsx,
  * mask-brush-controls.tsx, mask-refine-popover.tsx and mask-history-buttons.tsx
- * in VideoGen at 24deb5a5.
+ * in VideoGen at 16879e4f0.
  */
 import { Circle, Contrast, Eraser, Hand, Paintbrush, Redo2, Scan, SlidersHorizontal, Square, Trash2, Undo2 } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -35,6 +35,7 @@ const tools = isMaskMode ? maskCopy.tools : maskCopy.tools.filter((entry) => ent
 ---
 
 <div
+  data-mask-toolbar
   class="flex w-full flex-col items-center gap-2"
   data-src="features/tools/mask/mask-toolbar.tsx:28"
   {...focusProps(step, 'toolbar')}

@@ -7,11 +7,12 @@
 import { Copy, Download, Heart, MoreHorizontal } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-import type { FlowStep } from '../../../data/flows/types'
+import type { FlowPreviewVersionRow, FlowStep } from '../../../data/flows/types'
 import { recordDate, recordDuration, tourMedia } from '../../../data/flows/window'
 import { asset } from '../../../lib/asset'
 import { ico, promptMarkup, refThumbMarkup, settingsMarkup } from '../render'
 import { focusProps } from '../shared'
+import MaskVersionEditButton from '../parts/MaskVersionEditButton.astro'
 
 interface Props {
   step?: FlowStep
@@ -20,6 +21,7 @@ interface Props {
   prompt: string
   settings: string[]
   versions?: string[]
+  versionRows?: FlowPreviewVersionRow[]
   favorite?: boolean
   showActions?: boolean
   topRightInset?: boolean
@@ -32,11 +34,12 @@ const {
   prompt,
   settings,
   versions = [],
+  versionRows,
   favorite = false,
   showActions = false,
   topRightInset = false,
 } = Astro.props
-const hasVersions = versions.length > 1
+const hasVersions = versionRows !== undefined ? versionRows.length > 1 : versions.length > 1
 const thumbIndexes = [0, 1] as const
 const promptHtml = promptMarkup(prompt, (token) => {
   if (!/Image/i.test(token)) return ''
@@ -136,7 +139,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
 
   {hasVersions && (
     <div
-      class="mt-3 flex shrink-0 flex-col border-t border-divider pt-2"
+      class="mt-3 flex min-h-0 grow basis-0 flex-col border-t border-divider pt-2"
       data-src="features/history/details/VersionList.tsx:244"
       {...(step ? focusProps(step, 'versions') : {})}
     >
@@ -158,65 +161,146 @@ const promptHtml = promptMarkup(prompt, (token) => {
           data-src="features/history/details/EditStripList.tsx:99"
           style="min-height: 82px; max-height: 82px"
         >
-          {versions.map((label, index) => (
-            <li
-              class={cn(
-                'group/row flex h-10 items-center gap-1.5 rounded-control px-2 py-1.5',
-                index === versions.length - 1 && 'bg-hover-strong',
-              )}
-              data-src="features/history/details/EditStripRow.tsx:78"
-            >
-              <button
-                type="button"
-                class="flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default"
-                data-src="features/history/details/EditStripOpenButton.tsx:68"
-              >
-                <span
-                  class="relative size-7 shrink-0 overflow-hidden rounded-chip"
-                  data-src="features/history/details/EditStripThumb.tsx:34"
+          {versionRows !== undefined
+            ? versionRows.map((row, index) => (
+                <li
+                  data-edit-version={row.id ?? `version-${String(index + 1)}`}
+                  data-edit-child={row.isChild === true ? 'true' : 'false'}
+                  data-edit-cover={row.isCover === true ? 'true' : 'false'}
+                  data-edit-current={row.isCurrent === true ? 'true' : 'false'}
+                  data-edit-status="completed"
+                  class={cn(
+                    'group/row flex h-10 items-center gap-1.5 rounded-control px-2 py-1.5',
+                    row.isCover === true && 'bg-hover',
+                    row.isCurrent === true && 'bg-hover-strong',
+                  )}
+                  data-src={index === 0 ? 'features/history/details/EditStripRow.tsx:78' : undefined}
                 >
-                  <img
-                    src={tourMedia.snowboard.src}
-                    width={tourMedia.snowboard.width}
-                    height={tourMedia.snowboard.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    class="relative z-10 size-full object-cover"
-                    data-src="features/history/details/EditStripThumb.tsx:23"
-                  />
-                </span>
-                <span
-                  aria-hidden
-                  class={cn('size-2 shrink-0 rounded-full', 'bg-fg-3')}
-                  data-src="features/history/details/EditStripOpenButton.tsx:79"
+                  <button
+                    type="button"
+                    data-version-open=""
+                    aria-label={`View ${row.label}`}
+                    class={cn(
+                      'flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default',
+                      row.isChild === true && 'pl-4',
+                    )}
+                    data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:68' : undefined}
+                  >
+                    {row.isChild === true && (
+                      <span aria-hidden data-edit-connector class="shrink-0 text-xxs text-fg-3">
+                        └
+                      </span>
+                    )}
+                    <span
+                      class="relative size-7 shrink-0 overflow-hidden rounded-chip"
+                      data-src={index === 0 ? 'features/history/details/EditStripThumb.tsx:34' : undefined}
+                    >
+                      <img
+                        src={tourMedia.snowboard.src}
+                        width={tourMedia.snowboard.width}
+                        height={tourMedia.snowboard.height}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        class="relative z-10 size-full object-cover"
+                        data-src={index === 0 ? 'features/history/details/EditStripThumb.tsx:23' : undefined}
+                      />
+                    </span>
+                    <span
+                      aria-hidden
+                      class={cn('size-2 shrink-0 rounded-full', 'bg-fg-3')}
+                      data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:79' : undefined}
+                    >
+                    </span>
+                    <span
+                      class="@container flex min-w-0 flex-1 flex-col"
+                      data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:80' : undefined}
+                    >
+                      <span
+                        class="flex min-w-0 items-baseline gap-1"
+                        data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:81' : undefined}
+                      >
+                        <span
+                          data-version-label
+                          class="truncate text-xs text-fg"
+                          data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:82' : undefined}
+                        >
+                          {row.label}
+                        </span>
+                      </span>
+                      <span
+                        data-version-size
+                        class="flex min-w-0 items-baseline overflow-hidden text-xxs text-fg-3 tabular-nums"
+                        data-src={index === 0 ? 'features/history/details/EditStripMeta.tsx:74' : undefined}
+                      >
+                        <span class="min-w-0 truncate">{row.size}</span>
+                      </span>
+                    </span>
+                  </button>
+                  {row.isMaskEdit === true && (
+                    <MaskVersionEditButton step={step} focusId="edit-mask" />
+                  )}
+                </li>
+              ))
+            : versions.map((label, index) => (
+                <li
+                  class={cn(
+                    'group/row flex h-10 items-center gap-1.5 rounded-control px-2 py-1.5',
+                    index === versions.length - 1 && 'bg-hover-strong',
+                  )}
+                  data-src="features/history/details/EditStripRow.tsx:78"
                 >
-                </span>
-                <span
-                  class="@container flex min-w-0 flex-1 flex-col"
-                  data-src="features/history/details/EditStripOpenButton.tsx:80"
-                >
-                  <span
-                    class="flex min-w-0 items-baseline gap-1"
-                    data-src="features/history/details/EditStripOpenButton.tsx:81"
+                  <button
+                    type="button"
+                    class="flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default"
+                    data-src="features/history/details/EditStripOpenButton.tsx:68"
                   >
                     <span
-                      class="truncate text-xs text-fg"
-                      data-src="features/history/details/EditStripOpenButton.tsx:82"
+                      class="relative size-7 shrink-0 overflow-hidden rounded-chip"
+                      data-src="features/history/details/EditStripThumb.tsx:34"
                     >
-                      {label}
+                      <img
+                        src={tourMedia.snowboard.src}
+                        width={tourMedia.snowboard.width}
+                        height={tourMedia.snowboard.height}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        class="relative z-10 size-full object-cover"
+                        data-src="features/history/details/EditStripThumb.tsx:23"
+                      />
                     </span>
-                  </span>
-                  <span
-                    class="flex min-w-0 items-baseline overflow-hidden text-xxs text-fg-3 tabular-nums"
-                    data-src="features/history/details/EditStripMeta.tsx:74"
-                  >
-                    {index === versions.length - 1 ? '1920×1080 · 5 s' : '1280×720 · 5 s'}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                    <span
+                      aria-hidden
+                      class={cn('size-2 shrink-0 rounded-full', 'bg-fg-3')}
+                      data-src="features/history/details/EditStripOpenButton.tsx:79"
+                    >
+                    </span>
+                    <span
+                      class="@container flex min-w-0 flex-1 flex-col"
+                      data-src="features/history/details/EditStripOpenButton.tsx:80"
+                    >
+                      <span
+                        class="flex min-w-0 items-baseline gap-1"
+                        data-src="features/history/details/EditStripOpenButton.tsx:81"
+                      >
+                        <span
+                          class="truncate text-xs text-fg"
+                          data-src="features/history/details/EditStripOpenButton.tsx:82"
+                        >
+                          {label}
+                        </span>
+                      </span>
+                      <span
+                        class="flex min-w-0 items-baseline overflow-hidden text-xxs text-fg-3 tabular-nums"
+                        data-src="features/history/details/EditStripMeta.tsx:74"
+                      >
+                        {index === versions.length - 1 ? '1920×1080 · 5 s' : '1280×720 · 5 s'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
         </ul>
       </div>
     </div>

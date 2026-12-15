@@ -1,11 +1,12 @@
 ---
 /*
- * Mask stage: the image with the drawn mask tint, from mask-edit-stage.tsx at
- * 24deb5a5.
+ * Mask stage: the image with the drawn mask tint and area pills, from
+ * mask-edit-stage.tsx at 16879e4f0.
  */
 import { cn } from '@/lib/cn'
-import type { FlowStep } from '../../../data/flows/types'
+import type { FlowMaskArea, FlowStep } from '../../../data/flows/types'
 import { focusProps } from '../shared'
+import MaskAreaLayer from './MaskAreaLayer.astro'
 
 interface Props {
   step: FlowStep
@@ -15,14 +16,17 @@ interface Props {
   height: number
   isDirty: boolean
   isHand: boolean
+  areas?: FlowMaskArea[]
+  activeArea?: number
 }
 
-const { step, src, alt, width, height, isDirty, isHand } = Astro.props
+const { step, src, alt, width, height, isDirty, isHand, areas = [], activeArea } = Astro.props
 ---
 
-<div class="relative flex size-full min-h-0" data-src="features/tools/mask/mask-edit-stage.tsx:50">
+<div class="relative flex size-full min-h-0" data-mask-stage data-src="features/tools/mask/mask-edit-stage.tsx:50">
   <div
     class="relative min-h-0 flex-1 overflow-hidden rounded-xl"
+    data-mask-image-box
     {...focusProps(step, 'stage')}
   >
     <img
@@ -38,6 +42,11 @@ const { step, src, alt, width, height, isDirty, isHand } = Astro.props
           aria-hidden="true"
           class="pointer-events-none absolute top-[58%] left-[52%] h-[55%] w-[34%] -translate-x-1/2 -translate-y-1/2 -rotate-6 rounded-[42%_58%_55%_45%/52%_48%_52%_48%] bg-[var(--mask-tint)] blur-[0.5px]"
         />
+      )
+    }
+    {
+      areas.length > 0 && (
+        <MaskAreaLayer step={step} areas={areas} activeArea={activeArea} />
       )
     }
   </div>

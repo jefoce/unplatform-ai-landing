@@ -1,43 +1,124 @@
 ---
 /*
- * Layer list under the embedded picker, from mask-layers-list.tsx at 24deb5a5.
+ * Layer list under the embedded picker, from mask-layers-list.tsx,
+ * mask-layer-row.tsx, mask-layer-swatch.tsx and mask-layer-reference.tsx at
+ * 16879e4f0.
  */
-import type { FlowStep } from '../../../data/flows/types'
-import { focusProps } from '../shared'
+import { Trash2, Unlink } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import type { FlowMaskArea, FlowStep } from '../../../data/flows/types'
+import { tourMedia } from '../../../data/flows/window'
+import { ico } from '../render'
+import { buttonClass, focusProps } from '../shared'
 
 interface Props {
   step: FlowStep
+  areas: FlowMaskArea[]
+  activeArea?: number
 }
 
-const { step } = Astro.props
+const { step, areas, activeArea } = Astro.props
+const ROW_CLASSES = 'flex h-10 shrink-0 items-center gap-2 rounded-chip px-1 text-left'
+const refMedia = tourMedia.cabin
 ---
 
 <div
   data-mask-layers
   data-mask-refs-area
   class="flex h-40 min-h-0 shrink-0 flex-col gap-1 rounded-control border border-line bg-surface-2 p-1"
-  data-src="features/tools/mask/mask-layers-list.tsx:40"
+  data-src="features/tools/mask/mask-layers-list.tsx:44"
   {...focusProps(step, 'refs')}
 >
   <button
     type="button"
     data-text
     data-mask-add-layer
-    class="self-start inline-flex h-6 items-center rounded-chip px-2 text-xxs font-medium text-fg hover:bg-hover"
+    class={buttonClass('ghost', 'sm', 'self-start')}
   >
     + Layer
   </button>
   <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-    <div
-      class="flex h-10 shrink-0 items-center gap-2 rounded-chip px-1 text-left bg-surface-2"
-      data-src="features/tools/mask/mask-layer-row.tsx:101"
-    >
-      <span
-        class="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-chip bg-surface-2"
-        data-src="features/tools/mask/mask-layer-row.tsx:103"
-      >
-      </span>
-      <span data-text class="truncate text-xs text-fg">Mask 1</span>
-    </div>
+    {
+      areas.map((area, index) => {
+        const number = index + 1
+        const isSelected = activeArea === number || area.isSelected === true
+        const hasRef = area.hasRef === true
+        const cite = index === 0
+        return (
+          <div
+            data-mask-layer-row
+            data-area-id={`area-${String(number)}`}
+            data-selected={isSelected ? 'true' : 'false'}
+            role="button"
+            tabindex="0"
+            class={cn(ROW_CLASSES, isSelected && 'bg-surface-2')}
+            data-src={cite ? 'features/tools/mask/mask-layer-row.tsx:101' : undefined}
+          >
+            <canvas
+              width="24"
+              height="24"
+              aria-hidden
+              data-mask-layer-swatch
+              class="size-6 shrink-0 rounded-chip bg-page"
+              data-src={cite ? 'features/tools/mask/mask-layer-swatch.tsx:98' : undefined}
+            >
+            </canvas>
+
+            {hasRef && (
+              <span
+                class="flex shrink-0 items-center gap-1"
+                data-src={cite ? 'features/tools/mask/mask-layer-reference.tsx:33' : undefined}
+              >
+                <span
+                  class="relative flex size-7 items-center justify-center overflow-hidden rounded-chip bg-surface-2"
+                  data-src={cite ? 'features/tools/mask/mask-layer-reference.tsx:34' : undefined}
+                >
+                  <img
+                    src={refMedia.src}
+                    alt=""
+                    class="size-7 object-cover"
+                    data-mask-layer-ref
+                    data-src={cite ? 'features/tools/mask/mask-layer-reference.tsx:36' : undefined}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Version 2, choose a reference version"
+                    class="absolute right-1 bottom-1 z-20 inline-flex h-5 items-center gap-1.5 rounded-chip bg-vignette px-1.5 text-xxs font-medium text-fg tabular-nums hover:bg-hover"
+                  >
+                    V2
+                  </button>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove reference from layer ${String(number)}`}
+                  title="Remove reference"
+                  class="flex size-7 shrink-0 items-center justify-center rounded-chip text-fg-3 hover:bg-hover-strong"
+                  data-src={cite ? 'features/tools/mask/mask-layer-reference.tsx:44' : undefined}
+                >
+                  <Fragment set:html={ico(Unlink, 13)} />
+                </button>
+              </span>
+            )}
+
+            <span
+              data-mask-layer-number
+              class="min-w-0 flex-1 truncate text-xs text-fg-2"
+              data-src={cite ? 'features/tools/mask/mask-layer-row.tsx:114' : undefined}
+            >
+              Layer {number}
+            </span>
+
+            <button
+              type="button"
+              aria-label={`Delete layer ${String(number)}`}
+              class="flex size-7 shrink-0 items-center justify-center rounded-chip text-fg-3 hover:bg-hover-strong"
+              data-src={cite ? 'features/tools/mask/mask-layer-row.tsx:122' : undefined}
+            >
+              <Fragment set:html={ico(Trash2, 14)} />
+            </button>
+          </div>
+        )
+      })
+    }
   </div>
 </div>
