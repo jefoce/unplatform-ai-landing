@@ -5,9 +5,8 @@
 // src/features/generator/options/ResolutionPopover.tsx.
 import { Activity, AudioLines, Check, ChevronRight, ImageUp, RefreshCw, Scissors, Sparkles } from 'lucide-react'
 
-import { VIDEO_PRESETS } from '@/core/presets'
 import type { FlowStep } from '../../../data/flows/types'
-import { modelLabel, panelToolCopy, videoPreset } from '../../../data/flows/window'
+import { liveVideoPresets, modelLabel, panelToolCopy, videoPreset } from '../../../data/flows/window'
 import { mapViewportUnits } from '../../../lib/app-viewport'
 import { focusProps } from '../shared'
 import type { SceneState } from '../shared'
@@ -33,7 +32,7 @@ const toolRows = [
   { kind: 'remove_background', icon: Scissors },
   { kind: 'smooth_motion', icon: Activity },
 ] as const
-const modelRows = VIDEO_PRESETS.map((preset) => {
+const modelRows = liveVideoPresets.map((preset) => {
   return {
     id: preset.id,
     title: preset.title,

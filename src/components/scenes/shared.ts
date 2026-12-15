@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup as renderReact } from 'react-dom/server'
-import { VIDEO_PRESETS } from '@/core/presets'
 import { RESOLUTIONS } from '@/core/presets/video/types'
 import { FilterChoice } from '@/features/history/filters/FilterChoice'
 import { Button } from '@/ui/Button'
@@ -8,6 +7,7 @@ import {
   discountLabel,
   imagePromptPlaceholder,
   listPrice,
+  liveVideoPresets,
   promptPlaceholder,
   recordSecond,
   tourMedia,
@@ -130,7 +130,7 @@ const MODE_OPTIONS = [
 
 const MODEL_OPTIONS = [
   { value: 'all', label: 'All' },
-  ...VIDEO_PRESETS.map((preset) => ({ value: preset.id, label: preset.title })),
+  ...liveVideoPresets.map((preset) => ({ value: preset.id, label: preset.title })),
 ]
 
 const RESOLUTION_OPTIONS = [

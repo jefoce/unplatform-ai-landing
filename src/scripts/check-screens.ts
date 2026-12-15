@@ -135,7 +135,7 @@ const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
 const WIDTH = 1440
 const HEIGHT = 900
 const IMAGE_PRESET_FILE =
-  'src/app-snapshot/core/presets/image/gemini/gemini-3.1-flash-image.ts'
+  'src/app-snapshot/core/presets/image/gemini/gemini-nano-banana-2.1.ts'
 const IMAGE_PRESET_TITLE =
   /title:\s*'([^']+)'/.exec(readFileSync(IMAGE_PRESET_FILE, 'utf8'))?.[1] ?? ''
 

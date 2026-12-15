@@ -4,8 +4,9 @@ import { MEDIA_KINDS, type MediaKind } from '@/core/media/media-types'
 import { BUILTIN_MODELS } from '@/core/models/builtin-models'
 import { getPreset, VIDEO_PRESETS } from '@/core/presets'
 import { primaryBinding } from '@/core/presets/common/bindings'
-import { findImagePreset, IMAGE_PRESETS } from '@/core/presets/image'
+import { DEFAULT_IMAGE_PRESET_ID, findImagePreset, IMAGE_PRESETS } from '@/core/presets/image'
 import type { ImagePreset } from '@/core/presets/image/types'
+import { followSuccessorId } from '@/core/presets/model-successors'
 import { formatUsd } from '@/core/pricing/format'
 import { imageQuoteContext, quoteWithFallback } from '@/core/pricing/quote'
 import { joinWords, plural } from '@/core/text'
@@ -334,12 +335,17 @@ export const generatorTabs = [
 export const videoPreset = getPreset('wan-3.0')
 
 /**
+ * Video presets without deprecated entries, as the app picker shows them.
+ */
+export const liveVideoPresets = VIDEO_PRESETS.filter((preset) => preset.deprecated !== true)
+
+/**
  * Preset titles the app picker still shows, image then video.
  * A newer version deprecates its predecessor, the same rule as ModelPicker.tsx.
  */
 export const newestPresetTitles = [
   ...IMAGE_PRESETS.filter((preset) => preset.deprecated !== true),
-  ...VIDEO_PRESETS.filter((preset) => preset.deprecated !== true),
+  ...liveVideoPresets,
 ].map((preset) => preset.title)
 
 /**
@@ -365,8 +371,13 @@ export const referenceLimitLabel = `Up to ${joinWords(
 )}`
 
 function imagePresetFor(id: string): ImagePreset {
-  const preset = findImagePreset(id)
-  if (preset === null) throw new Error(`Missing image preset ${id}`)
+  const liveId = followSuccessorId({
+    startId: id,
+    find: findImagePreset,
+    defaultId: DEFAULT_IMAGE_PRESET_ID,
+  })
+  const preset = findImagePreset(liveId)
+  if (preset === null) throw new Error(`Missing image preset ${liveId}`)
   return preset
 }
 
