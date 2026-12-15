@@ -47,8 +47,16 @@ const maskEditLabel = formatEditVersionLabel({ number: 2, tool: TOOL_CATALOG.mas
 const rawOutputLabel = formatEditVersionLabel({ number: 3, tool: FULL_OUTPUT_LABEL })
 
 const versionRows = [
-  { id: 'version-1', label: previewCopy.versions[0], size: '2048×1152' },
-  { id: 'version-2', label: maskEditLabel, size: '2048×1152', isMaskEdit: true, isCurrent: true },
+  { id: 'version-1', label: previewCopy.versions[0], size: '2048×1152', isCover: true },
+  {
+    id: 'version-2',
+    label: maskEditLabel,
+    size: '2048×1152',
+    fromNumber: 1,
+    isMaskEdit: true,
+    isCurrent: true,
+    price: imagePrice(imagePreset),
+  },
   { id: 'version-3', label: rawOutputLabel, size: '2048×1152', isChild: true },
 ]
 

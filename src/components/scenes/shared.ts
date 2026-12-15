@@ -1,5 +1,6 @@
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup as renderReact } from 'react-dom/server'
+import { sortRecords } from '@/core/feed/history-filters'
 import { RESOLUTIONS } from '@/core/presets/video/types'
 import { FilterChoice } from '@/features/history/filters/FilterChoice'
 import { Button } from '@/ui/Button'
@@ -82,6 +83,10 @@ export function focusRoot(step: FlowStep): { 'data-focus'?: string } {
 }
 
 export interface SceneCard {
+  id: string
+  createdAt: string
+  activityAt?: string
+  edits?: { lastVersionAt?: string }
   media: FlowMedia
   model: string
   price: string
@@ -175,8 +180,13 @@ export function sceneState(step: FlowStep): SceneState {
   const filter = history.filter ?? {}
   const prompt = step.window.prompt === '' ? placeholder : step.window.prompt
   const isRunning = history.isRunning === true
-  const cards: SceneCard[] = [
+  const preview = step.window.preview
+  const hasEditedPreview = (preview?.versions.length ?? 0) > 1 || (preview?.rows?.length ?? 0) > 1
+  const cards: SceneCard[] = sortRecords([
     {
+      id: 'snowboard',
+      createdAt: '2026-10-21T09:20:00.000Z',
+      activityAt: hasEditedPreview ? '2026-10-21T09:50:00.000Z' : undefined,
       media: tourMedia.snowboard,
       model: step.window.model,
       price: step.window.price,
@@ -186,6 +196,8 @@ export function sceneState(step: FlowStep): SceneState {
       hearted: true,
     },
     {
+      id: 'cabin',
+      createdAt: '2026-10-21T09:35:00.000Z',
       media: tourMedia.cabin,
       model: recordSecond.model,
       price: recordSecond.price,
@@ -194,7 +206,7 @@ export function sceneState(step: FlowStep): SceneState {
       progress: null,
       hearted: false,
     },
-  ]
+  ])
 
   const listedCards = history.likedOnly === true ? cards.filter((card) => card.hearted) : cards
 

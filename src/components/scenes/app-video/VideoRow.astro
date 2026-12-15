@@ -228,6 +228,9 @@ const menuIcon = 'flex shrink-0 items-center text-fg-2'
         prompt={card.prompt}
         settings={card.settings}
         versions={step?.window.preview?.versions}
+        versionRows={step?.window.preview?.rows}
+        cover={step?.window.preview?.cover ?? 1}
+        current={step?.window.preview?.version}
         favorite={card.hearted}
         showActions
       />
@@ -238,6 +241,9 @@ const menuIcon = 'flex shrink-0 items-center text-fg-2'
         prompt={prompt}
         settings={settings}
         versions={step?.window.preview?.versions}
+        versionRows={step?.window.preview?.rows}
+        cover={step?.window.preview?.cover ?? 1}
+        current={step?.window.preview?.version}
         favorite={favorite}
         showActions
       />

@@ -3,7 +3,7 @@
 // src/features/history/list/ZoomSlider.tsx,
 // src/features/history/list/ViewToggle.tsx,
 // src/features/history/filters/FilterPopover.tsx.
-import { Folder, FolderOpen, SlidersHorizontal, X } from 'lucide-react'
+import { Folder, FolderOpen, SlidersHorizontal } from 'lucide-react'
 
 import type { FlowStep } from '../../../data/flows/types'
 import { filtersLabel, historyTitle, tourMedia } from '../../../data/flows/window'
@@ -171,13 +171,6 @@ const jobsRing = progressRing(jobsActive ? null : 100, 26, jobsActive ? 'accent'
                       <Fragment set:html={progressRing(35, 16, 'accent', 'Wan 3.0')} />
                       <span>35%</span>
                     </span>
-                    <button
-                      type="button"
-                      class="inline-flex size-6 items-center justify-center rounded-chip text-fg-3 transition hover:bg-hover hover:text-fg"
-                      aria-label="Cancel Wan 3.0"
-                    >
-                      <Fragment set:html={ico(X, 14)} />
-                    </button>
                   </li>
                 </ul>
               </div>

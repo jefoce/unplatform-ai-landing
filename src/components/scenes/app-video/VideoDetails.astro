@@ -4,14 +4,14 @@
 // src/features/history/details/InputThumbs.tsx,
 // src/features/history/details/DetailsSettings.tsx,
 // src/features/history/details/DetailsActions.tsx.
-import { Copy, Download, Heart, MoreHorizontal } from 'lucide-react'
+import { Copy, Download, Heart, Image as ImageIcon, Link2, MoreHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
 import type { FlowPreviewVersionRow, FlowStep } from '../../../data/flows/types'
 import { recordDate, recordDuration, tourMedia } from '../../../data/flows/window'
 import { asset } from '../../../lib/asset'
 import { ico, promptMarkup, refThumbMarkup, settingsMarkup } from '../render'
-import { focusProps } from '../shared'
+import { buttonClass, focusProps } from '../shared'
 import MaskVersionEditButton from '../parts/MaskVersionEditButton.astro'
 
 interface Props {
@@ -22,6 +22,8 @@ interface Props {
   settings: string[]
   versions?: string[]
   versionRows?: FlowPreviewVersionRow[]
+  cover?: number
+  current?: number
   favorite?: boolean
   showActions?: boolean
   topRightInset?: boolean
@@ -35,6 +37,8 @@ const {
   settings,
   versions = [],
   versionRows,
+  cover = 1,
+  current = versions.length,
   favorite = false,
   showActions = false,
   topRightInset = false,
@@ -180,6 +184,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
                     type="button"
                     data-version-open=""
                     aria-label={`View ${row.label}`}
+                    title={row.isCurrent === true ? 'Cover' : undefined}
                     class={cn(
                       'flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default',
                       row.isChild === true && 'pl-4',
@@ -187,7 +192,12 @@ const promptHtml = promptMarkup(prompt, (token) => {
                     data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:68' : undefined}
                   >
                     {row.isChild === true && (
-                      <span aria-hidden data-edit-connector class="shrink-0 text-xxs text-fg-3">
+                      <span
+                        aria-hidden
+                        data-edit-connector
+                        class="shrink-0 text-xxs text-fg-3"
+                        data-src={index === 0 ? 'features/history/details/EditStripOpenButton.tsx:74' : undefined}
+                      >
                         └
                       </span>
                     )}
@@ -227,6 +237,16 @@ const promptHtml = promptMarkup(prompt, (token) => {
                         >
                           {row.label}
                         </span>
+                        {row.fromNumber !== undefined && (
+                          <span
+                            data-version-from
+                            title={`From version ${String(row.fromNumber)}`}
+                            class="inline-flex shrink-0 items-center gap-0.5 text-xxs text-fg-3"
+                            data-src="features/history/details/EditStripOpenButton.tsx:86"
+                          >
+                            <Fragment set:html={ico(Link2, 11)} />V{row.fromNumber}
+                          </span>
+                        )}
                       </span>
                       <span
                         data-version-size
@@ -234,24 +254,87 @@ const promptHtml = promptMarkup(prompt, (token) => {
                         data-src={index === 0 ? 'features/history/details/EditStripMeta.tsx:74' : undefined}
                       >
                         <span class="min-w-0 truncate">{row.size}</span>
+                        {row.price !== undefined && row.price !== '' && (
+                          <span
+                            aria-hidden
+                            data-version-separator
+                            class="shrink-0 whitespace-pre"
+                            data-src="features/history/details/VersionPrice.tsx:49"
+                          >
+                            {' · '}
+                          </span>
+                        )}
+                        {row.price !== undefined && row.price !== '' && (
+                          <span
+                            data-version-price
+                            class="shrink-0 whitespace-nowrap text-fg-2"
+                            data-src="features/history/details/VersionPrice.tsx:53"
+                          >
+                            {row.price}
+                          </span>
+                        )}
                       </span>
                     </span>
                   </button>
                   {row.isMaskEdit === true && (
                     <MaskVersionEditButton step={step} focusId="edit-mask" />
                   )}
+                  {row.isMaskEdit !== true && (
+                    <span
+                      data-edit-slot=""
+                      data-edit-empty=""
+                      aria-hidden
+                      class="size-7"
+                      data-src={index === 0 ? 'features/history/details/EditStripRow.tsx:93' : undefined}
+                    />
+                  )}
+                  {index === 0 && (
+                    <span aria-hidden class="size-7" />
+                  )}
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${row.label}`}
+                      class={cn(buttonClass('ghost', 'sm'), 'size-7 px-0 text-danger hover:bg-danger/10')}
+                      data-src={index === 1 ? 'features/history/details/EditStripRow.tsx:97' : undefined}
+                    >
+                      <Fragment set:html={ico(Trash2, 14)} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Set ${row.label} as cover`}
+                    aria-pressed={row.isCover === true ? 'true' : 'false'}
+                    title={row.isCover === true ? 'Cover' : 'Set as cover'}
+                    class={cn(
+                      buttonClass('ghost', 'sm'),
+                      'size-7 px-0',
+                      row.isCover === true && 'text-accent',
+                    )}
+                    data-src={index === 0 ? 'features/history/details/EditStripRow.tsx:108' : undefined}
+                  >
+                    <Fragment set:html={ico(ImageIcon, 14)} />
+                  </button>
                 </li>
               ))
             : versions.map((label, index) => (
                 <li
+                  data-edit-version={`version-${String(index + 1)}`}
+                  data-edit-child="false"
+                  data-edit-cover={index + 1 === cover ? 'true' : 'false'}
+                  data-edit-current={index + 1 === current ? 'true' : 'false'}
+                  data-edit-status="completed"
                   class={cn(
                     'group/row flex h-10 items-center gap-1.5 rounded-control px-2 py-1.5',
-                    index === versions.length - 1 && 'bg-hover-strong',
+                    index + 1 === cover && 'bg-hover',
+                    index + 1 === current && 'bg-hover-strong',
                   )}
                   data-src="features/history/details/EditStripRow.tsx:78"
                 >
                   <button
                     type="button"
+                    data-version-open=""
+                    aria-label={`View ${label}`}
                     class="flex min-w-0 flex-1 items-center gap-1.5 text-left disabled:cursor-default"
                     data-src="features/history/details/EditStripOpenButton.tsx:68"
                   >
@@ -285,6 +368,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
                         data-src="features/history/details/EditStripOpenButton.tsx:81"
                       >
                         <span
+                          data-version-label
                           class="truncate text-xs text-fg"
                           data-src="features/history/details/EditStripOpenButton.tsx:82"
                         >
@@ -292,12 +376,47 @@ const promptHtml = promptMarkup(prompt, (token) => {
                         </span>
                       </span>
                       <span
+                        data-version-size
                         class="flex min-w-0 items-baseline overflow-hidden text-xxs text-fg-3 tabular-nums"
                         data-src="features/history/details/EditStripMeta.tsx:74"
                       >
                         {index === versions.length - 1 ? '1920×1080 · 5 s' : '1280×720 · 5 s'}
                       </span>
                     </span>
+                  </button>
+                  <span
+                    data-edit-slot=""
+                    data-edit-empty=""
+                    aria-hidden
+                    class="size-7"
+                    data-src="features/history/details/EditStripRow.tsx:93"
+                  />
+                  {index === 0 && (
+                    <span aria-hidden class="size-7" />
+                  )}
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${label}`}
+                      class={cn(buttonClass('ghost', 'sm'), 'size-7 px-0 text-danger hover:bg-danger/10')}
+                      data-src="features/history/details/EditStripRow.tsx:97"
+                    >
+                      <Fragment set:html={ico(Trash2, 14)} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Set ${label} as cover`}
+                    aria-pressed={index + 1 === cover ? 'true' : 'false'}
+                    title={index + 1 === cover ? 'Cover' : 'Set as cover'}
+                    class={cn(
+                      buttonClass('ghost', 'sm'),
+                      'size-7 px-0',
+                      index + 1 === cover && 'text-accent',
+                    )}
+                    data-src="features/history/details/EditStripRow.tsx:108"
+                  >
+                    <Fragment set:html={ico(ImageIcon, 14)} />
                   </button>
                 </li>
               ))}

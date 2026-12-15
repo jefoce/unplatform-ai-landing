@@ -27,6 +27,7 @@ const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.astro', '.css', '.js
 const EXTRA_MODULES = [
   '@/core/brand-icons',
   '@/core/edits/edit-stack-types',
+  '@/core/feed/history-filters',
   '@/core/mask/prompt',
   '@/core/presets/model-successors',
   '@/core/pricing/format',
@@ -80,6 +81,7 @@ const EXTRA_MODULES = [
   '@/features/media-picker/tiles/MediaTileBadges',
   '@/features/media-picker/tiles/MediaTileControls',
   '@/features/media-picker/tiles/MediaTilePreview',
+  '@/features/media-picker/references/reference-versions',
   '@/ui/EndpointBadge',
   '@/ui/Price',
   '@/ui/ProgressBar',
@@ -107,6 +109,7 @@ const SOURCE_ONLY = [
   'features/history/details/EditStripMeta.tsx',
   'features/history/details/EditStripOpenButton.tsx',
   'features/history/details/VersionPrice.tsx',
+  'features/media-picker/references/ReferenceVersionRow.tsx',
   'features/shared/GenerateActionLabel.tsx',
   'features/shared/GeneratePriceBlock.tsx',
   'features/shared/ModelIcon.tsx',

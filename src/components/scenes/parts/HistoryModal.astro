@@ -51,6 +51,8 @@ const state = step.window
             settings={state.settings}
             versions={state.preview?.versions}
             versionRows={state.preview?.rows}
+            cover={state.preview?.cover ?? 1}
+            current={state.preview?.version}
             topRightInset
           />
         </div>

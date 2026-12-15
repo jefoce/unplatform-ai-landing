@@ -4,7 +4,12 @@
  * ReferenceVersionChip.tsx, ReferenceVersionPreview.tsx,
  * ReferenceVersionColumn.tsx and ReferenceVersionRow.tsx at 16879e4f0.
  */
+import type { EditVersion } from '@/core/schemas/edit-stack'
 import { cn } from '@/lib/cn'
+import {
+  REF_VERSION_PREVIEW_MAX,
+  refVersionPreviewSize,
+} from '@/features/media-picker/references/reference-versions'
 import type { FlowStep, FlowVersionRow } from '../../../data/flows/types'
 import { tourMedia } from '../../../data/flows/window'
 import { focusProps } from '../shared'
@@ -19,6 +24,11 @@ interface Props {
 const { step, rows, top = 280 } = Astro.props
 const media = tourMedia.snowboard
 const used = rows[0]
+const [widthText, heightText] = (used?.size ?? '2048 × 1152').split('×')
+const box = refVersionPreviewSize({
+  width: Number(widthText.trim()),
+  height: Number(heightText.trim()),
+} as EditVersion)
 ---
 
 <div
@@ -30,7 +40,7 @@ const used = rows[0]
   <div class="flex items-stretch gap-2">
     <span
       class="relative block shrink-0 overflow-hidden rounded-chip bg-vignette-mid"
-      style="width: 480px; height: 270px; max-width: min(480px, 45vw); max-height: min(480px, 75vh)"
+      style={`width: ${box.width}px; height: ${box.height}px; max-width: min(${String(REF_VERSION_PREVIEW_MAX)}px, 45vw); max-height: min(${String(REF_VERSION_PREVIEW_MAX)}px, 75vh)`}
       data-src="features/media-picker/references/ReferenceVersionPreview.tsx:43"
     >
       <img
@@ -44,7 +54,7 @@ const used = rows[0]
 
     <div
       class="relative w-56 shrink-0"
-      style="height: 270px"
+      style={`height: ${box.height}px`}
           data-src="features/media-picker/references/ReferenceVersionColumn.tsx:41"
     >
       <div class="flex size-full flex-col overflow-y-auto pr-0.5">

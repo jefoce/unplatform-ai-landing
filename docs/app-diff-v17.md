@@ -26,7 +26,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/core/edits/version-tree.ts` | `+79 -110` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/errors.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/core/feed/grid-item.ts` | `+15 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
-| `src/core/feed/history-filters.ts` | `+58 -13` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
+| `src/core/feed/history-filters.ts` | `+58 -13` | `src/components/scenes/shared.ts` | Adapted | `shared.ts` sorts the feed cards with `sortRecords`, so an edited record moves to the top by its activity time. |
 | `src/core/guards.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/core/mask/areas.ts` | `+29 -1` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/core/mask/frame.ts` | `+163 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
@@ -216,7 +216,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/history/details/InputThumbs.tsx` | `+1 -1` | `app-video/VideoDetails.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/history/details/PromptSlot.tsx` | `+0 -0` | `render.ts` | Kept | Unchanged since the old pin, rendered or cited at build, no landing edit needed. |
 | `src/features/history/details/VersionList.tsx` | `+101 -34` | `app-video/VideoDetails.astro` | Adapted | Strip section moves below line 240. `VideoDetails.astro` cites the new lines. Mirror only. |
-| `src/features/history/details/VersionPrice.tsx` | `+58 -0` | — | Kept | New at the pin, added to the sync for Part B, no scene cites it yet. |
+| `src/features/history/details/VersionPrice.tsx` | `+58 -0` | `app-video/VideoDetails.astro` | Adapted | New at the pin, the mask edit row renders the separator and price on its size line. `VideoDetails.astro` cites the markup. |
 | `src/features/history/details/details-info.ts` | `+17 -2` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/history/details/use-version-generation.ts` | `+32 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/history/filters/FilterChoice.tsx` | `+0 -0` | `shared.ts`, `src/components/scenes/shared.ts` | Kept | Unchanged since the old pin, rendered or cited at build, no landing edit needed. |
@@ -273,6 +273,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/media-picker/references/ReferenceVersionColumn.tsx` | `+0 -0` | `parts/VersionPopover.astro` | Adapted | Column line moves to 41. `VersionPopover.astro` cites it. Mirror only. |
 | `src/features/media-picker/references/ReferenceVersionPreview.tsx` | `+6 -6` | `parts/VersionPopover.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/media-picker/references/ReferenceVersionRow.tsx` | `+30 -14` | `parts/VersionPopover.astro` | Adapted | Row geometry changes to `px-1 py-1.5`. `VersionPopover.astro` follows. Mirror only. |
+| `src/features/media-picker/references/reference-versions.ts` | `+28 -0` | `parts/VersionPopover.astro` | Adapted | New at the pin, added to the sync for the fixed preview box. `VersionPopover.astro` sizes the box and column with `refVersionPreviewSize` and `REF_VERSION_PREVIEW_MAX`. |
 | `src/features/media-picker/tiles/AudioTileBody.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/media-picker/tiles/MediaTile.tsx` | `+5 -4` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/media-picker/tiles/MediaTileAudio.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |

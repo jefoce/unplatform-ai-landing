@@ -36,6 +36,22 @@ const versionRows = [
   { label: labels[0], size: '512 × 288' },
 ]
 
+const previewRows = [
+  { id: 'version-1', label: labels[0], size: '512 × 288', isCover: true },
+  { id: 'version-2', label: labels[1], size: previewCopy.fileSize2 },
+  { id: 'version-3', label: labels[2], size: previewCopy.fileSize2, fromNumber: 1 },
+]
+
+function previewFor(version: number) {
+  return {
+    versions: labels,
+    version,
+    rows: previewRows.map((row, index) => {
+      return { ...row, isCurrent: index + 1 === version }
+    }),
+  }
+}
+
 const base = {
   model: imagePreset.title,
   price: imagePrice(imagePreset),
@@ -63,7 +79,7 @@ export const versions: Flow = {
       scene: 'preview',
       focus: 'side',
       result,
-      window: { ...base, preview: { versions: labels, version: 3 } },
+      window: { ...base, preview: previewFor(3) },
     }),
     withCrop({
       id: 'pick-second',
@@ -75,7 +91,7 @@ export const versions: Flow = {
       scene: 'preview',
       focus: 'side',
       result,
-      window: { ...base, preview: { versions: labels, version: 2 } },
+      window: { ...base, preview: previewFor(2) },
     }),
     withCrop({
       id: 'read-record',
@@ -87,7 +103,7 @@ export const versions: Flow = {
       scene: 'preview',
       focus: 'side',
       result,
-      window: { ...base, preview: { versions: labels, version: 3 } },
+      window: { ...base, preview: previewFor(3) },
     }),
     withCrop({
       id: 'open-picker',

@@ -232,6 +232,7 @@ export interface FlowPreviewVersionRow {
   id?: string
   label: string
   size: string
+  fromNumber?: number
   isChild?: boolean
   isMaskEdit?: boolean
   isCover?: boolean
