@@ -86,9 +86,9 @@ export const smoothMotion: Flow = {
     }),
     withCrop({
       id: 'run-smooth',
-      label: 'Press Smooth',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: `Press ${smoothCopy.run}. The button shows a spinner until the new version is ready.`,
+      caption: 'Press Generate. The button shows a spinner until the new version is ready.',
       region: 'window',
       screen: 'app',
       crop: popoverCrop,

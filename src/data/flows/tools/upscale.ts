@@ -1,6 +1,6 @@
 /*
  * Source: VideoGen/src/features/tools/upscale-panel.tsx, upscale-targets.tsx,
- * model-select.tsx, version-rule.ts and tools-menu.tsx at 24deb5a5.
+ * model-select.tsx, version-rule.ts and tools-menu.tsx at 16879e4f0.
  * Tiers are Fast, Quality and Anime. A 2x version offers only 2x.
  */
 import type { Flow } from '../types'
@@ -10,7 +10,6 @@ import {
   imageSettings,
   popoverCrop,
   previewCopy,
-  upscaleCopy,
   withCrop,
 } from '../window'
 import resultAvif1x from '../../../assets/flows/upscale-find-version-result-1x.avif'
@@ -127,9 +126,9 @@ export const upscale: Flow = {
     }),
     withCrop({
       id: 'run-upscale',
-      label: 'Press Upscale',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: `Press ${upscaleCopy.run}. The button shows a spinner until the new version is ready.`,
+      caption: 'Press Generate. The button shows a spinner until the new version is ready.',
       region: 'window',
       screen: 'app',
       kind: 'image',

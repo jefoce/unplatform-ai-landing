@@ -1,9 +1,9 @@
 ---
 /*
  * Mirrors src/features/tools/tools-menu.tsx and tools-menu-item.tsx in VideoGen
- * at 24deb5a5, anchored under the stage Tools control.
+ * at 16879e4f0, anchored under the stage Tools control.
  */
-import { Aperture, Eraser, Gauge, Paintbrush, Scissors, Sparkles, Wand2 } from 'lucide-react'
+import { Aperture, Eraser, Gauge, Layers, Paintbrush, Scissors, Sparkles, Wand2 } from 'lucide-react'
 import type { FlowStep } from '../../data/flows/types'
 import { toolsCopy } from '../../data/flows/window'
 import { ico } from './render'
@@ -17,16 +17,21 @@ interface Props {
 const { step } = Astro.props
 
 const items = [
-  { id: 'upscale-item', label: toolsCopy.upscale, icon: Sparkles },
-  { id: 'matting-item', label: toolsCopy.matting, icon: Scissors },
+  { id: 'upscale-item', entry: 'upscale', label: toolsCopy.upscale, icon: Sparkles },
+  { id: 'matting-item', entry: 'matting', label: toolsCopy.matting, icon: Scissors },
   // tools-menu.tsx, tool-menu-items.tsx: catalog order for the media kind.
   ...(step.kind === 'video'
-    ? [{ id: 'smooth-item', label: toolsCopy.smoothMotion, icon: Gauge }]
+    ? [
+        { id: 'restore-item', entry: 'restore', label: toolsCopy.restore, icon: Wand2 },
+        { id: 'smooth-item', entry: 'smooth_motion', label: toolsCopy.smoothMotion, icon: Gauge },
+        { id: 'depth-item', entry: 'depth_map', label: toolsCopy.depthMap, icon: Layers },
+      ]
     : [
-        { id: 'clean-up-item', label: toolsCopy.cleanUp, icon: Eraser },
-        { id: 'restore-item', label: toolsCopy.restore, icon: Wand2 },
-        { id: 'blur-item', label: toolsCopy.blurBackground, icon: Aperture },
-        { id: 'mask-item', label: toolsCopy.mask, icon: Paintbrush },
+        { id: 'clean-up-item', entry: 'clean_up', label: toolsCopy.cleanUp, icon: Eraser },
+        { id: 'restore-item', entry: 'restore', label: toolsCopy.restore, icon: Wand2 },
+        { id: 'blur-item', entry: 'blur_background', label: toolsCopy.blurBackground, icon: Aperture },
+        { id: 'depth-item', entry: 'depth_map', label: toolsCopy.depthMap, icon: Layers },
+        { id: 'mask-item', entry: 'mask', label: toolsCopy.mask, icon: Paintbrush },
       ]),
 ]
 ---
@@ -45,7 +50,9 @@ const items = [
             type="button"
             role="menuitem"
             data-text
-            class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-fg"
+            data-tools-entry={item.entry}
+            data-demo-tool={item.entry}
+            class="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left text-xs text-fg transition hover:bg-hover disabled:text-fg-3"
             {...focusProps(step, item.id)}
           >
             <span set:html={ico(item.icon, 14)} />

@@ -1,7 +1,7 @@
 /*
  * Source: VideoGen/src/features/tools/download-models-dialog.tsx,
- * tool-download-section.tsx, upscale-panel.tsx and use-tool-model-download.ts
- * at 24deb5a5. A model downloads on its first use, then the run continues.
+ * tool-download-section.tsx, upscale-panel.tsx, model-option-list.tsx and
+ * use-tool-model-download.ts at 16879e4f0. A model downloads on first use.
  */
 import type { Flow } from '../types'
 import {
@@ -57,6 +57,19 @@ export const modelDownload: Flow = {
       window: { ...base },
     }),
     withCrop({
+      id: 'engine-menu',
+      label: 'Open the engine menu',
+      need: 'Built-in models',
+      caption: 'The model menu groups the built-in tiers and ComfyUI engines.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'image',
+      scene: 'upscale-popover',
+      focus: 'tier',
+      window: { ...base, upscale: { scale: 2, tier: 'fast', isTierOpen: true } },
+    }),
+    withCrop({
       id: 'download-dialog',
       label: 'Confirm the download',
       need: 'Built-in models',
@@ -73,9 +86,9 @@ export const modelDownload: Flow = {
     }),
     withCrop({
       id: 'run',
-      label: 'Press Upscale',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: 'When the model is ready, press Upscale.',
+      caption: 'When the model is ready, press Generate.',
       region: 'window',
       screen: 'app',
       crop: popoverCrop,

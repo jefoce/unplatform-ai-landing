@@ -2,7 +2,7 @@
 
 Old pin `d59e58a9`, new pin `16879e4f0` on branch `0.6.0` (2026-12-15T10:38:50+02:00). `origin/0.6.0` local ref is `16879e4f03b64a5d005b3b4925accb20a631c988`. The `git fetch` failed with `EPERM` on `../VideoGen/.git/FETCH_HEAD`, so `origin/0.6.0` was not refreshed. The local `0.6.0` branch is 6 commits ahead (`84e1fa32`, including unpushed `133c106f5` and `c6cfe43a9`); those commits are not used.
 
-Vendored files: 290 snapshot modules and 196 `SOURCE_ONLY` mirrors, 450 unique app source files (36 also mirrored as raw text), plus `README.md` and the regenerated `tokens.css` and `glass.css`: 453 rows. App diff at the two pins: 37 added, 131 changed, 282 unchanged. Verdicts: 124 Kept, 27 Adapted, 1 Replaced, 301 No landing effect.
+Vendored files: 327 snapshot modules and 207 `SOURCE_ONLY` mirrors, 477 unique app source files (57 also mirrored as raw text), plus `README.md` and the regenerated `tokens.css` and `glass.css`: 478 rows. App diff at the two pins: 41 added, 140 changed, 294 unchanged. Verdicts: 130 Kept, 30 Adapted, 1 Replaced, 317 No landing effect.
 
 Verdict: **Kept** means the landing keeps the vendored text and needs no edit. **Adapted** means landing code or a scene was changed to follow it. **Replaced** means the app replaced the old API and the landing now uses the new one. **No landing effect** means no landing element or code path surfaces the change.
 
@@ -283,6 +283,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/models/download-progress.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/models/model-license-notice.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/models/model-license.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/features/models/model-state-label.tsx` | `+0 -0` | `render.ts` | Kept | Unchanged since the old pin, rendered in the tool engine menu rows. |
 | `src/features/models/use-model-download.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/player/LazyVideoPlayButton.tsx` | `+0 -0` | `app-video/VideoRow.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/preview/MediaPreviewModal.tsx` | `+0 -0` | `parts/PreviewShell.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
@@ -329,13 +330,17 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/shared/references/ReferenceTileList.tsx` | `+0 -0` | `app-video/VideoReferences.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/studio/Studio.tsx` | `+2 -0` | `app-video/VideoGenerator.astro`, `app-video/VideoHistory.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/blur-focus-row.tsx` | `+28 -9` | `Blur.astro` | Adapted | Focus markup moves lines. `Blur.astro` cites it. Mirror only. |
-| `src/features/tools/blur-panel.tsx` | `+11 -4` | `Blur.astro` | Adapted | Strength and focus rows move lines. `Blur.astro` cites them. Mirror only. |
+| `src/features/tools/blur-panel.tsx` | `+11 -4` | `Blur.astro` | Adapted | Strength and focus rows move lines. `Blur.astro` cites them. The canvas depth dots wait for a real preview reference. Mirror only. |
+| `src/features/tools/blur-preview-cache.ts` | `+87 -0` | — | No landing effect | New at the pin, transitive snapshot import of the blur panel. No landing element uses it. |
+| `src/features/tools/blur-preview-renderer.ts` | `+342 -0` | — | No landing effect | New at the pin, transitive snapshot import of the blur panel. No landing element uses it. |
+| `src/features/tools/blur-preview-state.ts` | `+7 -0` | — | No landing effect | New at the pin, transitive snapshot import of the blur panel. No landing element uses it. |
+| `src/features/tools/blur-preview-store.ts` | `+43 -5` | — | No landing effect | Updated at the pin, transitive snapshot import of the blur panel. No landing element uses it. |
 | `src/features/tools/clean-up/clean-up-actions.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/clean-up/clean-up-body.tsx` | `+0 -0` | `CleanUp.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/clean-up/clean-up-engine-picker.tsx` | `+0 -0` | `CleanUp.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/clean-up/clean-up-footer.tsx` | `+0 -0` | `CleanUp.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/clean-up/clean-up-stage.tsx` | `+0 -0` | `CleanUp.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
-| `src/features/tools/depth-panel.tsx` | `+76 -0` | — | Kept | New at the pin, added to the sync for Part B, no scene cites it yet. |
+| `src/features/tools/depth-panel.tsx` | `+76 -0` | `Depth.astro` | Adapted | New at the pin, rendered by `Depth.astro` for the depth-map flow with snapshot `OptionRow` and `Switch`. |
 | `src/features/tools/download-dialog-actions.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/download-model-confirm-row.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/download-model-row.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
@@ -354,28 +359,41 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/tools/mask/mask-tool-buttons.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/mask-toolbar.tsx` | `+0 -0` | `parts/MaskToolbar.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/mask/use-mask-editor.ts` | `+49 -11` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
-| `src/features/tools/model-option-row.tsx` | `+2 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
-| `src/features/tools/model-option.tsx` | `+11 -13` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/model-option-list.tsx` | `+3 -2` | `render.ts` | Adapted | Updated at the pin with the Built in and ComfyUI groups; `render.ts` renders the Upscale engine menu for Models download. |
+| `src/features/tools/model-option-row.tsx` | `+2 -0` | `render.ts` | Kept | Updated at the pin, rendered in the tool engine menu rows. Mirror only. |
+| `src/features/tools/model-option.tsx` | `+11 -13` | `render.ts` | Kept | Updated at the pin, rendered in the tool engine menu rows. Mirror only. |
 | `src/features/tools/model-select.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
-| `src/features/tools/option-row.tsx` | `+10 -2` | `parts/ToolChoice.astro` | Adapted | Option text line moves to 108. `ToolChoice.astro` cites it. |
-| `src/features/tools/panel-layout.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/features/tools/open-missing-models.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/option-row.tsx` | `+10 -2` | `parts/ToolChoice.astro`, `render.ts` | Adapted | Option text line moves to 108. `ToolChoice.astro` cites it and `render.ts` renders `Depth.astro` rows from it. |
+| `src/features/tools/panel-layout.ts` | `+0 -0` | `Depth.astro`, `Restore.astro` | Kept | Unchanged since the old pin, panel width classes mirrored by the Depth map and Restore panels. |
+| `src/features/tools/panel-source-row.tsx` | `+6 -9` | — | No landing effect | Updated at the pin, transitive snapshot import for the tool engine menus. Mirror only. |
 | `src/features/tools/panel-tool-choice.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/panel-tool-option.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/panel-tool-options.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/panels/tool-options.ts` | `+1 -1` | — | No landing effect | Updated at the pin, transitive snapshot import. Mirror only. |
 | `src/features/tools/panels/types.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/features/tools/panels/use-blur-focus.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/panels/use-blur-panel.ts` | `+1 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
-| `src/features/tools/panels/use-depth-panel.ts` | `+43 -0` | — | Kept | New at the pin, added to the sync for Part B, no scene cites it yet. |
+| `src/features/tools/panels/use-blur-settings.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/panels/use-depth-panel.ts` | `+43 -0` | `Depth.astro` | Kept | New at the pin, cited by `Depth.astro` for the depth-map flow. |
 | `src/features/tools/panels/use-restore-panel.ts` | `+1 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/panels/use-smooth-panel.ts` | `+1 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
-| `src/features/tools/restore-panel.tsx` | `+2 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/panels/use-tool-option-values.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/restore-custom-rows.tsx` | `+3 -0` | — | No landing effect | Updated at the pin with the ComfyUI group header and prefix; vendored as the Restore panel engine mirror. Mirror only. |
+| `src/features/tools/restore-panel.tsx` | `+2 -0` | `Restore.astro` | Adapted | Updated at the pin, `Restore.astro` mirrors its rows and footer for image and video Restore. |
 | `src/features/tools/restore-row.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
-| `src/features/tools/restore-rows.tsx` | `+3 -0` | `Restore.astro` | Kept | Updated at the pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/restore-rows.tsx` | `+3 -0` | `Restore.astro` | Kept | Updated at the pin with the Built in header; `Restore.astro` cites the radiogroup. Mirror only. |
+| `src/features/tools/restore-status.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/smooth-mode-row.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/smooth-mode-rows.tsx` | `+0 -0` | `Smooth.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/tools/smooth-panel.tsx` | `+2 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/tools/tool-activity-store.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/tool-cancel-button.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
-| `src/features/tools/tool-download-section.tsx` | `+0 -0` | — | Kept | Unchanged since the old pin, added to the sync for Part B, no scene cites it yet. |
+| `src/features/tools/tool-download-section.tsx` | `+0 -0` | `Depth.astro`, `Restore.astro` | Kept | Unchanged since the old pin, the Depth map and Restore flows show its first-use download dialog. |
 | `src/features/tools/tool-footer-state.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
-| `src/features/tools/tool-menu-items.tsx` | `+12 -1` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
+| `src/features/tools/tool-group-header.tsx` | `+10 -0` | `render.ts` | Kept | New at the pin, rendered inside the tool engine menus. |
+| `src/features/tools/tool-item-meta.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
+| `src/features/tools/tool-menu-items.tsx` | `+12 -1` | `ToolsMenu.astro` | Kept | Updated at the pin with Depth map and the video Restore entry; `ToolsMenu.astro` mirrors the catalog order. Mirror only. |
 | `src/features/tools/tool-options-key.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/tool-panel-footer.tsx` | `+14 -2` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/tools/tool-panel-keys.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
@@ -386,13 +404,18 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/features/tools/tool-run-types.ts` | `+5 -0` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/features/tools/tool-run-version.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/tool-run.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/features/tools/tool-source-rows.tsx` | `+29 -14` | — | No landing effect | Updated at the pin with the ComfyUI group header; vendored as the tool panel engine mirror. Mirror only. |
+| `src/features/tools/tool-sources.tsx` | `+16 -0` | `render.ts` | Kept | Updated at the pin with the `ComfyUI ·` prefix; rendered by the engine menu. |
 | `src/features/tools/tool-start-once.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/tools-menu-item.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/tools-menu-row.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/tools-menu.tsx` | `+0 -0` | `ToolsMenu.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
+| `src/features/tools/use-blur-preview.ts` | `+121 -53` | — | No landing effect | Updated at the pin, transitive snapshot import; the canvas depth-dot preview is not rendered. |
+| `src/features/tools/use-builtin-models.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/features/tools/use-panel-keydown.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/use-tool-model-download.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/features/tools/use-tool-runs.ts` | `+31 -5` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
+| `src/features/tools/use-tool-sources.ts` | `+9 -2` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. Mirror only. |
 | `src/features/workspace/IslandTabs.tsx` | `+0 -0` | `parts/ImageIsland.astro` | Kept | Unchanged since the old pin, raw source mirror refreshed for the scenes, no class edit needed. Mirror only. |
 | `src/features/workspace/WorkspaceIsland.tsx` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/lib/api/edits.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
@@ -415,6 +438,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/lib/format.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/lib/history-feed-refresh.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/lib/image-feed-refresh.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/lib/local-store.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/lib/mask-version-edit.ts` | `+118 -0` | — | No landing effect | New at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/lib/media-support.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/lib/notify.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
@@ -426,6 +450,7 @@ Verdict: **Kept** means the landing keeps the vendored text and needs no edit. *
 | `src/lib/platform/link-paths.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/lib/platform/types.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/lib/platform/update-schemas.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
+| `src/lib/storage-keys.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. Mirror only. |
 | `src/lib/wave-bars.ts` | `+0 -0` | — | No landing effect | No landing scene or code path uses it. |
 | `src/ui/AlphaChecker.tsx` | `+7 -3` | — | No landing effect | Updated at the pin, transitive snapshot import, no landing scene or code path uses it. |
 | `src/ui/Button.tsx` | `+0 -0` | `shared.ts`, `src/components/Hero.astro`, `src/components/scenes/shared.ts` | Kept | Unchanged since the old pin, rendered or cited at build, no landing edit needed. |

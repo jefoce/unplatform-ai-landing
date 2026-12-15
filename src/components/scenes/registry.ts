@@ -11,6 +11,7 @@ import ComfyTerminal from './ComfyTerminal.astro'
 import ComfyWorkflow from './ComfyWorkflow.astro'
 import FinderWindow from './external/FinderWindow.astro'
 import CleanUp from './CleanUp.astro'
+import Depth from './Depth.astro'
 import DownloadDialog from './DownloadDialog.astro'
 import Generator from './Generator.astro'
 import HistoryFilter from './HistoryFilter.astro'
@@ -38,6 +39,7 @@ export const sceneComponents: Record<SceneName, AstroComponentFactory> = {
   'clean-up': CleanUp,
   restore: Restore,
   blur: Blur,
+  depth: Depth,
   smooth: Smooth,
   'download-dialog': DownloadDialog,
   'history-filter': HistoryFilter,
@@ -86,6 +88,7 @@ export const overlayScenes = [
   'clean-up',
   'restore',
   'blur',
+  'depth',
   'smooth',
   'download-dialog',
   'picker',

@@ -1,6 +1,6 @@
 /*
  * Source: VideoGen/src/features/tools/restore-panel.tsx, restore-rows.tsx,
- * restore-row.tsx, download-models-dialog.tsx and tools-menu.tsx at 24deb5a5.
+ * restore-row.tsx, download-models-dialog.tsx and tools-menu.tsx at 16879e4f0.
  * Faces also needs the face detector on its first run.
  */
 import type { Flow } from '../types'
@@ -88,9 +88,9 @@ export const restore: Flow = {
     }),
     withCrop({
       id: 'run-restore',
-      label: 'Press Restore',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: `Press ${restoreCopy.run}. The button shows a spinner until the new version is ready.`,
+      caption: 'Press Generate. The button shows a spinner until the new version is ready.',
       region: 'window',
       screen: 'app',
       crop: popoverCrop,

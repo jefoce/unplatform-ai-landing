@@ -190,7 +190,7 @@ const TOOL_MODEL_ROLES = [
   { role: 'upscale', label: toolsCopy.upscale },
   { role: 'clean_up', label: toolsCopy.cleanUp },
   { role: 'restore', label: toolsCopy.restore },
-  { role: 'depth', label: toolsCopy.blurBackground },
+  { role: 'depth', label: toolsCopy.depthMap },
   { role: 'interpolate', label: toolsCopy.smoothMotion },
   { role: 'segment', label: toolsCopy.mask },
 ] as const
@@ -276,7 +276,7 @@ export const faqItems: FaqItem[] = [
   {
     question: 'Which tools run on my computer?',
     answer:
-      'Remove background, Upscale, Clean up, Restore, Blur background, Smooth motion and Mask. They run on your computer and download their model on first use. Models are kept in ~/.unplatform-ai/models. Settings > Storage removes them.',
+      'Remove background, Upscale, Clean up, Restore, Blur background, Depth map, Smooth motion and Mask. They run on your computer and download their model on first use. Models are kept in ~/.unplatform-ai/models. Settings > Storage removes them.',
     table: toolFaqTable,
   },
   {

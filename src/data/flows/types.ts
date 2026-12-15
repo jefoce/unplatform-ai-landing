@@ -39,6 +39,7 @@ export const FLOW_SLUGS = [
   'clean-up',
   'restore',
   'blur-background',
+  'depth-map',
   'smooth-motion',
   'model-download',
   'mask',
@@ -69,6 +70,7 @@ export const sceneNames = [
   'clean-up',
   'restore',
   'blur',
+  'depth',
   'smooth',
   'download-dialog',
   'picker',
@@ -276,6 +278,16 @@ export interface FlowRestoreState {
 }
 
 /**
+ * Depth map panel state: detail row, invert switch and first-use download.
+ */
+export interface FlowDepthState {
+  detail: 'standard' | 'high'
+  isInvert?: boolean
+  isRunning?: boolean
+  isDone?: boolean
+}
+
+/**
  * Blur background panel state. The strength and focus are slider values.
  */
 export interface FlowBlurState {
@@ -421,6 +433,7 @@ export interface FlowWindowState {
   matting?: FlowMattingState
   cleanUp?: FlowCleanUpState
   restore?: FlowRestoreState
+  depth?: FlowDepthState
   blur?: FlowBlurState
   smooth?: FlowSmoothState
   download?: FlowDownloadState

@@ -1,7 +1,7 @@
 /*
- * Source: VideoGen/src/features/tools at 24deb5a5. The stage Tools control on a
- * video clip opens Upscale and Remove background. tools-menu.tsx line 24 keeps
- * Mask for images.
+ * Source: VideoGen/src/features/tools at 16879e4f0. The stage Tools control on a
+ * video clip lists Upscale, Remove background, Restore, Smooth motion and
+ * Depth map. tools-menu.tsx keeps Mask for images.
  */
 import type { Flow } from '../types'
 import {
@@ -63,7 +63,7 @@ export const toolsInVideo: Flow = {
       id: 'open-tools',
       label: 'Open Tools',
       need: 'Built-in models',
-      caption: `Press ${toolsCopy.label}. The menu lists ${toolsCopy.upscale} and ${toolsCopy.matting}. Mask stays image only.`,
+      caption: `Press ${toolsCopy.label}. The menu lists ${toolsCopy.upscale}, ${toolsCopy.matting}, ${toolsCopy.restore}, ${toolsCopy.smoothMotion} and ${toolsCopy.depthMap}. Mask stays image only.`,
       region: 'window',
       screen: 'app',
       kind: 'video',
@@ -99,6 +99,34 @@ export const toolsInVideo: Flow = {
       focus: 'matting-popover',
       result,
       window: { ...base, matting: { edge: 'soft', isDone: false } },
+    }),
+    withCrop({
+      id: 'restore-clip',
+      label: 'Restore the clip',
+      need: 'Built-in models',
+      caption: 'Restore offers Faces, Denoise and Colorize. Pick one row.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'video',
+      scene: 'restore',
+      focus: 'restore-panel',
+      result,
+      window: { ...base, restore: { kind: 'faces' } },
+    }),
+    withCrop({
+      id: 'run-restore',
+      label: 'Press Generate',
+      need: 'Built-in models',
+      caption: 'Press Generate. The button shows a spinner until the new version is ready.',
+      region: 'window',
+      screen: 'app',
+      crop: popoverCrop,
+      kind: 'video',
+      scene: 'restore',
+      focus: 'run',
+      result,
+      window: { ...base, restore: { kind: 'faces', isRunning: true } },
     }),
   ],
 }

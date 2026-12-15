@@ -77,6 +77,7 @@ const modelRows = liveVideoPresets.map((preset) => {
   {isToolPickerOpen && (
     <div
       class={mapViewportUnits('tour-popover-panel absolute left-full top-0 z-50 ml-3 flex max-h-[min(70vh,var(--radix-popover-content-available-height))] w-80 flex-col gap-1 rounded-popover border-0 p-2 text-fg shadow-float outline-none glass [--glass-tint:var(--color-solid-overlay)]')}
+      style="--radix-popover-content-available-height: calc(100cqh - 35rem)"
       data-src="features/generator/model/ModelPickerContent.tsx:134"
       data-render="features/generator/model/ModelPickerContent.tsx#ModelPickerContent"
       {...focus('tool-picker')}

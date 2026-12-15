@@ -67,9 +67,9 @@ export const videoToolMode: Flow = {
     }),
     withCrop({
       id: 'run-tool',
-      label: 'Run the tool',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: 'Upscale runs from the same footer button.',
+      caption: 'Press Generate. Upscale runs from the same footer button.',
       region: 'window',
       screen: 'app',
       kind: 'video',

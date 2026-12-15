@@ -10,6 +10,7 @@ import { removeBackground } from './tools/remove-background'
 import { cleanUp } from './tools/clean-up'
 import { restore } from './tools/restore'
 import { blurBackground } from './tools/blur-background'
+import { depthMap } from './tools/depth-map'
 import { smoothMotion } from './tools/smooth-motion'
 import { modelDownload } from './tools/model-download'
 import { upscale } from './tools/upscale'
@@ -68,6 +69,7 @@ export const topics: Topic[] = [
       cleanUp,
       restore,
       blurBackground,
+      depthMap,
       smoothMotion,
       modelDownload,
       magicMask,

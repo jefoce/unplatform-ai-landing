@@ -7,7 +7,7 @@
 import { ChevronDown } from 'lucide-react'
 import type { FlowStep } from '../../data/flows/types'
 import { upscaleCopy, upscaleTiers } from '../../data/flows/window'
-import { generateActionLabel, ico, spinner } from './render'
+import { generateActionLabel, ico, spinner, upscaleEngineMenu } from './render'
 import DownloadDialog from './DownloadDialog.astro'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
@@ -23,6 +23,12 @@ const isRunning = state.isRunning === true
 const isDownloading = state.isDownloading === true
 const tier = state.tier ?? 'fast'
 const tierLabel = upscaleTiers.find((entry) => entry.value === tier)?.label ?? 'Fast'
+const engineKeys = {
+  fast: 'builtin::realesr-x4v3',
+  quality: 'builtin::upscale-quality',
+  anime: 'builtin::realesr-anime6b',
+} as const
+const activeEngineKey = engineKeys[tier]
 const isTierOpen = state.isTierOpen === true
 const activeTarget = upscaleCopy.targets.find((target) => target.value === state.scale)
 const result = activeTarget?.result ?? upscaleCopy.targets[0].result
@@ -54,19 +60,10 @@ const targets = state.isCapped === true
     {
       isTierOpen && (
         <div
-          role="radiogroup"
-          aria-label="Upscale model"
-          class={`absolute top-10 right-2 z-60 w-72 space-y-1 rounded-popover p-2 shadow-float ${popoverSurfaceClass()}`}
+          class={`absolute top-10 right-2 z-60 w-72 rounded-popover p-2 shadow-float ${popoverSurfaceClass()}`}
           {...focusProps(step, 'tier')}
         >
-          {upscaleTiers.map((entry) => (
-            <ToolChoice
-              step={step}
-              id={`tier-${entry.value}`}
-              label={entry.label}
-              isChecked={entry.value === tier}
-            />
-          ))}
+          <Fragment set:html={upscaleEngineMenu(activeEngineKey)} />
         </div>
       )
     }

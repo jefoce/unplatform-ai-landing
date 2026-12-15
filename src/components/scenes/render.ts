@@ -6,6 +6,7 @@ import type { MediaKindCounts, ReferencePlan } from '@/core/media/media-types'
 import { formatUsd } from '@/core/pricing/format'
 import type { VideoPreset } from '@/core/presets/video/types'
 import { STATUS_HELP, type StatusHelpKey } from '@/core/status-help'
+import type { ToolAvailabilityEntry } from '@/core/tools/tool-types'
 import { asset } from '../../lib/asset'
 import type { CardAction } from '@/features/history/actions/card-action'
 import { CardActionButton } from '@/features/history/actions/CardActionButton'
@@ -25,6 +26,8 @@ import { GenerateActionLabel } from '@/features/shared/GenerateActionLabel'
 import { GeneratePriceBlock } from '@/features/shared/GeneratePriceBlock'
 import { LiquidGenerate } from '@/features/image-generator/LiquidGenerate'
 import { MediaTileBadges } from '@/features/media-picker/tiles/MediaTileBadges'
+import { ModelOptionList } from '@/features/tools/model-option-list'
+import { OptionRow } from '@/features/tools/option-row'
 
 import { Chip } from '@/ui/Chip'
 import { Popover } from '@/ui/Popover'
@@ -560,5 +563,157 @@ export const likedSwitch = (isChecked: boolean, attrs: Record<string, string | u
     ),
     'features/history/filters/FilterForm.tsx#FilterForm',
     { 'data-src': 'features/history/filters/FilterForm.tsx:77', ...attrs },
+  )
+}
+
+/**
+ * One option row from the app, statically rendered.
+ */
+export const optionRow = (params: {
+  title: string
+  subtitle?: string
+  isSelected: boolean
+  isDisabled?: boolean
+  focus?: string
+}): string => {
+  const html = renderToStaticMarkup(
+    createElement(OptionRow, {
+      selected: params.isSelected,
+      title: params.title,
+      subtitle: params.subtitle,
+      disabled: params.isDisabled,
+      onSelect: () => {},
+    }),
+  )
+  const marked = appRef(html, 'features/tools/option-row.tsx#OptionRow')
+  if (params.focus === undefined) return marked
+  return marked.replace('role="radio"', `role="radio" data-focus-target="${params.focus}"`)
+}
+
+/**
+ * One toggle switch from the app, statically rendered.
+ */
+export const switchControl = (params: {
+  isChecked: boolean
+  ariaLabel: string
+  focus?: string
+}): string => {
+  const html = renderToStaticMarkup(
+    createElement(Switch, {
+      checked: params.isChecked,
+      onCheckedChange: () => {},
+      'aria-label': params.ariaLabel,
+    }),
+  )
+  const marked = appRef(html, 'ui/form/Switch.tsx#Switch')
+  if (params.focus === undefined) return marked
+  return marked.replace('role="switch"', `role="switch" data-focus-target="${params.focus}"`)
+}
+
+const UPSCALE_ENGINE_SOURCES: ToolAvailabilityEntry[] = [
+  {
+    role: 'upscale',
+    engine: 'builtin',
+    endpointId: null,
+    modelId: 'realesr-x4v3',
+    title: 'Real-ESRGAN x4 v3',
+    kind: 'image',
+    maskMax: 0,
+    priceUsd: null,
+    tier: 'fast',
+    installed: true,
+    minFreeMemoryMb: null,
+    sizeBytes: null,
+    toolOptions: [],
+    restore: null,
+    fps: null,
+  },
+  {
+    role: 'upscale',
+    engine: 'builtin',
+    endpointId: null,
+    modelId: 'upscale-quality',
+    title: 'Upscale Quality',
+    kind: 'image',
+    maskMax: 0,
+    priceUsd: null,
+    tier: 'quality',
+    installed: true,
+    minFreeMemoryMb: null,
+    sizeBytes: null,
+    toolOptions: [],
+    restore: null,
+    fps: null,
+  },
+  {
+    role: 'upscale',
+    engine: 'builtin',
+    endpointId: null,
+    modelId: 'realesr-anime6b',
+    title: 'Real-ESRGAN Anime 6B',
+    kind: 'image',
+    maskMax: 0,
+    priceUsd: null,
+    tier: 'anime',
+    installed: true,
+    minFreeMemoryMb: null,
+    sizeBytes: null,
+    toolOptions: [],
+    restore: null,
+    fps: null,
+  },
+  {
+    role: 'upscale',
+    engine: 'custom',
+    endpointId: 'mock-ready',
+    badge: 'CU1',
+    modelId: 'seedvr2-3b',
+    title: 'SeedVR2 3B',
+    kind: 'image',
+    maskMax: 0,
+    priceUsd: null,
+    tier: null,
+    installed: false,
+    minFreeMemoryMb: null,
+    sizeBytes: null,
+    toolOptions: [],
+    restore: null,
+    fps: null,
+  },
+  {
+    role: 'upscale',
+    engine: 'custom',
+    endpointId: 'mock-ready',
+    badge: 'CU1',
+    modelId: 'seedvr2-7b',
+    title: 'SeedVR2 7B',
+    kind: 'image',
+    maskMax: 0,
+    priceUsd: null,
+    tier: null,
+    installed: false,
+    minFreeMemoryMb: null,
+    sizeBytes: null,
+    toolOptions: [],
+    restore: null,
+    fps: null,
+  },
+]
+
+/**
+ * Upscale engine menu from the app, with its built-in and ComfyUI groups.
+ */
+export const upscaleEngineMenu = (activeKey: string | null): string => {
+  return appRef(
+    renderToStaticMarkup(
+      createElement(ModelOptionList, {
+        label: 'Upscale model',
+        sources: UPSCALE_ENGINE_SOURCES,
+        activeKey,
+        onSelect: () => {},
+        onDownload: () => {},
+      }),
+    ),
+    'features/tools/model-option-list.tsx#ModelOptionList',
   )
 }

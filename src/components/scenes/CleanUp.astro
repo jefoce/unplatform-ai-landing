@@ -105,7 +105,7 @@ const engineLabel = cleanUpCopy.engines.find((entry) => entry.value === state.en
             {...focusProps(step, 'run')}
           >
             {isRunning && <Fragment set:html={spinner()} />}
-            {isRunning ? cleanUpCopy.running : cleanUpCopy.run}
+            {cleanUpCopy.run}
           </button>
         </div>
       </div>

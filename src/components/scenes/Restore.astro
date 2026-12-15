@@ -1,7 +1,7 @@
 ---
 /*
  * Mirrors src/features/tools/restore-panel.tsx, restore-rows.tsx, restore-row.tsx,
- * option-row.tsx and tool-panel-footer.tsx in VideoGen at 24deb5a5.
+ * option-row.tsx and tool-panel-footer.tsx in VideoGen at 16879e4f0.
  * A row downloads its model the first time it runs.
  */
 import type { FlowStep } from '../../data/flows/types'
@@ -27,7 +27,8 @@ const isRunning = state.isRunning === true
     aria-label={restoreCopy.label}
     class={`absolute top-16 right-3 z-20 w-80 space-y-2 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`} {...focusProps(step, 'restore-panel')}
   >
-    <div role="radiogroup" aria-label={restoreCopy.label} class="space-y-1" data-src="features/tools/restore-rows.tsx:62">
+    <div role="radiogroup" aria-label={restoreCopy.label} class="space-y-1" data-src="features/tools/restore-rows.tsx:63">
+      <p class="px-2 pt-1 text-xxs font-medium text-fg-3" data-src="features/tools/tool-group-header.tsx:9">Built in</p>
       {
         restoreCopy.rows.map((row) => {
           const detail = `${row.description} · Download ${formatMib(builtinModelBytes(row.modelId))}`

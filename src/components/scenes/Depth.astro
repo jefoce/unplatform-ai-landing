@@ -1,0 +1,79 @@
+---
+/*
+ * Mirrors src/features/tools/depth-panel.tsx, option-row.tsx and
+ * ui/form/Switch.tsx in VideoGen at 16879e4f0. The detail rows, Invert switch
+ * and first-use model download share one panel.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { depthCopy } from '../../data/flows/window'
+import { generateActionLabel, optionRow, spinner, switchControl } from './render'
+import DownloadDialog from './DownloadDialog.astro'
+import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
+import PreviewShell from './parts/PreviewShell.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const state = step.window.depth ?? { detail: 'standard' as const }
+const isInvert = state.isInvert === true
+const isRunning = state.isRunning === true
+---
+
+<PreviewShell step={step}>
+  <div
+    role="dialog"
+    aria-label={depthCopy.label}
+    class={`absolute top-16 right-3 z-20 w-72 space-y-2 rounded-popover p-2 text-fg shadow-float ${popoverSurfaceClass()}`}
+    {...focusProps(step, 'depth-panel')}
+  >
+    <div
+      role="radiogroup"
+      aria-label={depthCopy.detailLabel}
+      class="space-y-1"
+      data-src="features/tools/depth-panel.tsx:41"
+      {...focusProps(step, 'detail')}
+    >
+      {
+        depthCopy.details.map((option) => {
+          return (
+            <Fragment
+              set:html={optionRow({
+                title: option.label,
+                subtitle: option.description,
+                isSelected: state.detail === option.value,
+              })}
+            />
+          )
+        })
+      }
+    </div>
+
+    <div
+      class="flex items-center justify-between gap-2 px-2"
+      data-src="features/tools/depth-panel.tsx:59"
+      {...focusProps(step, 'invert')}
+    >
+      <span class="text-xs font-medium text-fg" data-src="features/tools/depth-panel.tsx:60">
+        {depthCopy.invertLabel}
+      </span>
+      <Fragment set:html={switchControl({ isChecked: isInvert, ariaLabel: 'Invert depth' })} />
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" data-text class={buttonClass('ghost')}>{depthCopy.cancel}</button>
+      <button
+        type="button"
+        class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
+        disabled={isRunning}
+        {...focusProps(step, 'run')}
+      >
+        {isRunning && <Fragment set:html={spinner()} />}
+        <Fragment set:html={generateActionLabel()} />
+      </button>
+    </div>
+  </div>
+</PreviewShell>
+
+{step.window.download && <DownloadDialog step={step} />}

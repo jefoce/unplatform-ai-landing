@@ -94,9 +94,9 @@ export const cleanUp: Flow = {
     }),
     withCrop({
       id: 'run-clean-up',
-      label: 'Press Clean up',
+      label: 'Press Apply',
       need: 'Built-in models',
-      caption: `Press ${cleanUpCopy.run}. The button shows a spinner until the new version is ready.`,
+      caption: 'Press Apply. The button shows a spinner until the new version is ready.',
       region: 'window',
       screen: 'app',
       kind: 'image',

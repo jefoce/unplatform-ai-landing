@@ -1,6 +1,6 @@
 /*
  * Source: VideoGen/src/features/tools/blur-panel.tsx, blur-focus-row.tsx,
- * panels/use-blur-panel.ts and tools-menu.tsx at 24deb5a5.
+ * panels/use-blur-panel.ts and tools-menu.tsx at 16879e4f0.
  */
 import type { Flow } from '../types'
 import {
@@ -97,9 +97,9 @@ export const blurBackground: Flow = {
     }),
     withCrop({
       id: 'apply',
-      label: 'Press Apply',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: `Press ${blurCopy.run}. The blur runs on your computer.`,
+      caption: 'Press Generate. The blur runs on your computer.',
       region: 'window',
       screen: 'app',
       crop: popoverCrop,

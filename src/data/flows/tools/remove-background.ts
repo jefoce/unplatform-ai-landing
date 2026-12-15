@@ -110,9 +110,9 @@ export const removeBackground: Flow = {
     }),
     withCrop({
       id: 'run-remove',
-      label: 'Press Remove',
+      label: 'Press Generate',
       need: 'Built-in models',
-      caption: `Press ${mattingCopy.run}. The button shows a spinner until the new version is ready.`,
+      caption: 'Press Generate. The button shows a spinner until the new version is ready.',
       region: 'window',
       screen: 'app',
       kind: 'image',

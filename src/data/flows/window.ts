@@ -476,6 +476,7 @@ export const toolsCopy = {
   cleanUp: 'Clean up',
   restore: 'Restore',
   blurBackground: 'Blur background',
+  depthMap: 'Depth map',
   smoothMotion: 'Smooth motion',
 } as const
 
@@ -545,8 +546,7 @@ export const cleanUpCopy = {
     { value: 'quality', label: 'Quality' },
   ],
   cancel: 'Cancel',
-  run: 'Clean up',
-  running: 'Cleaning up',
+  run: 'Apply',
   progressLabel: 'Clean up',
 } as const
 
@@ -557,7 +557,7 @@ export const restoreCopy = {
     {
       value: 'faces',
       title: 'Faces',
-      description: 'Repair soft or damaged faces',
+      description: 'Repairs human faces. Not for stylized or masked faces.',
       modelId: 'gfpgan-1-4',
     },
     {
@@ -603,6 +603,21 @@ export const panelToolCopy = {
     optionValue: '2x',
     description: 'Interpolate frames into smoother motion.',
   },
+} as const
+
+// depth-panel.tsx and core/tools/depth-map.ts.
+export const depthCopy = {
+  label: 'Depth map',
+  detailLabel: 'Detail',
+  details: [
+    { value: 'standard', label: 'Standard', description: 'Faster, fewer depth steps' },
+    { value: 'high', label: 'High', description: 'Larger input side, finer depth' },
+  ],
+  invertLabel: 'Invert',
+  downloadTitle: 'Download Depth map model?',
+  modelId: 'depth-anything-3-small',
+  cancel: 'Cancel',
+  progressLabel: 'Depth map',
 } as const
 
 export const blurCopy = {

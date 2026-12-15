@@ -2,7 +2,7 @@ repo: ../VideoGen
 branch: 0.6.0
 commit: 16879e4f03b64a5d005b3b4925accb20a631c988
 date: 2026-12-15T10:38:50+02:00
-files: 292
+files: 327
 readme: README.md
 
 src/app-snapshot/core/api/edits.ts
@@ -201,6 +201,7 @@ src/app-snapshot/features/media-picker/tiles/tile-classes.ts
 src/app-snapshot/features/models/download-progress.tsx
 src/app-snapshot/features/models/model-license-notice.tsx
 src/app-snapshot/features/models/model-license.tsx
+src/app-snapshot/features/models/model-state-label.tsx
 src/app-snapshot/features/models/use-model-download.ts
 src/app-snapshot/features/shared/GenerateActionLabel.tsx
 src/app-snapshot/features/shared/GeneratePriceBlock.tsx
@@ -209,19 +210,46 @@ src/app-snapshot/features/shared/ModelIcon.tsx
 src/app-snapshot/features/shared/aspect-label.ts
 src/app-snapshot/features/shared/history-version-store.ts
 src/app-snapshot/features/shared/history-viewer-store.ts
+src/app-snapshot/features/tools/blur-focus-row.tsx
+src/app-snapshot/features/tools/blur-panel.tsx
+src/app-snapshot/features/tools/blur-preview-cache.ts
+src/app-snapshot/features/tools/blur-preview-renderer.ts
+src/app-snapshot/features/tools/blur-preview-state.ts
+src/app-snapshot/features/tools/blur-preview-store.ts
 src/app-snapshot/features/tools/depth-panel.tsx
 src/app-snapshot/features/tools/download-dialog-actions.tsx
 src/app-snapshot/features/tools/download-model-confirm-row.tsx
 src/app-snapshot/features/tools/download-model-row.tsx
 src/app-snapshot/features/tools/download-models-dialog.tsx
+src/app-snapshot/features/tools/model-option-list.tsx
+src/app-snapshot/features/tools/model-option-row.tsx
+src/app-snapshot/features/tools/model-option.tsx
+src/app-snapshot/features/tools/open-missing-models.ts
 src/app-snapshot/features/tools/option-row.tsx
 src/app-snapshot/features/tools/panel-layout.ts
+src/app-snapshot/features/tools/panel-source-row.tsx
+src/app-snapshot/features/tools/panel-tool-choice.tsx
+src/app-snapshot/features/tools/panel-tool-option.tsx
+src/app-snapshot/features/tools/panel-tool-options.tsx
+src/app-snapshot/features/tools/panels/tool-options.ts
 src/app-snapshot/features/tools/panels/types.ts
+src/app-snapshot/features/tools/panels/use-blur-focus.ts
+src/app-snapshot/features/tools/panels/use-blur-panel.ts
+src/app-snapshot/features/tools/panels/use-blur-settings.ts
 src/app-snapshot/features/tools/panels/use-depth-panel.ts
+src/app-snapshot/features/tools/panels/use-restore-panel.ts
+src/app-snapshot/features/tools/panels/use-tool-option-values.ts
+src/app-snapshot/features/tools/restore-custom-rows.tsx
+src/app-snapshot/features/tools/restore-panel.tsx
+src/app-snapshot/features/tools/restore-row.tsx
+src/app-snapshot/features/tools/restore-rows.tsx
+src/app-snapshot/features/tools/restore-status.tsx
 src/app-snapshot/features/tools/tool-activity-store.ts
 src/app-snapshot/features/tools/tool-cancel-button.tsx
 src/app-snapshot/features/tools/tool-download-section.tsx
 src/app-snapshot/features/tools/tool-footer-state.ts
+src/app-snapshot/features/tools/tool-group-header.tsx
+src/app-snapshot/features/tools/tool-item-meta.ts
 src/app-snapshot/features/tools/tool-options-key.ts
 src/app-snapshot/features/tools/tool-panel-footer.tsx
 src/app-snapshot/features/tools/tool-panel-keys.ts
@@ -232,10 +260,15 @@ src/app-snapshot/features/tools/tool-run-target.ts
 src/app-snapshot/features/tools/tool-run-types.ts
 src/app-snapshot/features/tools/tool-run-version.ts
 src/app-snapshot/features/tools/tool-run.ts
+src/app-snapshot/features/tools/tool-source-rows.tsx
+src/app-snapshot/features/tools/tool-sources.tsx
 src/app-snapshot/features/tools/tool-start-once.ts
+src/app-snapshot/features/tools/use-blur-preview.ts
+src/app-snapshot/features/tools/use-builtin-models.ts
 src/app-snapshot/features/tools/use-panel-keydown.ts
 src/app-snapshot/features/tools/use-tool-model-download.ts
 src/app-snapshot/features/tools/use-tool-runs.ts
+src/app-snapshot/features/tools/use-tool-sources.ts
 src/app-snapshot/lib/api/edits.ts
 src/app-snapshot/lib/api/folders.ts
 src/app-snapshot/lib/api/generations.ts
@@ -256,6 +289,7 @@ src/app-snapshot/lib/fetcher.ts
 src/app-snapshot/lib/format.ts
 src/app-snapshot/lib/history-feed-refresh.ts
 src/app-snapshot/lib/image-feed-refresh.ts
+src/app-snapshot/lib/local-store.ts
 src/app-snapshot/lib/mask-version-edit.ts
 src/app-snapshot/lib/media-support.ts
 src/app-snapshot/lib/notify.ts
@@ -267,6 +301,7 @@ src/app-snapshot/lib/platform/index.ts
 src/app-snapshot/lib/platform/link-paths.ts
 src/app-snapshot/lib/platform/types.ts
 src/app-snapshot/lib/platform/update-schemas.ts
+src/app-snapshot/lib/storage-keys.ts
 src/app-snapshot/lib/wave-bars.ts
 src/app-snapshot/ui/AlphaChecker.tsx
 src/app-snapshot/ui/Button.tsx
