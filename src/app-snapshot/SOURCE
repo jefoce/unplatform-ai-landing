@@ -2,7 +2,7 @@ repo: ../VideoGen
 branch: 0.6.0
 commit: 16879e4f03b64a5d005b3b4925accb20a631c988
 date: 2026-12-15T10:38:50+02:00
-files: 290
+files: 292
 readme: README.md
 
 src/app-snapshot/core/api/edits.ts
@@ -164,6 +164,8 @@ src/app-snapshot/core/validation/media.ts
 src/app-snapshot/features/generator/generate/GenerateButton.tsx
 src/app-snapshot/features/generator/generate/generate-button-content.tsx
 src/app-snapshot/features/generator/model/ModelBadge.tsx
+src/app-snapshot/features/generator/model/ModelImagePrice.tsx
+src/app-snapshot/features/generator/model/ModelVideoPrice.tsx
 src/app-snapshot/features/generator/options/SettingsTrigger.tsx
 src/app-snapshot/features/generator/references/ReferenceCounters.tsx
 src/app-snapshot/features/generator/references/reference-icons.ts

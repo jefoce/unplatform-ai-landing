@@ -12,7 +12,7 @@ import { modelIcon } from '../../../lib/app-icons'
 import { mapViewportUnits } from '../../../lib/app-viewport'
 import { focusProps } from '../shared'
 import type { SceneState } from '../shared'
-import { aspectTrigger, durationTrigger, ico, resolutionTrigger, toolSettingsTrigger } from '../render'
+import { aspectTrigger, durationTrigger, ico, modelVideoPrice, resolutionTrigger, toolSettingsTrigger } from '../render'
 
 interface Props {
   step?: FlowStep
@@ -50,6 +50,7 @@ const modelRows = liveVideoPresets.map((preset) => {
         'aria-hidden': true,
       }),
     }),
+    price: modelVideoPrice(preset),
     selected: preset.title === model,
   }
 })
@@ -149,7 +150,8 @@ const modelRows = liveVideoPresets.map((preset) => {
                 </span>
               <span class="min-w-0 flex-1">
                 <span class="flex w-full items-center gap-2">
-                  <span class="min-w-0 truncate text-sm font-medium whitespace-nowrap">{row.title}</span>
+                  <span class="min-w-0 flex-1 truncate text-sm font-medium whitespace-nowrap">{row.title}</span>
+                  <Fragment set:html={row.price} />
                 </span>
               </span>
               <span class="flex size-3.5 shrink-0 items-center justify-center">

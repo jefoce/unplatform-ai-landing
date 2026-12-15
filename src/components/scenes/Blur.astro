@@ -5,7 +5,7 @@
  */
 import type { FlowStep } from '../../data/flows/types'
 import { blurCopy } from '../../data/flows/window'
-import { spinner } from './render'
+import { generateActionLabel, spinner } from './render'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
 
@@ -88,13 +88,12 @@ const isAutoFocus = state.isAutoFocus === true
       <button type="button" data-text class={buttonClass('ghost')}>{blurCopy.cancel}</button>
       <button
         type="button"
-        data-text
         class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
         disabled={isRunning}
         {...focusProps(step, 'run')}
       >
         {isRunning && <Fragment set:html={spinner()} />}
-        {blurCopy.run}
+        <Fragment set:html={generateActionLabel()} />
       </button>
     </div>
   </div>

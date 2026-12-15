@@ -7,7 +7,7 @@
 import { cn } from '@/lib/cn'
 import type { FlowStep } from '../../data/flows/types'
 import { smoothCopy } from '../../data/flows/window'
-import { spinner } from './render'
+import { generateActionLabel, spinner } from './render'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
 
@@ -72,13 +72,12 @@ const isPrimaryDisabled = isRunning || isOver(state.mode)
       <button type="button" data-text class={buttonClass('ghost')}>{smoothCopy.cancel}</button>
       <button
         type="button"
-        data-text
         class={buttonClass('primary', 'sm', isPrimaryDisabled ? 'opacity-60' : '')}
         disabled={isPrimaryDisabled}
         {...focusProps(step, 'run')}
       >
         {isRunning && <Fragment set:html={spinner()} />}
-        {smoothCopy.run}
+        <Fragment set:html={generateActionLabel()} />
       </button>
     </div>
   </div>

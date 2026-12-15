@@ -7,7 +7,7 @@
 import { ChevronDown } from 'lucide-react'
 import type { FlowStep } from '../../data/flows/types'
 import { mattingCopy, mattingTiers, tourMedia } from '../../data/flows/window'
-import { ico, spinner } from './render'
+import { generateActionLabel, ico, spinner } from './render'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
 import ToolChoice from './parts/ToolChoice.astro'
@@ -113,13 +113,12 @@ const media = step.result ?? tourMedia.snowboard
         !isDone && (
           <button
             type="button"
-            data-text
             class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
             disabled={isRunning}
             {...focusProps(step, 'run')}
           >
             {isRunning && <Fragment set:html={spinner()} />}
-            {mattingCopy.run}
+            <Fragment set:html={generateActionLabel()} />
           </button>
         )
       }

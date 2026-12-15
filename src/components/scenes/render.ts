@@ -17,8 +17,12 @@ import { PendingEffect } from '@/features/history/status/PendingEffect'
 import { StatusPill } from '@/features/history/status/StatusPill'
 import type { Tone } from '@/features/history/status/status-tone'
 import { GenerateButton } from '@/features/generator/generate/GenerateButton'
+import { ModelImagePrice } from '@/features/generator/model/ModelImagePrice'
+import { ModelVideoPrice } from '@/features/generator/model/ModelVideoPrice'
 import { SettingsTrigger } from '@/features/generator/options/SettingsTrigger'
 import { ReferenceCounters } from '@/features/generator/references/ReferenceCounters'
+import { GenerateActionLabel } from '@/features/shared/GenerateActionLabel'
+import { GeneratePriceBlock } from '@/features/shared/GeneratePriceBlock'
 import { LiquidGenerate } from '@/features/image-generator/LiquidGenerate'
 import { MediaTileBadges } from '@/features/media-picker/tiles/MediaTileBadges'
 
@@ -266,6 +270,50 @@ export const priceMarkup = (
       createElement(Price, { current, list, discount, format: formatUsd, tone }),
     ),
     'ui/Price.tsx#Price',
+  )
+}
+
+/**
+ * Model row price slot for a video preset with no live catalog entry.
+ */
+export const modelVideoPrice = (preset: VideoPreset): string => {
+  return markText(
+    renderToStaticMarkup(createElement(ModelVideoPrice, { preset, entry: null })),
+    'features/generator/model/ModelVideoPrice.tsx#ModelVideoPrice',
+  )
+}
+
+/**
+ * Model row price slot for an image preset with no live catalog entry.
+ */
+export const modelImagePrice = (id: string, fallbackText: string): string => {
+  return markText(
+    renderToStaticMarkup(createElement(ModelImagePrice, { id, entry: null, fallbackText })),
+    'features/generator/model/ModelImagePrice.tsx#ModelImagePrice',
+  )
+}
+
+/**
+ * Shared uppercase Generate label from the app.
+ */
+export const generateActionLabel = (isCompact = false): string => {
+  return markText(
+    renderToStaticMarkup(createElement(GenerateActionLabel, { isCompact })),
+    'features/shared/GenerateActionLabel.tsx#GenerateActionLabel',
+  )
+}
+
+/**
+ * Struck list price then final price, both from the app.
+ */
+export const generatePriceBlock = (
+  price: number | null,
+  listPrice: number | null = null,
+  isCompact = false,
+): string => {
+  return markText(
+    renderToStaticMarkup(createElement(GeneratePriceBlock, { price, listPrice, isCompact })),
+    'features/shared/GeneratePriceBlock.tsx#GeneratePriceBlock',
   )
 }
 

@@ -7,7 +7,7 @@
 import { ChevronDown } from 'lucide-react'
 import type { FlowStep } from '../../data/flows/types'
 import { upscaleCopy, upscaleTiers } from '../../data/flows/window'
-import { ico, spinner } from './render'
+import { generateActionLabel, ico, spinner } from './render'
 import DownloadDialog from './DownloadDialog.astro'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
@@ -93,13 +93,12 @@ const targets = state.isCapped === true
       <button type="button" data-text class={buttonClass('ghost')}>{upscaleCopy.cancel}</button>
       <button
         type="button"
-        data-text
         class={buttonClass('primary', 'sm', isRunning || isDownloading ? 'opacity-60' : '')}
         disabled={isRunning || isDownloading}
         {...focusProps(step, 'run')}
       >
         {(isRunning || isDownloading) && <Fragment set:html={spinner()} />}
-        {upscaleCopy.run}
+        <Fragment set:html={generateActionLabel()} />
       </button>
     </div>
   </div>

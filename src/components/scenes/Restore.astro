@@ -6,7 +6,7 @@
  */
 import type { FlowStep } from '../../data/flows/types'
 import { builtinModelBytes, formatMib, restoreCopy } from '../../data/flows/window'
-import { spinner } from './render'
+import { generateActionLabel, spinner } from './render'
 import DownloadDialog from './DownloadDialog.astro'
 import { buttonClass, focusProps, popoverSurfaceClass } from './shared'
 import PreviewShell from './parts/PreviewShell.astro'
@@ -48,13 +48,12 @@ const isRunning = state.isRunning === true
       <button type="button" data-text class={buttonClass('ghost')}>{restoreCopy.cancel}</button>
       <button
         type="button"
-        data-text
         class={buttonClass('primary', 'sm', isRunning ? 'opacity-60' : '')}
         disabled={isRunning}
         {...focusProps(step, 'run')}
       >
         {isRunning && <Fragment set:html={spinner()} />}
-        {restoreCopy.run}
+        <Fragment set:html={generateActionLabel()} />
       </button>
     </div>
   </div>

@@ -10,6 +10,7 @@ import { followSuccessorId } from '@/core/presets/model-successors'
 import { formatUsd } from '@/core/pricing/format'
 import { imageQuoteContext, quoteWithFallback } from '@/core/pricing/quote'
 import { joinWords, plural } from '@/core/text'
+import { discountLabel as formatDiscountLabel } from '@/ui/Price'
 import { asset } from '../../lib/asset'
 import type { CropRect, FlowRegion, FlowScreen, FlowStep } from './types'
 
@@ -299,8 +300,9 @@ export const maskCardLabel = 'MASK'
 export const generateLabel = 'Generate'
 export const generateBusyLabel = 'Generating'
 export const modelLabel = 'Model'
-export const discountLabel = '15% off'
-export const listPrice = '$3.00'
+const presetDiscount = 0 // preset pricing has no discount at the pinned app commit
+export const discountLabel = formatDiscountLabel(presetDiscount)
+export const listPrice: string | null = null
 export const randomLabel = 'Random'
 export const audioOnLabel = 'On'
 export const historyTitle = 'History'
