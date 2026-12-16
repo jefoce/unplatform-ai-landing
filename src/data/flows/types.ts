@@ -48,6 +48,7 @@ export const FLOW_SLUGS = [
   'endpoint',
   'own-workflow',
   'masks',
+  'share-over-lan',
   'filters',
   'select-export',
   'files',
@@ -85,6 +86,9 @@ export const sceneNames = [
   'comfy-manager',
   'comfy-workflow',
   'comfy-terminal',
+  'comfy-settings',
+  'comfy-config',
+  'terminal',
   'finder',
 ] as const
 
@@ -510,6 +514,7 @@ export interface FlowStep {
   shortcut?: MaskShortcut
   isHold?: boolean
   command?: string
+  commandResult?: string
   kind?: 'video' | 'image'
   logo?: 'comfyui'
   result?: FlowResult

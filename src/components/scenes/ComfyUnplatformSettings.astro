@@ -1,0 +1,54 @@
+---
+/*
+ * ComfyUI Settings plain box for the Unplatform AI category.
+ * Source: network.md:23 and web/upai.js:40,343,347,360,386-441.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import ComfyCanvas from './comfy/ComfyCanvas.astro'
+import { focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div class="tour-plain-scene comfy-scene" {...focusRoot(step)}>
+  <ComfyCanvas title="ComfyUI Settings">
+    <div class="comfy-manager comfy-settings">
+      <div class="comfy-manager-head">
+        <span class="comfy-manager-title">Unplatform AI</span>
+        <span class="comfy-settings-categories">
+          <span class="comfy-settings-category">Server</span>
+        </span>
+      </div>
+      <ul class="comfy-settings-list">
+        <li class="comfy-settings-row" {...focusProps(step, 'api-token')}>
+          <span data-text class="comfy-settings-label">API token</span>
+          <span class="comfy-settings-actions">
+            <span data-text class="comfy-settings-value">No token</span>
+            <span data-text class="comfy-settings-action">Set token</span>
+            <span data-text class="comfy-settings-action">Clear token</span>
+          </span>
+        </li>
+        <li class="comfy-settings-row" {...focusProps(step, 'allow-lan-clients')}>
+          <span data-text class="comfy-settings-label">Allow LAN clients</span>
+          <span data-text class="comfy-settings-value">on</span>
+        </li>
+        <li class="comfy-settings-row">
+          <span data-text class="comfy-settings-label">Allow remote clients</span>
+          <span data-text class="comfy-settings-value">off</span>
+        </li>
+        <li class="comfy-settings-row">
+          <span data-text class="comfy-settings-label">Allowed host names</span>
+          <span class="comfy-settings-input" aria-hidden="true"></span>
+        </li>
+        <li class="comfy-settings-row">
+          <span data-text class="comfy-settings-label">Maximum running jobs</span>
+          <span data-text class="comfy-settings-input comfy-settings-number">1</span>
+        </li>
+      </ul>
+    </div>
+  </ComfyCanvas>
+</div>

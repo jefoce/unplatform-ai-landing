@@ -6,9 +6,12 @@ import CloudflareR2On from './external/CloudflareR2On.astro'
 import CloudflareR2Token from './external/CloudflareR2Token.astro'
 import OpenRouterKeyPage from './external/OpenRouterKeyPage.astro'
 import OpenRouterMgmtPage from './external/OpenRouterMgmtPage.astro'
+import ComfyConfig from './ComfyConfig.astro'
 import ComfyManagerPanel from './ComfyManagerPanel.astro'
 import ComfyTerminal from './ComfyTerminal.astro'
+import ComfyUnplatformSettings from './ComfyUnplatformSettings.astro'
 import ComfyWorkflow from './ComfyWorkflow.astro'
+import Terminal from './Terminal.astro'
 import FinderWindow from './external/FinderWindow.astro'
 import CleanUp from './CleanUp.astro'
 import Depth from './Depth.astro'
@@ -54,6 +57,9 @@ export const sceneComponents: Record<SceneName, AstroComponentFactory> = {
   'comfy-manager': ComfyManagerPanel,
   'comfy-workflow': ComfyWorkflow,
   'comfy-terminal': ComfyTerminal,
+  'comfy-settings': ComfyUnplatformSettings,
+  'comfy-config': ComfyConfig,
+  terminal: Terminal,
   finder: FinderWindow,
 }
 
@@ -71,6 +77,9 @@ export const externalScenes = [
   'comfy-manager',
   'comfy-workflow',
   'comfy-terminal',
+  'comfy-settings',
+  'comfy-config',
+  'terminal',
   'finder',
 ] as const satisfies readonly SceneName[]
 

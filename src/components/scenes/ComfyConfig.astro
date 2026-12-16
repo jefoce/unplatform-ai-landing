@@ -1,0 +1,25 @@
+---
+/*
+ * config.json path and the two LAN keys from network.md:24,28-29.
+ * The JSON body is the review example from docs/review_v18.md.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+const configPath = '<ComfyUI user dir>/default/upai/config.json'
+const configJson = '{ "allow_lan": true, "token": "<your token>" }'
+---
+
+<div class="tour-plain-scene tour-ext" {...focusRoot(step)}>
+  <div class="tour-ext-page">
+    <div class="flex min-h-0 flex-1 flex-col justify-center gap-3">
+      <p data-text class="font-mono text-xs text-fg-2">{configPath}</p>
+      <pre data-text class="overflow-hidden rounded-control border border-line-strong bg-page-2 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg">{configJson}</pre>
+    </div>
+  </div>
+</div>

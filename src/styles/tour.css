@@ -927,6 +927,83 @@
   list-style: none;
 }
 
+.comfy-settings {
+  inline-size: 440px;
+}
+
+.comfy-settings-categories {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.comfy-settings-category {
+  padding: 2px 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 11px;
+}
+
+.comfy-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comfy-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 24px;
+}
+
+.comfy-settings-label {
+  flex: 1;
+  color: #dddddd;
+}
+
+.comfy-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comfy-settings-value {
+  color: #a0a0a0;
+}
+
+.comfy-settings-action {
+  padding: 2px 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 11px;
+}
+
+.comfy-settings-input {
+  flex: none;
+  inline-size: 168px;
+  block-size: 22px;
+  padding-inline: 6px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #222222;
+  color: #dddddd;
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.comfy-settings-number {
+  inline-size: 64px;
+  text-align: center;
+}
+
 /* Simplified Finder after Reveal in Finder. */
 .finder-scene {
   align-items: center;

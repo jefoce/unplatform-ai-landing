@@ -1,0 +1,34 @@
+---
+/*
+ * Reusable terminal plain box. The command comes from the step and the
+ * optional result line is a printed command output.
+ */
+import type { FlowStep } from '../../data/flows/types'
+import { focusProps, focusRoot } from './shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div class="tour-plain-scene" {...focusRoot(step)}>
+  <div class="w-full overflow-hidden rounded-panel border border-line bg-page">
+    <div class="flex h-7 items-center gap-2 border-b border-line px-3">
+      <span class="tour-chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+    <div class="p-4 font-mono text-sm">
+      <p
+        data-text
+        class="w-fit max-w-full rounded-control bg-surface-2 px-2 py-1 break-words text-fg"
+        {...focusProps(step, 'terminal-command')}
+      >
+        <span class="text-fg-3">$ </span>{step.command}
+      </p>
+      {step.commandResult && (
+        <p data-text class="mt-1 text-fg-2">{step.commandResult}</p>
+      )}
+    </div>
+  </div>
+</div>
