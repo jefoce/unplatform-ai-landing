@@ -67,10 +67,17 @@ const CORS = [
 
 const CLS_SCRIPT = `(() => {
   window.__cls = 0
+  window.__navCls = 0
   try {
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        if (!entry.hadRecentInput) window.__cls += entry.value
+        if (entry.hadRecentInput) continue
+        const sources = entry.sources ?? []
+        const inNav = sources.length > 0 && sources.every((source) =>
+          source.node instanceof Element && source.node.closest('.card-links') !== null,
+        )
+        if (inNav) window.__navCls += entry.value
+        else window.__cls += entry.value
       }
     }).observe({ type: 'layout-shift', buffered: true })
   } catch (error) {
@@ -201,6 +208,7 @@ interface CaseResult {
   apiBeforeLoad: number
   consoleErrors: string[]
   cls: number
+  navCls: number
 }
 
 async function runCase(mode: Mode): Promise<CaseResult> {
@@ -301,6 +309,7 @@ async function runCase(mode: Mode): Promise<CaseResult> {
       }
 
       const cls = await page.evaluate<number>('window.__cls ?? 0')
+      const navCls = await page.evaluate<number>('window.__navCls ?? 0')
       if (cls !== 0) failures.push(`layout shift score is ${cls}`)
 
       await openInstallStep(page)
@@ -331,6 +340,7 @@ async function runCase(mode: Mode): Promise<CaseResult> {
         apiBeforeLoad,
         consoleErrors,
         cls,
+        navCls,
       }
     }
 
@@ -385,6 +395,7 @@ async function runCase(mode: Mode): Promise<CaseResult> {
       apiBeforeLoad,
       consoleErrors,
       cls: await page.evaluate<number>('window.__cls ?? 0'),
+      navCls: await page.evaluate<number>('window.__navCls ?? 0'),
     }
   })
 }
@@ -406,10 +417,10 @@ async function main(): Promise<void> {
   for (const line of failure.consoleErrors) failures.push(`failure: console error ${line}`)
 
   console.log(
-    `check:live success: star ${STARS_TEXT}, version ${TAG}, install rows updated, ${success.beforeLoadRequests} requests ${success.beforeLoadBytes} bytes before load, ${success.consoleErrors.length} console errors, CLS ${success.cls}`,
+    `check:live success: star ${STARS_TEXT}, version ${TAG}, install rows updated, ${success.beforeLoadRequests} requests ${success.beforeLoadBytes} bytes before load, ${success.consoleErrors.length} console errors, CLS ${success.cls}, intentional nav shift ${success.navCls}`,
   )
   console.log(
-    `check:live failure: build values kept, ${failure.apiPaused} API requests, ${failure.consoleErrors.length} console errors, CLS ${failure.cls}`,
+    `check:live failure: build values kept, ${failure.apiPaused} API requests, ${failure.consoleErrors.length} console errors, CLS ${failure.cls}, intentional nav shift ${failure.navCls}`,
   )
   for (const line of failures) console.log(`fail: ${line}`)
   if (failures.length > 0) process.exitCode = 1

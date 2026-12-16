@@ -174,19 +174,8 @@ html::-webkit-scrollbar-thumb:hover {
 .card-link-stars {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  margin-inline-start: 0.3rem;
-  /* Reserve icon + gap + the measured "1.2k" count (2.3em at 11px), so a live
-     update cannot move the nav or the star. The build count "6" is narrower. */
-  min-inline-size: calc(14px + 0.2rem + 2.3em);
+  gap: 0.25rem;
   text-transform: none;
-}
-
-.card-link-stars span {
-  display: inline-block;
-  inline-size: 2.3em;
-  text-align: right;
 }
 
 .card-link-stars svg {
