@@ -354,14 +354,13 @@
   text-wrap: pretty;
 }
 
-.tour-caption-text [data-tour-typed]::after {
-  content: '';
-  display: inline-block;
-  width: 1px;
-  height: 1em;
-  margin-inline-start: 2px;
-  vertical-align: -0.12em;
-  background-color: var(--color-accent);
+/* Keep whole words in their final lines throughout the reveal. */
+.tour-caption-text [data-remaining] {
+  visibility: hidden;
+}
+
+.tour-caption-text [data-typed][data-typing] {
+  box-shadow: 1px 0 var(--color-accent);
 }
 
 .tour-sr {

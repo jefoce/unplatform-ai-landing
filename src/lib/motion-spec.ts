@@ -30,9 +30,9 @@ export const CAMERA_DELAY_MS = 300
 /**
  * Typing pace and bounds for one caption, in milliseconds.
  */
-export const TYPE_MS_PER_CHAR = 22
+export const TYPE_MS_PER_CHAR = 1000 / 30
 export const TYPE_MS_MIN = 300
-export const TYPE_MS_MAX = 1600
+export const TYPE_MS_MAX = 3200
 
 /**
  * Reading hold after the caption has typed, in milliseconds.

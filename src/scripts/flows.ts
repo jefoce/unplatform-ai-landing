@@ -67,7 +67,8 @@ if (root) {
   let typed: HTMLElement | null = null
   let typeMs = 0
   let duration = 0
-  let start = 0
+  let typingStart = 0
+  let remaining: HTMLElement | null = null
   let unsubscribe: (() => void) | null = null
   let visible = true
   let request = 0
@@ -232,8 +233,7 @@ if (root) {
   const toggle = (): void => {
     playing = !playing
     if (playing) {
-      start = clockNow()
-      holdStart = Math.max(start, moveEnd)
+      holdStart = Math.max(clockNow(), moveEnd)
       if (reduce) scheduleHold()
       else wake()
     } else if (!typing) {
@@ -288,10 +288,12 @@ if (root) {
       }
     }
 
-    if (typing) {
-      const count = Math.min(full.length, Math.ceil(((time - start) / typeMs) * full.length))
-      typed!.textContent = full.slice(0, count)
+    if (typing && typed && remaining) {
+      const count = Math.min(full.length, 1 + Math.floor(((time - typingStart) / typeMs) * full.length))
+      typed.textContent = full.slice(0, count)
+      remaining.textContent = full.slice(count)
       typing = count < full.length
+      if (!typing) typed.removeAttribute('data-typing')
     }
 
     if (playing && shown === index && time - holdStart >= duration) {
@@ -721,16 +723,14 @@ if (root) {
     if (sr) sr.textContent = full
 
     typed = find('[data-typed]')
+    remaining = find('[data-remaining]')
+    typing = !reduce && !!typed && !!remaining && full.length > 1
+    typingStart = clockNow()
     if (typed) {
-      if (reduce) {
-        typed.textContent = full
-        typing = false
-      } else {
-        typed.textContent = ''
-        typing = true
-      }
+      typed.textContent = typing ? full.slice(0, 1) : full
+      typed.toggleAttribute('data-typing', typing)
     }
-    start = clockNow()
+    if (remaining) remaining.textContent = typing ? full.slice(1) : ''
 
     const rail = find('[data-list]')
     if (rail && rail.scrollWidth > rail.clientWidth) {
@@ -991,8 +991,7 @@ if (root) {
     visible = entries[0]?.isIntersecting ?? false
     if (visible) {
       if (playing && !typing) {
-        start = clockNow()
-        holdStart = Math.max(start, moveEnd)
+        holdStart = Math.max(clockNow(), moveEnd)
       }
       wake()
       if (reduce) scheduleHold()

@@ -54,7 +54,7 @@ const { topic, flow, isVisible } = Astro.props
 
   <div class="tour-caption" role="group" aria-label={captionLabel}>
     <p class="tour-caption-text" aria-hidden="true">
-      <span data-typed></span>
+      <span data-typed></span><span data-remaining></span>
     </p>
     <p class="tour-sr" data-full>{flow.steps[0]?.caption}</p>
   </div>
