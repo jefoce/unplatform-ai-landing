@@ -6,9 +6,28 @@
  * 4. The ring target of an overlay step resolves inside the overlay.
  * Prints the transition table so a cut is easy to spot.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { assertFreshPreview, readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
+
+// Lets Node load the snapshot TS modules with their extensionless imports.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts')) {
+      const base = resolve(dirname(fileURLToPath(context.parentURL)), specifier)
+      for (const candidate of [`${base}.ts`, join(base, 'index.ts')]) {
+        if (existsSync(candidate)) {
+          return nextResolve(pathToFileURL(candidate).href, context)
+        }
+      }
+    }
+    return nextResolve(specifier, context)
+  },
+})
+
+const { brandOf } = await import('../app-snapshot/core/brands.ts')
 
 interface Slide {
   html: string
@@ -29,8 +48,8 @@ interface FlowPanel {
   steps: Map<number, Slide[]>
 }
 
-function findElementEnd(html: string, start: number): number {
-  const tags = /<div\b[^>]*>|<\/div>/g
+function findElementEnd(html: string, start: number, tag = 'div'): number {
+  const tags = new RegExp(`<${tag}\\b[^>]*>|<\\/${tag}>`, 'g')
   tags.lastIndex = start
   let depth = 0
   let match = tags.exec(html)
@@ -43,23 +62,30 @@ function findElementEnd(html: string, start: number): number {
   return -1
 }
 
-function findBlocks(html: string, marker: string): string[] {
+function findBlocks(html: string, marker: string, tag = 'div'): string[] {
   const blocks: string[] = []
   let cursor = 0
   while (cursor < html.length) {
     const at = html.indexOf(marker, cursor)
     if (at === -1) break
-    const start = html.lastIndexOf('<div', at)
+    const start = html.lastIndexOf(`<${tag}`, at)
     if (start === -1) {
       cursor = at + marker.length
       continue
     }
-    const end = findElementEnd(html, start)
+    const end = findElementEnd(html, start, tag)
     if (end === -1) break
     blocks.push(html.slice(start, end))
     cursor = end
   }
   return blocks
+}
+
+function textOf(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function readHtmlFiles(dir: string): string[] {
@@ -126,6 +152,8 @@ const fullPanelCount = 160
 let steps = 0
 let detailsTitles = 0
 let detailsTitleIssues = 0
+let brandTitles = 0
+let brandIssues = 0
 const failures: string[] = []
 const rows: string[] = []
 const ringSteps: { topic: string; slug: string; step: number; target: string }[] = []
@@ -134,6 +162,70 @@ const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
 const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
 const WIDTH = 1440
 const HEIGHT = 900
+function checkBrand(
+  context: string,
+  title: string,
+  block: string,
+  options: { isTool?: boolean; isEndpoint?: boolean } = {},
+): void {
+  if (options.isTool || options.isEndpoint) {
+    if (/data-brand=/.test(block)) {
+      brandIssues += 1
+      failures.push(`${context}: ${options.isTool ? 'tool' : 'endpoint'} "${title}" has a brand icon`)
+    }
+    return
+  }
+
+  const brand = brandOf({ title })
+
+  if (brand === null) return
+
+  brandTitles += 1
+
+  if (!block.includes(`data-brand="${brand.key}"`)) {
+    brandIssues += 1
+    failures.push(`${context}: model "${title}" has no data-brand="${brand.key}"`)
+  }
+}
+
+function checkSlideBrands(context: string, html: string): void {
+  for (const header of findBlocks(html, 'data-details-header')) {
+    const titleBlock = findBlocks(header, 'data-model-title', 'span')[0]
+    if (titleBlock === undefined) continue
+    checkBrand(`${context} details header`, textOf(titleBlock), header, {
+      isEndpoint: /data-model-endpoint=/.test(header) || /data-endpoint-badge/.test(header),
+    })
+  }
+
+  for (const chip of findBlocks(html, 'data-model-chip', 'button')) {
+    const titleBlock = findBlocks(chip, 'data-model-label', 'span')[0]
+    const title = titleBlock === undefined ? '' : textOf(titleBlock)
+    checkBrand(`${context} model card`, title, chip, {
+      isTool: /data-model-tool=/.test(chip),
+      isEndpoint: /data-model-endpoint=/.test(chip) || /data-endpoint-badge/.test(chip),
+    })
+  }
+
+  for (const row of findBlocks(html, 'data-demo-model=', 'button')) {
+    const titleBlock = findBlocks(row, 'data-model-label', 'span')[0]
+    if (titleBlock === undefined) {
+      brandIssues += 1
+      failures.push(`${context}: a model picker row has no data-model-label`)
+      continue
+    }
+    checkBrand(`${context} picker row`, textOf(titleBlock), row, {
+      isEndpoint: /data-endpoint-badge/.test(row),
+    })
+  }
+
+  for (const row of findBlocks(html, 'data-tool-picker-row', 'button')) {
+    if (/data-brand=/.test(row)) {
+      brandIssues += 1
+      failures.push(`${context}: a tool picker row has a brand icon`)
+    }
+  }
+}
+
 const IMAGE_PRESET_FILE =
   'src/app-snapshot/core/presets/image/gemini/gemini-nano-banana-2.1.ts'
 const IMAGE_PRESET_TITLE =
@@ -264,7 +356,12 @@ for (const flow of flows.values()) {
   // Each step file carries its own base, so there is no run to borrow one from.
   ordered.forEach(({ slide, step }, at) => {
     steps += 1
-    const title = /class="inline-flex min-w-0 items-center gap-1\.5 truncate text-xs font-semibold text-fg"[^>]*>\s*([^<]+?)\s*</.exec(slide.html)?.[1]
+    const titleBlock = findBlocks(
+      slide.html,
+      'class="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-fg"',
+      'span',
+    )[0]
+    const title = titleBlock === undefined ? undefined : textOf(titleBlock)
     const hasPlay =
       /aria-label="Play video"/.test(slide.html) ||
       /class="[^"]*bg-vignette-soft[^"]*"/.test(slide.html)
@@ -299,6 +396,7 @@ for (const flow of flows.values()) {
         failures.push(`${topic}/${slug} step ${step}: ${outside} preset title(s) outside the DetailsPanel header row`)
       }
     }
+    checkSlideBrands(`${topic}/${slug} step ${step}`, slide.html)
     if (slide.target !== '') {
       ringSteps.push({ topic, slug, step, target: slide.target })
     }
@@ -322,7 +420,18 @@ for (const flow of flows.values()) {
   })
 }
 
+const heroHtml = readFileSync('dist/index.html', 'utf8')
+const stripItems = findBlocks(heroHtml, 'class="model-strip-item"', 'li')
+if (stripItems.length === 0) {
+  brandIssues += 1
+  failures.push('hero model strip: no model strip items found')
+}
+for (const item of stripItems) {
+  checkBrand('hero model strip', textOf(item), item)
+}
+
 console.log(`details panel title check: ${detailsTitles} titles, ${detailsTitleIssues} outside the header row`)
+console.log(`brand check: ${brandTitles} branded titles, ${brandIssues} issues`)
 console.log(`screen check: ${steps} steps checked, ${failures.length} failures`)
 console.log('| flow | step | transition | screen | same screen | crop changed | base changed | baseChange | camera |')
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')

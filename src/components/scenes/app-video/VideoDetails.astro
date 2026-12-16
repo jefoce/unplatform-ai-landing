@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn'
 import type { FlowPreviewVersionRow, FlowStep } from '../../../data/flows/types'
 import { recordDate, recordDuration, tourMedia } from '../../../data/flows/window'
 import { asset } from '../../../lib/asset'
+import { modelIcon } from '../../../lib/app-icons'
 import { ico, promptMarkup, refThumbMarkup, settingsMarkup } from '../render'
 import { buttonClass, focusProps } from '../shared'
 import MaskVersionEditButton from '../parts/MaskVersionEditButton.astro'
@@ -69,6 +70,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
       data-src="features/history/details/DetailsPanelHeader.tsx:115"
       {...(step ? focusProps(step, 'model') : {})}
     >
+      <Fragment set:html={modelIcon({ modelId: model, title: model, size: 14, fallback: null })} />
       {model}
     </span>
     <span

@@ -3,12 +3,12 @@
 // src/features/generator/options/DurationPopover.tsx,
 // src/features/generator/options/AspectRatioPopover.tsx,
 // src/features/generator/options/ResolutionPopover.tsx.
-import { Activity, AudioLines, Check, ChevronRight, ImageUp, RefreshCw, Scissors, Sparkles } from 'lucide-react'
+import { Activity, AudioLines, Check, ChevronRight, Gauge, ImageUp, RefreshCw, Scissors, Sparkles } from 'lucide-react'
 import { createElement } from 'react'
 
-import type { FlowStep } from '../../../data/flows/types'
+import type { FlowPanelToolKind, FlowStep } from '../../../data/flows/types'
 import { liveVideoPresets, modelLabel, panelToolCopy, videoPreset } from '../../../data/flows/window'
-import { modelIcon } from '../../../lib/app-icons'
+import { modelIcon, modelPickerIcon } from '../../../lib/app-icons'
 import { mapViewportUnits } from '../../../lib/app-viewport'
 import { focusProps } from '../shared'
 import type { SceneState } from '../shared'
@@ -29,6 +29,12 @@ const model = step?.window.model ?? videoPreset.title
 const tool = step?.window.toolMode
 const isToolPickerOpen = step?.window.isToolPickerOpen === true
 const modelTitle = tool ? panelToolCopy[tool.kind].label : model
+const TOOL_ICONS = {
+  upscale: Sparkles,
+  remove_background: Scissors,
+  smooth_motion: Gauge,
+} as const satisfies Record<FlowPanelToolKind, typeof Sparkles>
+const triggerIcon = tool ? ico(TOOL_ICONS[tool.kind], 14) : modelPickerIcon(modelTitle, 14)
 const toolRows = [
   { kind: 'upscale', icon: ImageUp },
   { kind: 'remove_background', icon: Scissors },
@@ -60,6 +66,9 @@ const modelRows = liveVideoPresets.map((preset) => {
   <button
     type="button"
     class="flex w-full items-center justify-between rounded-control glass-control px-4 py-3 text-left hover:bg-hover-strong"
+    data-model-chip
+    data-demo-model-trigger="video"
+    data-model-endpoint={!tool && triggerIcon === '' ? 'true' : undefined}
     data-src="features/generator/model/ModelPickerTrigger.tsx:102"
     {...focus('model')}
   >
@@ -67,7 +76,8 @@ const modelRows = liveVideoPresets.map((preset) => {
       <span class="flex items-center gap-2 text-xs text-fg-2" data-src="features/generator/model/ModelPickerTrigger.tsx:109">
         {tool ? 'Tool' : modelLabel}
       </span>
-      <span class="flex items-center gap-1.5 text-sm font-medium" data-src="features/generator/model/ModelPickerTrigger.tsx:113">
+      <span class="flex items-center gap-1.5 text-sm font-medium" data-model-label data-model-tool={tool ? 'true' : undefined} data-src="features/generator/model/ModelPickerTrigger.tsx:113">
+        <Fragment set:html={triggerIcon} />
         {modelTitle}
       </span>
     </span>
@@ -151,7 +161,7 @@ const modelRows = liveVideoPresets.map((preset) => {
                 </span>
               <span class="min-w-0 flex-1">
                 <span class="flex w-full items-center gap-2">
-                  <span class="min-w-0 flex-1 truncate text-sm font-medium whitespace-nowrap">{row.title}</span>
+                  <span class="min-w-0 flex-1 truncate text-sm font-medium whitespace-nowrap" data-model-label>{row.title}</span>
                   <Fragment set:html={row.price} />
                 </span>
               </span>

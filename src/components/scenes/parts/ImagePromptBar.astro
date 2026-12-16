@@ -15,12 +15,12 @@ import {
   Monitor,
   Paintbrush,
   Plus,
-  Sparkles,
 } from 'lucide-react'
 import { IMAGE_COUNT_MAX } from '@/core/constants'
 import { cn } from '@/lib/cn'
 import type { FlowStep } from '../../../data/flows/types'
 import { mapViewportUnits } from '../../../lib/app-viewport'
+import { modelPickerIcon } from '../../../lib/app-icons'
 import {
   clearDraftLabel,
   imageMaskLabel,
@@ -54,6 +54,7 @@ const chipThumb = (token: string) => {
   return `<img src="${media.src}" width="${media.width}" height="${media.height}" alt="" loading="lazy" class="size-4 rounded-xs object-cover" />`
 }
 const promptHtml = state.hasPrompt ? promptMarkup(win.prompt, chipThumb) : imagePromptPlaceholder
+const modelChipIcon = modelPickerIcon(win.model, 16)
 
 ---
 
@@ -174,12 +175,13 @@ const promptHtml = state.hasPrompt ? promptMarkup(win.prompt, chipThumb) : image
                 class="inline-flex items-center h-8 rounded-control glass-control text-sm font-semibold gap-1.5 shrink-0 px-2.5 text-sm/8 whitespace-nowrap hover:bg-hover-strong text-fg"
                 data-model-chip
                 data-demo-model-trigger="image"
+                data-model-endpoint={modelChipIcon === '' ? 'true' : undefined}
                 data-landmark="image-model-chip"
                 data-src="features/generator/model/ModelPickerTrigger.tsx:80"
                 {...focusProps(step, 'model')}
               >
-                <Fragment set:html={ico(Sparkles, 16, 'shrink-0 text-fg-2')} />
-                <span class="whitespace-nowrap">{win.model}</span>
+                <Fragment set:html={modelChipIcon} />
+                <span class="whitespace-nowrap" data-model-label>{win.model}</span>
                 <Fragment set:html={ico(ChevronRight, 12, 'shrink-0 text-fg-2')} />
               </button>
 
