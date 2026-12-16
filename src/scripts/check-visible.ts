@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
+import { assertFreshPreview, readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface TargetStep {
   topic: string
@@ -150,6 +150,7 @@ async function differingPercent(before: Buffer, after: Buffer): Promise<number> 
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   const steps = readTargets()
   if (steps.length === 0) {
     console.log('ring visibility check: no steps with a target found')

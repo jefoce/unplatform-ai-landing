@@ -4,7 +4,7 @@
  * keeps it or falls to body. Runs against a preview with Chrome on CDP.
  */
 
-import { wait, withPage, type Page } from '../lib/cdp.ts'
+import { assertFreshPreview, wait, withPage, type Page } from '../lib/cdp.ts'
 
 const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
 const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
@@ -60,6 +60,7 @@ async function pressTab(page: Page): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   let failure = ''
   await withPage(CDP, async (page) => {
     await page.goto(`${PREVIEW}/`, WIDTH, HEIGHT)

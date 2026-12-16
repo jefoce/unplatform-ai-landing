@@ -3,7 +3,7 @@
  * Success swaps stars, version, download links and install rows.
  * A failed API keeps every build value and logs no console errors.
  */
-import { wait, withPage, type Page } from '../lib/cdp.ts'
+import { assertFreshPreview, wait, withPage, type Page } from '../lib/cdp.ts'
 import {
   DOWNLOAD_PREFIX,
   INSTALL_KEYS,
@@ -390,6 +390,7 @@ async function runCase(mode: Mode): Promise<CaseResult> {
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   const failures: string[] = []
 
   const success = await runCase('success')

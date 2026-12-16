@@ -4,7 +4,7 @@
  * Runs against a preview with Chrome on the CDP endpoint.
  */
 
-import { wait, withPage, type Page } from '../lib/cdp.ts'
+import { assertFreshPreview, wait, withPage, type Page } from '../lib/cdp.ts'
 
 const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
 const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
@@ -98,6 +98,7 @@ async function click(page: Page, point: Point) {
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   let failure = ''
   await withPage(CDP, async (page) => {
     await page.goto(`${PREVIEW}/`, 1440, 900)

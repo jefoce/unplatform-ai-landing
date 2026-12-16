@@ -8,7 +8,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
+import { assertFreshPreview, readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface Slide {
   html: string
@@ -188,6 +188,7 @@ const PROBE = `(() => {
  * at the centre and at four points a quarter in from each corner.
  */
 async function checkRingTargets(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   if (ringSteps.length === 0) return
   const byFlow = new Map<string, typeof ringSteps>()
   for (const step of ringSteps) {

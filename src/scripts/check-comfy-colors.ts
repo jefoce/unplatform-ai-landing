@@ -4,7 +4,7 @@
  * 20 flat points as the frame. Fails when a channel is more than 6 off.
  */
 import sharp from 'sharp'
-import { withPage } from '../lib/cdp.ts'
+import { assertFreshPreview, withPage } from '../lib/cdp.ts'
 
 const CDP = process.env.CDP_URL ?? 'http://127.0.0.1:9222'
 const PREVIEW = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4321'
@@ -166,6 +166,7 @@ const SAMPLE = (points: Point[]): string => `(async () => {
 })()`
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   await withPage(CDP, async (page) => {
     await page.send('Emulation.setDeviceMetricsOverride', {
       width: FRAME_WIDTH,

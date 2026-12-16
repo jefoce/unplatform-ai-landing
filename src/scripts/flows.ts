@@ -1,5 +1,6 @@
 import './liquid'
 import { parseHash } from '../data/flows/hash'
+import { asset } from '../lib/asset'
 import {
   blurAt,
   CAMERA_DELAY_MS,
@@ -131,7 +132,7 @@ if (root) {
     if (cached) return cached
 
     loadTourCss()
-    const url = `${import.meta.env.BASE_URL}flows/${nextTopic}/${nextFlow}/${stepNumber}.html`
+    const url = asset(`flows/${nextTopic}/${nextFlow}/${stepNumber}.html`)
     const pending = fetch(url)
       .then((response) => {
         if (!response.ok) throw new Error(`step fragment ${key} returned ${response.status}`)

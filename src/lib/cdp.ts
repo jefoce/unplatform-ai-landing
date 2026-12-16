@@ -3,6 +3,8 @@
  * preview. Shared by the overlap and artifact checks.
  */
 
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 
 export interface Version {
@@ -20,6 +22,29 @@ const FLOW_MANIFEST = z.object({ flows: z.array(FLOW_REF) })
 export type FlowRef = z.infer<typeof FLOW_REF>
 
 export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Fails when the preview server does not serve the current dist build.
+ * Compares dist/index.html with the served page by hash.
+ */
+export async function assertFreshPreview(preview: string): Promise<void> {
+  const url = `${preview.replace(/\/+$/, '')}/`
+  const dist = readFileSync('dist/index.html')
+  let response: Response
+  try {
+    response = await fetch(url)
+  } catch (error) {
+    throw new Error(`preview is not reachable at ${url}`, { cause: error })
+  }
+  if (!response.ok) throw new Error(`preview returned ${response.status} at ${url}`)
+  const served = Buffer.from(await response.arrayBuffer())
+  const hash = (data: Buffer): string => createHash('sha256').update(data).digest('hex').slice(0, 16)
+  if (hash(dist) !== hash(served)) {
+    throw new Error(
+      `stale preview at ${url}: served ${hash(served)}, dist ${hash(dist)}. Rebuild and restart pnpm preview.`,
+    )
+  }
+}
 
 type EventHandler = (params: unknown, sessionId?: string) => void
 

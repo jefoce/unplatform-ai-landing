@@ -6,7 +6,7 @@
  * Requires Chrome on the CDP endpoint (default 127.0.0.1:9222).
  */
 
-import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
+import { assertFreshPreview, readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface Box {
   x: number
@@ -100,6 +100,7 @@ function measurePairs(width: number, path: string, items: TextItem[], pairs: Pai
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   const flows = await readFlows(PREVIEW)
   console.log(`flows: ${flows.length}, steps: ${flows.reduce((sum, flow) => sum + flow.steps, 0)}`)
 

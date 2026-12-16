@@ -4,7 +4,7 @@
  * click. Runs against a preview with Chrome on the CDP endpoint.
  */
 
-import { wait, withPage, type Page } from '../lib/cdp.ts'
+import { assertFreshPreview, wait, withPage, type Page } from '../lib/cdp.ts'
 
 type Mode = 'desktop' | 'mobile'
 
@@ -332,6 +332,7 @@ async function liveClick(
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   const failures: string[] = []
 
   const { heroWheel, tourWheel, touchResult, downLoad, install, copy } = await withPage(CDP, async (page) => {

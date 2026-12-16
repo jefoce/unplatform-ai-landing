@@ -4,7 +4,7 @@
  * the CDP endpoint (default 127.0.0.1:9222).
  */
 
-import { readFlows, wait, withPage, type Page } from '../lib/cdp.ts'
+import { assertFreshPreview, readFlows, wait, withPage, type Page } from '../lib/cdp.ts'
 
 interface State {
   x: number
@@ -75,6 +75,7 @@ async function press(page: Page, key: string, code: string, vk: number): Promise
 }
 
 async function main(): Promise<void> {
+  await assertFreshPreview(PREVIEW)
   const flows = (await readFlows(PREVIEW)).filter((flow) => flow.steps >= STEP).slice(0, 3)
   if (flows.length === 0) throw new Error(`no flow has ${STEP} steps`)
 
