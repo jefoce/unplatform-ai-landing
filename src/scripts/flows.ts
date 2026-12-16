@@ -173,13 +173,28 @@ if (root) {
     idle(() => prefetchStep(topic, nextFlow, 1))
   }
 
-  const injectStep = (html: string): HTMLElement => {
+  const injectStep = (html: string, carried: Camera | null = null): HTMLElement => {
     clearCameras()
     pendingCamera = null
     const template = document.createElement('template')
     template.innerHTML = html
     const slide = template.content.querySelector<HTMLElement>('[data-slide]')
     if (!slide) throw new Error(`step fragment for ${topic}/${flow} has no slide`)
+    const screen = slide.dataset.screen ?? ''
+    const layer = slide.querySelector<HTMLElement>('[data-zoom]')
+    // Stage the outgoing camera before the slide enters the DOM so a
+    // same-screen app step never paints at rest while stageCamera runs.
+    if (
+      carried &&
+      layer &&
+      !mobile.matches &&
+      shown >= 0 &&
+      lastScreen !== '' &&
+      screen === lastScreen &&
+      slide.dataset.app === 'true'
+    ) {
+      applyCamera(layer, carried)
+    }
     slidesHost.replaceChildren(slide)
     if (staticChrome) staticChrome.hidden = true
     removeTabStops()
@@ -619,7 +634,7 @@ if (root) {
     }
     // Plain boxes render at full view. Their ring still marks the target.
     const zooms = active.dataset.app === 'true'
-    if (!zooms || !focusTarget(active)) {
+    if (!zooms) {
       applyCamera(layer, REST_CAMERA)
       applyBlur(content, 0)
       markZoom(layer, REST_CAMERA)
@@ -630,6 +645,11 @@ if (root) {
     const from = sameScreen || inMotion ? (carried ?? REST_CAMERA) : REST_CAMERA
     applyCamera(layer, from)
     applyBlur(content, 0)
+    if (!focusTarget(active)) {
+      markZoom(layer, from)
+      updateRing(active, layer, from)
+      return 0
+    }
     void layer.offsetWidth
 
     if (reduce || instant) {
@@ -794,7 +814,7 @@ if (root) {
 
     unloaded = false
     storedSlide = null
-    present(injectStep(html), targetIndex, carried)
+    present(injectStep(html, carried), targetIndex, carried)
   }
 
   const apply = async (nextTopic: string, nextFlow: string, nextStep: number): Promise<void> => {
