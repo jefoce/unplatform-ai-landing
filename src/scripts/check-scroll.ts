@@ -331,6 +331,35 @@ async function liveClick(
   return results
 }
 
+// Jump across the page and back before the next auto-advance.
+async function checkFastScroll(page: Page, mode: Mode, failures: string[]): Promise<void> {
+  const result = await page.evaluate<{ retained: boolean; moving: boolean; overflow: number; worstGap: number }>(`
+    (async () => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+      const slide = document.querySelector('.tour-window [data-slide]')
+      const track = document.querySelector('.model-strip-track')
+      const times = []
+      for (const selector of ['.footer', '#download', '.comfy', '#tour', '.model-strip']) {
+        document.querySelector(selector).scrollIntoView({block: 'center', behavior: 'instant'})
+        for (let i = 0; i < 5; i++) times.push(await frame())
+      }
+      const first = getComputedStyle(track).transform
+      await new Promise(resolve => setTimeout(resolve, 180))
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      return {
+        retained: !!slide?.isConnected,
+        moving: reduced ? getComputedStyle(track).animationName === 'none' : first !== getComputedStyle(track).transform,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        worstGap: Math.round(Math.max(...times.slice(1).map((t, i) => t - times[i])))
+      }
+    })()
+  `)
+  console.log(mode, 'fast scroll', result)
+  if (!result.retained) failures.push(mode + ' tour slide was removed')
+  if (!result.moving) failures.push(mode + ' marquee motion does not match preference')
+  if (result.overflow > 1) failures.push(mode + ' horizontal overflow')
+}
+
 async function main(): Promise<void> {
   await assertFreshPreview(PREVIEW)
   const failures: string[] = []
@@ -342,6 +371,8 @@ async function main(): Promise<void> {
     const heroWheel = await wheel(page, HERO, HERO_CLIP, HERO, heroStart, 'hero')
 
     await navigate(page, `#${SCREEN_STEP}`, 'desktop')
+    await waitForSlide(page)
+    await checkFastScroll(page, 'desktop', failures)
     await scrollInto(page, '#tour', 'start')
     await waitForSlide(page)
     await wait(2000) // the camera zoom settles
@@ -372,6 +403,8 @@ async function main(): Promise<void> {
 
     // Mobile: a touch drag on the tour screen scrolls the page, not the app.
     await navigate(page, `#${SCREEN_STEP}`, 'mobile')
+    await waitForSlide(page)
+    await checkFastScroll(page, 'mobile', failures)
     await scrollInto(page, '#tour', 'start')
     await waitForSlide(page)
     await wait(2000)

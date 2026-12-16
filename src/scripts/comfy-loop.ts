@@ -16,8 +16,9 @@ const makeSource = (src: string, type: string): HTMLSourceElement => {
 const start = (video: HTMLVideoElement): void => {
   if (!loaded.has(video)) {
     loaded.add(video)
-    const webm = video.dataset.loopWebm
-    const mp4 = video.dataset.loopMp4
+    const small = video.clientWidth <= 468
+    const webm = small ? video.dataset.mobileWebm : video.dataset.loopWebm
+    const mp4 = small ? video.dataset.mobileMp4 : video.dataset.loopMp4
     if (webm) video.append(makeSource(webm, 'video/webm'))
     if (mp4) video.append(makeSource(mp4, 'video/mp4'))
     video.load()
@@ -44,4 +45,15 @@ const observer = new IntersectionObserver(
   { threshold: [0, 0.25, 0.75, 1] },
 )
 
-for (const video of videos) observer.observe(video)
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const syncMotion = (): void => {
+  observer.disconnect()
+  for (const video of videos) {
+    if (motion.matches) {
+      video.pause()
+      video.classList.remove('is-playing')
+    } else observer.observe(video)
+  }
+}
+motion.addEventListener('change', syncMotion)
+syncMotion()

@@ -88,6 +88,7 @@
 
   .model-strip.is-offscreen .model-strip-track {
     animation-play-state: paused;
+    will-change: auto;
   }
 
   @media (hover: hover) {
@@ -97,15 +98,8 @@
   }
 }
 
-/* Stop the loop entirely, not just pause it. */
+/* Keep the row manually scrollable when motion is disabled. */
 @media (prefers-reduced-motion: reduce) {
-  .model-strip-track {
-    animation: none;
-  }
-}
-
-/* Phone: a static row the reader scrolls by hand, no loop and no tilt. */
-@media (max-width: 899px), (hover: none) {
   .model-strip {
     overflow-x: auto;
     overflow-y: hidden;

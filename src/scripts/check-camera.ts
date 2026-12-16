@@ -1,7 +1,7 @@
 /*
  * Checks camera continuity through every tour step pair at 1440.
  * Same-screen app steps keep their transform, new screens sit at rest before
- * the zoom, and the offscreen unload restores the settled camera.
+ * the zoom, and scrolling away and back preserves the settled camera.
  */
 import { assertFreshPreview, readFlows, showStep, withPage, type FlowRef } from '../lib/cdp.ts'
 import { CAMERA_DELAY_MS } from '../lib/motion-spec.ts'
@@ -50,7 +50,7 @@ interface B7Result {
   error?: string
   settled?: Camera | null
   firstFrame?: Camera | null
-  insert?: Camera | null
+  offscreen?: Camera | null
   last?: Camera | null
   restFrame?: boolean
   frames?: number
@@ -204,23 +204,14 @@ const PROBE = `(() => {
   probe.b7 = async () => {
     const settled = probe.read()
     if (!settled) return { error: 'no active camera' }
-    const target = document.querySelector('footer') || document.body
-    target.scrollIntoView({ block: 'center' })
-    const unloadDeadline = performance.now() + 2000
-    let unloaded = false
-    while (performance.now() < unloadDeadline) {
-      await new Promise(requestAnimationFrame)
-      if (!document.querySelector('[data-slide]')) {
-        unloaded = true
-        break
-      }
-    }
-    if (!unloaded) return { error: 'slide was not unloaded offscreen', settled }
-    probe.insert = null
-    document.querySelector('#tour').scrollIntoView({ block: 'center' })
+    const original = document.querySelector('[data-slide]')
+    document.querySelector('footer').scrollIntoView({ block: 'center', behavior: 'instant' })
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame)
+    if (!original || original.getBoundingClientRect().bottom > 0) return { error: 'slide did not leave viewport' }
+    const offscreen = probe.read()
+    document.querySelector('#tour').scrollIntoView({ block: 'center', behavior: 'instant' })
     const deadline = performance.now() + 3000
     let firstFrame = null
-    let insert = null
     let restored = false
     let restFrame = false
     let frames = 0
@@ -228,13 +219,12 @@ const PROBE = `(() => {
     while (performance.now() < deadline) {
       await new Promise(requestAnimationFrame)
       const slide = document.querySelector('[data-slide]')
-      if (!slide) continue
+      if (slide !== original) return { error: 'slide replaced while scrolling' }
       const layer = slide.querySelector('[data-zoom]')
       const transform = layer ? parse(getComputedStyle(layer).transform) : null
       if (!restored) {
         restored = true
         firstFrame = transform
-        insert = probe.insert ? probe.insert.transform : null
       }
       if (transform) {
         frames += 1
@@ -245,7 +235,7 @@ const PROBE = `(() => {
       }
       if (frames >= 6) break
     }
-    return { settled, firstFrame, insert, last, restFrame, frames }
+    return { settled, firstFrame, offscreen, last, restFrame, frames }
   }
   window.__cam = probe
 })()`
@@ -296,8 +286,8 @@ function validateB7(result: B7Result): string[] {
   if (!sameCamera(result.firstFrame ?? null, settled)) {
     problems.push(`b7 first frame ${fmt(result.firstFrame ?? null)} differs from settled ${fmt(settled)}`)
   }
-  if (!sameCamera(result.insert ?? null, settled)) {
-    problems.push(`b7 insertion ${fmt(result.insert ?? null)} differs from settled ${fmt(settled)}`)
+  if (!sameCamera(result.offscreen ?? null, settled)) {
+    problems.push(`b7 offscreen ${fmt(result.offscreen ?? null)} differs from settled ${fmt(settled)}`)
   }
   if (result.restFrame) problems.push('b7 reset to 100% while restoring')
   if (!sameCamera(result.last ?? null, settled)) {
@@ -418,7 +408,7 @@ async function main(): Promise<void> {
   for (const line of failures) console.log(`fail: ${line}`)
   console.log(`${sameMoves} same-screen moves, ${resets} resets`)
   console.log(`${newZooms} new-screen zooms, ${newFailures} failures`)
-  console.log(`B7 restore: ${b7}`)
+  console.log(`B7 retention: ${b7}`)
   if (resets > 0 || newFailures > 0 || failures.length > 0 || b7 !== 'pass') process.exitCode = 1
 }
 
