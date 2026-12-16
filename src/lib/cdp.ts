@@ -150,6 +150,76 @@ export async function readFlows(preview: string): Promise<FlowRef[]> {
 }
 
 /**
+ * Turns off motion so each step applies its final framing at once.
+ */
+export async function reduceMotion(page: Page): Promise<void> {
+  await page.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  })
+}
+
+/**
+ * Switches the tour by hash and waits until the requested step is shown.
+ * Throws when the slide does not arrive within five seconds.
+ */
+export async function showStep(
+  page: Page,
+  topic: string,
+  flow: string,
+  step: number,
+  total: number,
+): Promise<void> {
+  const loaded = await page.evaluate<boolean>(`(async () => {
+    location.hash = ${JSON.stringify(`#${topic}/${flow}/${step}`)}
+    const deadline = performance.now() + 5000
+    let slide = null
+    while (performance.now() < deadline) {
+      const panel = document.querySelector('.flow-panel:not([hidden])')
+      slide = panel?.querySelector('.tour-slide:not([hidden])') ?? null
+      const count = panel?.querySelector('[data-count]')?.textContent?.trim() ?? ''
+      if (
+        panel?.getAttribute('data-topic') === ${JSON.stringify(topic)} &&
+        panel?.getAttribute('data-flow') === ${JSON.stringify(flow)} &&
+        slide !== null &&
+        count === ${JSON.stringify(`${step} / ${total}`)}
+      ) break
+      slide = null
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+    if (slide === null) return false
+    slide.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+    const links = [...document.querySelectorAll('link[rel="stylesheet"]')]
+    await Promise.all(
+      links.map((link) =>
+        link.sheet ? null : new Promise((resolve) => {
+          link.addEventListener('load', resolve, { once: true })
+          link.addEventListener('error', resolve, { once: true })
+        }),
+      ),
+    )
+    await document.fonts.ready
+    const images = [...slide.querySelectorAll('img')]
+    for (const img of images) {
+      if (img.loading === 'lazy') img.loading = 'eager'
+    }
+    await Promise.race([
+      Promise.all(
+        images.map((img) =>
+          img.complete ? null : new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true })
+            img.addEventListener('error', resolve, { once: true })
+          }),
+        ),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ])
+    dispatchEvent(new Event('resize'))
+    return true
+  })()`)
+  if (!loaded) throw new Error(`step ${topic}/${flow}/${step} did not load`)
+}
+
+/**
  * Opens one browser target for a check and closes it when `run` settles.
  * A windowed target stays visible, which Chrome requires to decode media.
  */

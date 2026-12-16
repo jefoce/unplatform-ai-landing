@@ -324,8 +324,17 @@ function applyInstallRows(): void {
       link.href = asset.url
       link.textContent = asset.name
     }
+    const text = `${formatBytes(asset.bytes)} download.`
     const size = row.querySelector<HTMLElement>('[data-install-size]')
-    if (size) size.textContent = `${formatBytes(asset.bytes)} download.`
+    if (size) size.textContent = text
+    else if (link) {
+      const created = document.createElement('p')
+      created.dataset.text = ''
+      created.dataset.installSize = ''
+      created.className = 'text-xs text-fg-2'
+      created.textContent = text
+      link.after(created)
+    }
   }
 }
 

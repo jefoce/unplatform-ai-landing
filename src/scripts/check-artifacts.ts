@@ -4,7 +4,7 @@
  * the CDP endpoint (default 127.0.0.1:9222).
  */
 
-import { readFlows, withPage } from '../lib/cdp.ts'
+import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface Artifact {
   width: number
@@ -76,7 +76,7 @@ const MEASURE = (appClasses: string[], minSize: number): Omit<Artifact, 'width' 
     const rect = element.getBoundingClientRect()
     if (rect.width < minSize || rect.height < minSize) continue
     if ((element.textContent ?? '').trim() !== '') continue
-    if (element.querySelector('img, svg, picture, video, canvas') !== null) continue
+    if (element.querySelector('img, svg, picture, video, canvas, [style*="mask-image"], [style*="background-image"]') !== null) continue
     if ([...element.classList].some((name) => vendored.has(name))) continue
 
     found.push({
@@ -144,12 +144,14 @@ async function main(): Promise<void> {
   const artifacts: Artifact[] = []
   const overflows: (ImageOverflow & { path: string })[] = []
   await withPage(CDP, async (page) => {
+    await reduceMotion(page)
     for (const width of WIDTHS) {
       await page.setViewport(width, HEIGHT)
+      await page.goto(`${PREVIEW}/?w=${width}`, width, HEIGHT)
       for (const flow of flows) {
         for (let step = 1; step <= flow.steps; step++) {
           const path = `${flow.topic}/${flow.flow}/${step}`
-          await page.goto(`${PREVIEW}/?w=${width}#${path}`, width, HEIGHT)
+          await showStep(page, flow.topic, flow.flow, step, flow.steps)
           const rows = await page.evaluate<Omit<Artifact, 'width' | 'path'>[]>(
             `(${MEASURE.toString()})(${JSON.stringify(APP_CLASSES)}, ${MIN_SIZE})`,
           )

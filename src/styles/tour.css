@@ -151,6 +151,19 @@
   }
 }
 
+@media (min-width: 900px) {
+  .tour-window [data-focus-target='versions'] {
+    flex-grow: 0;
+    flex-basis: auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .tour-window [data-focus-id='versions'] {
+    display: none;
+  }
+}
+
 /* A simplified external page: the box keeps only the named controls. */
 .tour-ext {
   justify-content: flex-start;

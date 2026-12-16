@@ -177,10 +177,16 @@ html::-webkit-scrollbar-thumb:hover {
   justify-content: flex-end;
   gap: 0.2rem;
   margin-inline-start: 0.3rem;
-  /* Reserve icon + gap + a "9.9k" count, so a live update cannot move the nav.
-     The spare room sits left of the star, so the count hugs the label. */
-  min-inline-size: calc(14px + 0.2rem + 2.6em);
+  /* Reserve icon + gap + the measured "1.2k" count (2.3em at 11px), so a live
+     update cannot move the nav or the star. The build count "6" is narrower. */
+  min-inline-size: calc(14px + 0.2rem + 2.3em);
   text-transform: none;
+}
+
+.card-link-stars span {
+  display: inline-block;
+  inline-size: 2.3em;
+  text-align: right;
 }
 
 .card-link-stars svg {

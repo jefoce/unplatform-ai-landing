@@ -20,7 +20,7 @@ const { step } = Astro.props
       <span class="text-xs text-fg-2">ComfyUI</span>
     </div>
     <div class="p-4 font-mono text-sm">
-      <p class="w-fit text-fg" {...focusProps(step, 'comfy-terminal-command')}>
+      <p class="w-fit rounded-control bg-surface-2 px-2 py-1 text-fg" {...focusProps(step, 'comfy-terminal-command')}>
         <span class="text-fg-3">$ </span>python main.py --listen
       </p>
       <p class="comfy-terminal-line mt-1 text-fg-2">

@@ -15,7 +15,7 @@ const stars = await loadStars()
         <>
           <span class="card-link-stars">
             <Fragment set:html={ico(Star, 14)} />
-            {stars !== null && <span>{formatStars(stars)}</span>}
+            <span>{stars !== null ? formatStars(stars) : ''}</span>
           </span>{' '}
           {link.label}
         </>

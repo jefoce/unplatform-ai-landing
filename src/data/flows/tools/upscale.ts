@@ -78,7 +78,7 @@ export const upscale: Flow = {
       crop: popoverCrop,
       kind: 'image',
       scene: 'upscale-popover',
-      focus: 'upscale-popover',
+      focus: 'tier',
       window: { ...base, upscale: { scale: 2, tier: 'quality', isTierOpen: true } },
     }),
     withCrop({

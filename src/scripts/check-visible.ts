@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { wait, withPage } from '../lib/cdp.ts'
+import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface TargetStep {
   topic: string
@@ -107,28 +107,20 @@ const MEASURE = `(() => {
   }
 })()`
 
+const FRAME = `(async () => {
+  const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
+  const target = slide && slide.querySelector('[data-focus-target]')
+  if (target) target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+  dispatchEvent(new Event('resize'))
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+})()`
+
 const SET_HIDDEN = (hidden: boolean): string => `(() => {
   const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
   const target = slide && slide.querySelector('[data-focus-target]')
   if (!target) return false
   target.style.visibility = '${hidden ? 'hidden' : ''}'
   return true
-})()`
-
-/*
- * Waits for the tour to show the requested step and for every camera animation
- * on its zoom layer to finish, so the ring is captured at rest.
- */
-const SETTLE = (step: number): string => `(async () => {
-  const counter = document.querySelector('[data-count]')
-  const want = '${step + 1}'
-  const deadline = performance.now() + 2000
-  while (counter && (counter.textContent || '').trim().split(' ')[0] !== want && performance.now() < deadline) {
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-  }
-  const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
-  const layer = slide && slide.querySelector('[data-zoom]')
-  if (layer) await Promise.all(layer.getAnimations().map((animation) => animation.finished))
 })()`
 
 async function pixels(png: Buffer): Promise<{ data: Buffer; width: number; height: number }> {
@@ -174,16 +166,19 @@ async function main(): Promise<void> {
   for (const list of byFlow.values()) list.sort((a, b) => a.step - b.step)
   const failed: string[] = []
   let measured = 0
+  const totals = new Map(
+    (await readFlows(PREVIEW)).map((flow) => [`${flow.topic}/${flow.flow}`, flow.steps]),
+  )
   await withPage(CDP, async (page) => {
+    await reduceMotion(page)
+    await page.goto(`${PREVIEW}/`, WIDTH, HEIGHT)
     for (const [key, list] of byFlow) {
       const [topic, slug] = key.split('/')
-      const first = list[0]
-      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
-      await wait(700)
+      const total = totals.get(key) ?? Math.max(...list.map((step) => step.step))
       for (const step of list) {
         if (step.target === '') continue // No focus target means no ring to measure.
-        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
-        await page.evaluate(SETTLE(step.step - 1))
+        await showStep(page, topic, slug, step.step, total)
+        await page.evaluate(FRAME)
         const box = await page.evaluate<Box | null>(MEASURE)
         if (box === null) {
           failed.push(`${key} step ${step.step}: no ring target found`)
@@ -201,7 +196,7 @@ async function main(): Promise<void> {
           clip,
         })
         await page.evaluate(SET_HIDDEN(true))
-        await wait(60)
+        await page.evaluate('new Promise((resolve) => requestAnimationFrame(resolve))')
         const after = await page.send<{ data: string }>('Page.captureScreenshot', {
           format: 'png',
           fromSurface: true,

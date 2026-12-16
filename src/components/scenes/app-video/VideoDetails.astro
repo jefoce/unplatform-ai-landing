@@ -159,7 +159,10 @@ const promptHtml = promptMarkup(prompt, (token) => {
           Versions
         </p>
       </div>
-      <div class="relative flex flex-col" data-src="features/history/details/EditStripList.tsx:98">
+      <div
+        class="relative flex flex-col"
+        data-src="features/history/details/EditStripList.tsx:98"
+      >
         <ul
           class="flex min-h-0 grow basis-0 flex-col gap-0.5 overflow-y-auto"
           data-src="features/history/details/EditStripList.tsx:99"
@@ -179,6 +182,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
                     row.isCurrent === true && 'bg-hover-strong',
                   )}
                   data-src={index === 0 ? 'features/history/details/EditStripRow.tsx:78' : undefined}
+                  {...(row.isMaskEdit === true && step ? focusProps(step, 'edit-mask') : {})}
                 >
                   <button
                     type="button"
@@ -276,9 +280,7 @@ const promptHtml = promptMarkup(prompt, (token) => {
                       </span>
                     </span>
                   </button>
-                  {row.isMaskEdit === true && (
-                    <MaskVersionEditButton step={step} focusId="edit-mask" />
-                  )}
+                  {row.isMaskEdit === true && <MaskVersionEditButton />}
                   {row.isMaskEdit !== true && (
                     <span
                       data-edit-slot=""

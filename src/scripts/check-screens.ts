@@ -8,7 +8,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { wait, withPage } from '../lib/cdp.ts'
+import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface Slide {
   html: string
@@ -198,16 +198,18 @@ async function checkRingTargets(): Promise<void> {
   }
   const table: string[] = []
   const failed: string[] = []
+  const totals = new Map(
+    (await readFlows(PREVIEW)).map((flow) => [`${flow.topic}/${flow.flow}`, flow.steps]),
+  )
   await withPage(CDP, async (page) => {
+    await reduceMotion(page)
+    await page.goto(`${PREVIEW}/`, WIDTH, HEIGHT)
     for (const [key, list] of byFlow) {
       const [topic, slug] = key.split('/')
-      const first = list[0]
-      await page.goto(`${PREVIEW}/#${topic}/${slug}/${first.step}`, WIDTH, HEIGHT)
-      await wait(700)
+      const total = totals.get(key) ?? Math.max(...list.map((step) => step.step))
       for (const step of list) {
         if (step.target === '') continue // No focus target means no ring to probe.
-        await page.evaluate(`location.hash = '#${topic}/${slug}/${step.step}'`)
-        await wait(700)
+        await showStep(page, topic, slug, step.step, total)
         const hit = await page.evaluate<RingHit | null>(PROBE)
         if (hit === null) {
           failed.push(`${key} step ${step.step}: no ring target found`)

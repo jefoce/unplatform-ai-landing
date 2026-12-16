@@ -4,7 +4,7 @@
  * on the CDP endpoint (default 127.0.0.1:9222).
  */
 
-import { readFlows, withPage } from '../lib/cdp.ts'
+import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 import { ZOOM_MAX, ZOOM_MIN } from '../lib/motion-spec.ts'
 
 interface Clip {
@@ -80,8 +80,29 @@ const MEASURE_RING = (): { min: number; radius: number; halfHeight: number; half
     if (!clamped.bottom) min = Math.min(min, inner.bottom - box.bottom)
   }
 
-  // Text boxes are the boxes of elements with a direct text node. A box clipped
-  // by its own overflow stays the size the user sees.
+  const visibleBox = (element: HTMLElement, box: DOMRect): { left: number; right: number; top: number; bottom: number } => {
+    const clipped = { left: box.left, right: box.right, top: box.top, bottom: box.bottom }
+    let node = element.parentElement
+    while (node && node !== slide) {
+      const style = getComputedStyle(node)
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const clip = node.getBoundingClientRect()
+        if (style.overflowX !== 'visible') {
+          clipped.left = Math.max(clipped.left, clip.left)
+          clipped.right = Math.min(clipped.right, clip.right)
+        }
+        if (style.overflowY !== 'visible') {
+          clipped.top = Math.max(clipped.top, clip.top)
+          clipped.bottom = Math.min(clipped.bottom, clip.bottom)
+        }
+      }
+      node = node.parentElement
+    }
+    return clipped
+  }
+
+  // Text boxes are the boxes of elements with a direct text node, trimmed to
+  // the overflow clips between the box and the slide.
   const texts = [target, ...target.querySelectorAll<HTMLElement>('*')].filter((element) =>
     [...element.childNodes].some(
       (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
@@ -89,8 +110,8 @@ const MEASURE_RING = (): { min: number; radius: number; halfHeight: number; half
   )
   let text = false
   for (const element of texts) {
-    const box = element.getBoundingClientRect()
-    if (box.width === 0 || box.height === 0) continue
+    const box = visibleBox(element, element.getBoundingClientRect())
+    if (box.right - box.left <= 0 || box.bottom - box.top <= 0) continue
     // Text clipped by the crop does not sit next to the ring.
     const shown =
       box.right > view.left &&
@@ -156,6 +177,7 @@ const MEASURE = (tolerance: number): Omit<Clip, 'width' | 'path'>[] => {
     if (classNames.includes('ring-inset')) continue
 
     const rect = element.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) continue
     const style = getComputedStyle(element)
     let spread = 0
 
@@ -218,7 +240,10 @@ const MEASURE = (tolerance: number): Omit<Clip, 'width' | 'path'>[] => {
  */
 const HAS_TARGET = `(() => {
   const slide = document.querySelector('.flow-panel:not([hidden]) [data-slide]:not([hidden])')
-  return Boolean(slide && slide.querySelector('[data-focus-target]'))
+  const targets = slide ? [...slide.querySelectorAll('[data-focus-target]')] : []
+  const target = targets[targets.length - 1]
+  const rect = target?.getBoundingClientRect()
+  return Boolean(rect && rect.width > 0 && rect.height > 0)
 })()`
 
 async function main(): Promise<void> {
@@ -230,15 +255,14 @@ async function main(): Promise<void> {
   await withPage(CDP, async (page) => {
     // Reduced motion shows the framed (zoomed) state at once, so every step is
     // measured at its final framing.
-    await page.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-    })
+    await reduceMotion(page)
     for (const width of WIDTHS) {
       await page.setViewport(width, HEIGHT)
+      await page.goto(`${PREVIEW}/?w=${width}`, width, HEIGHT)
       for (const flow of flows) {
         for (let step = 1; step <= flow.steps; step++) {
           const path = `${flow.topic}/${flow.flow}/${step}`
-          await page.goto(`${PREVIEW}/?w=${width}#${path}`, width, HEIGHT)
+          await showStep(page, flow.topic, flow.flow, step, flow.steps)
           const hasTarget = await page.evaluate<boolean>(HAS_TARGET)
           if (!hasTarget) continue
           const rows = await page.evaluate<Omit<Clip, 'width' | 'path'>[]>(

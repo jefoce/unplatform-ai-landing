@@ -6,7 +6,7 @@
  * Requires Chrome on the CDP endpoint (default 127.0.0.1:9222).
  */
 
-import { readFlows, withPage } from '../lib/cdp.ts'
+import { readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
 
 interface Box {
   x: number
@@ -107,12 +107,14 @@ async function main(): Promise<void> {
   const empty: string[] = []
 
   await withPage(CDP, async (page) => {
+    await reduceMotion(page)
     for (const width of WIDTHS) {
       await page.setViewport(width, HEIGHT)
+      await page.goto(`${PREVIEW}/?w=${width}`, width, HEIGHT)
       for (const flow of flows) {
         for (let step = 1; step <= flow.steps; step++) {
           const path = `${flow.topic}/${flow.flow}/${step}`
-          await page.goto(`${PREVIEW}/?w=${width}#${path}`, width, HEIGHT)
+          await showStep(page, flow.topic, flow.flow, step, flow.steps)
           const items = await page.evaluate<TextItem[]>(`(${MEASURE.toString()})()`)
           if (items.length === 0) {
             empty.push(`${width} ${path}`)

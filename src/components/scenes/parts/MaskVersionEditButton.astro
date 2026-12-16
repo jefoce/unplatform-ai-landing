@@ -5,18 +5,14 @@
  */
 import { Paintbrush } from 'lucide-react'
 import { maskCopy } from '../../../data/flows/window'
-import type { FlowStep } from '../../../data/flows/types'
 import { ico } from '../render'
-import { buttonClass, focusProps } from '../shared'
+import { buttonClass } from '../shared'
 
 interface Props {
-  step?: FlowStep
-  focusId?: string
   isUnavailable?: boolean
 }
 
-const { step, focusId, isUnavailable = false } = Astro.props
-const focusAttrs = step !== undefined && focusId !== undefined ? focusProps(step, focusId) : {}
+const { isUnavailable = false } = Astro.props
 ---
 
 <span
@@ -24,7 +20,6 @@ const focusAttrs = step !== undefined && focusId !== undefined ? focusProps(step
   aria-disabled={isUnavailable ? 'true' : undefined}
   class="inline-flex"
   data-src="ui/MaskVersionEditButton.tsx:44"
-  {...focusAttrs}
 >
   <button
     type="button"
