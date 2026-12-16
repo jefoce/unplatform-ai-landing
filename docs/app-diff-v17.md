@@ -2,7 +2,7 @@
 
 Old pin `d59e58a9`, new pin `16879e4f0` on branch `0.6.0` (2026-12-15T10:38:50+02:00). `origin/0.6.0` local ref is `16879e4f03b64a5d005b3b4925accb20a631c988`. The `git fetch` failed with `EPERM` on `../VideoGen/.git/FETCH_HEAD`, so `origin/0.6.0` was not refreshed. The local `0.6.0` branch is 6 commits ahead (`84e1fa32`, including unpushed `133c106f5` and `c6cfe43a9`); those commits are not used.
 
-Vendored files: 327 snapshot modules and 207 `SOURCE_ONLY` mirrors, 477 unique app source files (57 also mirrored as raw text), plus `README.md` and the regenerated `tokens.css` and `glass.css`: 478 rows. App diff at the two pins: 41 added, 140 changed, 294 unchanged. Verdicts: 130 Kept, 30 Adapted, 1 Replaced, 317 No landing effect.
+Vendored files: 327 snapshot modules and 207 `SOURCE_ONLY` mirrors, 477 unique app source files (57 also mirrored as raw text), plus `README.md` and the regenerated `tokens.css` and `glass.css`: 499 rows. App diff at the two pins: 41 added, 140 changed, 294 unchanged. Verdicts: 129 Kept, 44 Adapted, 1 Replaced, 325 No landing effect.
 
 Verdict: **Kept** means the landing keeps the vendored text and needs no edit. **Adapted** means landing code or a scene was changed to follow it. **Replaced** means the app replaced the old API and the landing now uses the new one. **No landing effect** means no landing element or code path surfaces the change.
 
