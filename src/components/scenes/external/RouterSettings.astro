@@ -1,0 +1,27 @@
+---
+/*
+ * Neutral router settings box with a DHCP reservation form. Generic copy
+ * fixed in docs/review_v18.md A2.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { buttonClass } from '../shared'
+import ExternalField from './ExternalField.astro'
+import ExternalPage from './ExternalPage.astro'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<ExternalPage step={step} site="Router settings">
+  <div class="flex min-h-0 flex-1 flex-col gap-3">
+    <h3 data-text class="text-lg font-semibold text-fg">DHCP reservation</h3>
+    <ExternalField label="MAC address" value="aa:bb:cc:dd:ee:ff" />
+    <ExternalField label="IP address" value="192.168.1.20" />
+    <div class="flex justify-end">
+      <span data-text class={buttonClass('primary', 'sm')}>Save</span>
+    </div>
+  </div>
+</ExternalPage>

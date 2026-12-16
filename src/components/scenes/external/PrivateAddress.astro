@@ -1,0 +1,25 @@
+---
+/*
+ * Plain box for turning off a private or random Wi-Fi address. Generic copy
+ * fixed in docs/review_v18.md A2.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { focusRoot } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div class="tour-plain-scene tour-ext" {...focusRoot(step)}>
+  <div class="tour-ext-page">
+    <div class="flex min-h-0 flex-1 items-center">
+      <p data-text class="text-sm text-fg">
+        Private Wi-Fi address (macOS) or Random hardware addresses (Windows): turn it off for this
+        network
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+---
+/*
+ * Plain box with a router admin address bar. Generic copy fixed in
+ * docs/review_v18.md A2.
+ */
+import type { FlowStep } from '../../../data/flows/types'
+import { focusRoot } from '../shared'
+
+interface Props {
+  step: FlowStep
+}
+
+const { step } = Astro.props
+---
+
+<div class="tour-plain-scene tour-ext" {...focusRoot(step)}>
+  <div class="tour-ext-page">
+    <div class="flex min-h-0 flex-1 flex-col justify-center gap-3">
+      <p data-text class="rounded-control border border-line-strong bg-page-2 px-3 py-2 font-mono text-sm text-fg">
+        http://192.168.1.1
+      </p>
+      <p data-text class="text-xs text-fg-2">
+        often 192.168.1.1 or 192.168.0.1, printed on the router
+      </p>
+    </div>
+  </div>
+</div>

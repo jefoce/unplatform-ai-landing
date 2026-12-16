@@ -13,6 +13,10 @@ import ComfyUnplatformSettings from './ComfyUnplatformSettings.astro'
 import ComfyWorkflow from './ComfyWorkflow.astro'
 import Terminal from './Terminal.astro'
 import FinderWindow from './external/FinderWindow.astro'
+import MacAddress from './external/MacAddress.astro'
+import PrivateAddress from './external/PrivateAddress.astro'
+import RouterAddress from './external/RouterAddress.astro'
+import RouterSettings from './external/RouterSettings.astro'
 import CleanUp from './CleanUp.astro'
 import Depth from './Depth.astro'
 import DownloadDialog from './DownloadDialog.astro'
@@ -60,6 +64,10 @@ export const sceneComponents: Record<SceneName, AstroComponentFactory> = {
   'comfy-settings': ComfyUnplatformSettings,
   'comfy-config': ComfyConfig,
   terminal: Terminal,
+  'mac-address': MacAddress,
+  'private-address': PrivateAddress,
+  'router-address': RouterAddress,
+  'router-settings': RouterSettings,
   finder: FinderWindow,
 }
 
@@ -80,6 +88,10 @@ export const externalScenes = [
   'comfy-settings',
   'comfy-config',
   'terminal',
+  'mac-address',
+  'private-address',
+  'router-address',
+  'router-settings',
   'finder',
 ] as const satisfies readonly SceneName[]
 

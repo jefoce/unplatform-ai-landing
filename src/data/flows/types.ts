@@ -4,6 +4,7 @@ export const NEED_KINDS = [
   'OpenRouter key or ComfyUI',
   'OpenRouter key',
   'GPU with ComfyUI',
+  'Router admin access',
   'Cloudflare account',
   'Built-in models',
 ] as const
@@ -49,6 +50,7 @@ export const FLOW_SLUGS = [
   'own-workflow',
   'masks',
   'share-over-lan',
+  'fixed-ip',
   'filters',
   'select-export',
   'files',
@@ -89,6 +91,10 @@ export const sceneNames = [
   'comfy-settings',
   'comfy-config',
   'terminal',
+  'mac-address',
+  'private-address',
+  'router-address',
+  'router-settings',
   'finder',
 ] as const
 
@@ -498,6 +504,11 @@ export interface FlowResult {
   alt: string
 }
 
+export interface FlowCommandRow {
+  label: string
+  commands: string[]
+}
+
 export interface FlowStep {
   id: string
   label: string
@@ -514,6 +525,7 @@ export interface FlowStep {
   shortcut?: MaskShortcut
   isHold?: boolean
   command?: string
+  commandRows?: FlowCommandRow[]
   commandResult?: string
   kind?: 'video' | 'image'
   logo?: 'comfyui'

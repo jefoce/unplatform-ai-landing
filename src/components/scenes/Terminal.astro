@@ -1,7 +1,7 @@
 ---
 /*
- * Reusable terminal plain box. The command comes from the step and the
- * optional result line is a printed command output.
+ * Reusable terminal plain box. Commands come from the step and the optional
+ * result line is a printed command output.
  */
 import type { FlowStep } from '../../data/flows/types'
 import { focusProps, focusRoot } from './shared'
@@ -19,13 +19,36 @@ const { step } = Astro.props
       <span class="tour-chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
     <div class="p-4 font-mono text-sm">
-      <p
-        data-text
-        class="w-fit max-w-full rounded-control bg-surface-2 px-2 py-1 break-words text-fg"
-        {...focusProps(step, 'terminal-command')}
-      >
-        <span class="text-fg-3">$ </span>{step.command}
-      </p>
+      {step.commandRows ? (
+        <div class="flex flex-col gap-2">
+          {step.commandRows.map((row) => (
+            <div class="flex flex-col gap-1">
+              <p data-text class="text-xs text-fg-2">{row.label}</p>
+              <div class="flex flex-wrap items-center gap-1.5">
+                {row.commands.map((command, index) => (
+                  <>
+                    {index > 0 && <span data-text class="text-xs text-fg-3">or</span>}
+                    <p
+                      data-text
+                      class="w-fit max-w-full rounded-control bg-surface-2 px-2 py-1 break-words text-fg"
+                    >
+                      <span class="text-fg-3">$ </span>{command}
+                    </p>
+                  </>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p
+          data-text
+          class="w-fit max-w-full rounded-control bg-surface-2 px-2 py-1 break-words text-fg"
+          {...focusProps(step, 'terminal-command')}
+        >
+          <span class="text-fg-3">$ </span>{step.command}
+        </p>
+      )}
       {step.commandResult && (
         <p data-text class="mt-1 text-fg-2">{step.commandResult}</p>
       )}
