@@ -175,11 +175,17 @@ export const downloadToastText =
 export const copyLabel = 'Copy'
 export const closeLabel = 'Close'
 
+interface FaqLink {
+  label: string
+  href: string
+}
+
 export interface FaqItem {
   question: string
   answer?: string
   command?: string
-  link?: { label: string, href: string }
+  link?: FaqLink
+  links?: FaqLink[]
   table?: FaqTable
 }
 
@@ -267,6 +273,15 @@ export const faqItems: FaqItem[] = [
     question: 'Do I need a GPU?',
     answer:
       'No. OpenRouter models run on the provider machines. The built-in tools run on your computer CPU or GPU and download each model the first time you use it. Only ComfyUI models need your own GPU setup.',
+  },
+  {
+    question: 'Can I run ComfyUI on another computer?',
+    answer:
+      'Start ComfyUI on the local network with python main.py --listen 0.0.0.0, then use its LAN address in the app endpoint, for example http://192.168.1.20:8188/upai. Turn on LAN access in the pack settings and set an API token, since with LAN access on and no token anyone who can reach the port can upload files and run workflows. Never open the port to the internet. For remote access, use a private tunnel such as Tailscale or an SSH tunnel.',
+    links: [
+      { label: 'Share over the network', href: '#local/share-over-lan/1' },
+      { label: 'Fixed IP on your router', href: '#local/fixed-ip/1' },
+    ],
   },
   {
     question: 'Which models are supported?',

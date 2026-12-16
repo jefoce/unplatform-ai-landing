@@ -20,6 +20,16 @@ import { faqItems, faqTitle } from '../content/site'
               {item.answer ?? null}
               {item.link ? <a href={item.link.href}>{item.link.label}</a> : null}
               {
+                item.links
+                  ? item.links.map((link, index) => (
+                      <>
+                        {index > 0 ? ' · ' : null}
+                        <a href={link.href}>{link.label}</a>
+                      </>
+                    ))
+                  : null
+              }
+              {
                 item.command ? (
                   <div class="flow-command mt-3">
                     <pre><code>{item.command}</code></pre>

@@ -960,6 +960,10 @@
   align-items: center;
   gap: 10px;
   min-block-size: 24px;
+  padding: 6px 8px;
+  border: 1px solid #4e4e4e;
+  border-radius: 4px;
+  background-color: #262729;
 }
 
 .comfy-settings-label {

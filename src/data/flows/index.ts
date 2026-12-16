@@ -22,6 +22,8 @@ import { settingsAndPrice } from './video/settings-and-price'
 import { referencesAndImageInPrompt } from './video/references-and-image-in-prompt'
 import { installTheComfyuiNode } from './local/install-the-comfyui-node'
 import { addAnEndpoint } from './local/add-an-endpoint'
+import { shareOverLan } from './local/share-over-lan'
+import { fixedIp } from './local/fixed-ip'
 import { useYourOwnWorkflow } from './local/use-your-own-workflow'
 import { masksInComfyui } from './local/masks-in-comfyui'
 import { filtersAndFavorites } from './library/filters-and-favorites'
@@ -79,7 +81,14 @@ export const topics: Topic[] = [
   {
     slug: 'local',
     label: 'Local',
-    flows: [installTheComfyuiNode, addAnEndpoint, useYourOwnWorkflow, masksInComfyui],
+    flows: [
+      installTheComfyuiNode,
+      addAnEndpoint,
+      shareOverLan,
+      fixedIp,
+      useYourOwnWorkflow,
+      masksInComfyui,
+    ],
   },
   {
     slug: 'library',
