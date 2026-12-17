@@ -1,11 +1,11 @@
+import { parseAsset, releaseTag, releaseUrl } from './release-shared'
 import { repoSlug, repoUrl } from '../content/site'
-import { firstSentence, readLatestRelease, stripMarkup } from './changelog'
+import { readLatestRelease } from './changelog'
 
 const API_URL = `https://api.github.com/repos/${repoSlug}/releases/latest`
 const REPO_API_URL = `https://api.github.com/repos/${repoSlug}`
 const TIMEOUT_MS = 4000
-const MAX_LINES = 3
-const BULLET = /^\s*[-*]\s+(.+)$/
+
 const GITHUB_HEADERS = {
   Accept: 'application/vnd.github+json',
   'User-Agent': 'unplatform-ai-landing',
@@ -22,7 +22,7 @@ export interface ReleaseAsset {
 export interface Release {
   version: string | null
   date: string | null
-  lines: string[]
+  body: string
   url: string | null
   assets: ReleaseAsset[]
   source: ReleaseSource
@@ -54,71 +54,6 @@ function isGithubRelease(value: unknown): value is GithubRelease {
   )
 }
 
-/**
- * Keeps an asset only when its size is a finite number of bytes.
- * A changed size format drops the asset, so the row shows no number.
- */
-interface GithubAsset {
-  name: string
-  size: number
-  browser_download_url: string
-}
-
-function isGithubAsset(value: unknown): value is GithubAsset {
-  if (typeof value !== 'object' || value === null) return false
-
-  const record = value as Record<string, unknown>
-  return (
-    typeof record.name === 'string' &&
-    typeof record.size === 'number' &&
-    Number.isFinite(record.size) &&
-    typeof record.browser_download_url === 'string' &&
-    record.browser_download_url.startsWith('https://github.com/')
-  )
-}
-
-function tagVersion(tag: string): string | null {
-  const match = /^v?(\d+\.\d+\.\d+)$/.exec(tag.trim())
-
-  return match?.[1] ?? null
-}
-
-function isoDate(value: string): string | null {
-  const match = /^\d{4}-\d{2}-\d{2}/.exec(value)
-
-  return match?.[0] ?? null
-}
-
-function addLine(lines: string[], raw: string): void {
-  const text = firstSentence(stripMarkup(raw))
-  if (text.length === 0 || text.includes('http') || lines.includes(text)) return
-  lines.push(text)
-}
-
-/**
- * Takes up to three short lines from a release body.
- * Bullets win over paragraphs, so the notes read like a changelog.
- */
-function releaseLines(body: string): string[] {
-  const lines: string[] = []
-  const rows = body.split(/\r?\n/)
-
-  for (const row of rows) {
-    const bullet = BULLET.exec(row)
-    if (bullet) addLine(lines, bullet[1])
-    if (lines.length === MAX_LINES) return lines
-  }
-
-  for (const row of rows) {
-    const text = row.trim()
-    if (text.length === 0 || /^[#>*_-]/.test(text)) continue
-    addLine(lines, text)
-    if (lines.length === MAX_LINES) break
-  }
-
-  return lines
-}
-
 async function fromGithub(): Promise<Release | null> {
   try {
     const response = await fetch(API_URL, {
@@ -130,21 +65,14 @@ async function fromGithub(): Promise<Release | null> {
     const data: unknown = await response.json()
     if (!isGithubRelease(data) || data.prerelease) return null
 
-    const version = tagVersion(data.tag_name)
-    if (!version) return null
-
+    const tag = releaseTag(data.tag_name)
+    if (!tag || !data.body?.trim() || !Number.isFinite(Date.parse(data.published_at))) return null
     return {
-      version,
-      date: isoDate(data.published_at),
-      lines: releaseLines(data.body ?? ''),
-      url: data.html_url,
-      assets: Array.isArray(data.assets)
-        ? data.assets.filter(isGithubAsset).map((asset) => ({
-            name: asset.name,
-            bytes: asset.size,
-            url: asset.browser_download_url,
-          }))
-        : [],
+      version: tag.replace(/^v/, ''),
+      date: data.published_at.slice(0, 10),
+      body: data.body.trim(),
+      url: releaseUrl(tag),
+      assets: Array.isArray(data.assets) ? data.assets.flatMap(item => parseAsset(tag, item) ?? []) : [],
       source: 'github',
     }
   } catch (error) {
@@ -158,13 +86,13 @@ function fromChangelog(): Release {
   const entry = readLatestRelease()
   if (!entry) {
     console.warn('release: no dated CHANGELOG section, the block shows no release')
-    return { version: null, date: null, lines: [], url: null, assets: [], source: 'none' }
+    return { version: null, date: null, body: '', url: null, assets: [], source: 'none' }
   }
 
   return {
     version: entry.version,
     date: entry.date,
-    lines: entry.lines,
+    body: entry.body,
     url: `${repoUrl}/releases/tag/v${entry.version}`,
     assets: [],
     source: 'changelog',

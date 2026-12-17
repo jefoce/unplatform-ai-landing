@@ -191,9 +191,24 @@ importers:
       astro:
         specifier: ^5.18.2
         version: 5.18.2(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.7)(typescript@5.9.3)(yaml@2.9.1)
+      hast-util-to-html:
+        specifier: 9.0.7
+        version: 9.0.7
       lucide-react:
         specifier: ^1.59.0
         version: 1.76.0(@types/react@19.3.0)(react@19.3.0)
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0
+      mdast-util-gfm:
+        specifier: 3.1.0
+        version: 3.1.0
+      mdast-util-to-hast:
+        specifier: 13.2.2
+        version: 13.2.2
+      micromark-extension-gfm:
+        specifier: 3.0.0
+        version: 3.0.0
       react:
         specifier: 19.3.0
         version: 19.3.0

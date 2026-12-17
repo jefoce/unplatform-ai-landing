@@ -16,7 +16,7 @@ const release = await loadRelease()
 <footer id="footer" class="footer">
   <div class="footer-inner">
     <p class="footer-meta">
-      <span>{appName}{release.version ? ` v${release.version}` : ''}</span>
+      <span>{appName}<span data-footer-version>{release.version ? ` v${release.version}` : ''}</span></span>
       <span>{license}</span>
     </p>
 

@@ -44,8 +44,8 @@ pnpm check          # also the browser gates, needs pnpm preview and Chrome on t
 
 - **Two GitHub API requests at runtime** are the only allowed external requests. They fire after the `load` event from the idle callback, with `credentials: 'omit'` and `cache: 'no-cache'`:
   - `https://api.github.com/repos/jefoce/unplatform-ai` for the star count.
-  - `https://api.github.com/repos/jefoce/unplatform-ai/releases/latest` for the version and the five asset links.
-- **A failed request keeps the build values.** The module logs nothing, writes no `localStorage`, and does not shift layout.
+  - `https://api.github.com/repos/jefoce/unplatform-ai/releases/latest` for release metadata, Markdown notes and the five asset links.
+- **Fallback order** is live data, then the last validated encrypted localStorage entry, then build values. Keep stars, release details and individual installers independent.
 
 ## Git
 

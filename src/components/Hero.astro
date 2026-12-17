@@ -68,7 +68,7 @@ const copyButtonHtml = appRef(
     <CardLinks />
     <header class="hero-head">
       <p class="hero-name">
-        <span class="hero-name-text">{appName}{release.version ? <span class="hero-version">v{release.version}</span> : null}</span>
+        <span class="hero-name-text">{appName}<span class="hero-version" hidden={!release.version}>{release.version ? `v${release.version}` : ''}</span></span>
       </p>
     </header>
 

@@ -64,12 +64,25 @@ the latest release. These are the only external runtime requests:
 
 - `https://api.github.com/repos/jefoce/unplatform-ai` for the star count.
 - `https://api.github.com/repos/jefoce/unplatform-ai/releases/latest` for the
-  version and the five asset links.
+  version, release date, full Markdown notes and five installer links.
 
 Both run after the `load` event from the idle callback, with
 `credentials: 'omit'` and `cache: 'no-cache'`, and time out after four seconds.
-A failed request keeps the build values. The module logs nothing and writes no
-`localStorage`.
+Stars, release details and each installer use live data first, then the last
+valid live value, then the rendered build. A missing installer can therefore
+point to an earlier release. Version, date, notes and the release link always
+update together. The Markdown parser loads on demand when notes differ from
+the build. Raw HTML and remote images are disabled. Only selected links in
+the project repository are clickable.
+
+The browser encrypts each public cache entry in `localStorage` with AES-GCM
+using a non-extractable key in IndexedDB. This detects edits to storage alone.
+Code with page access can still read displayed data and use the key. Without
+Web Crypto or storage access the page uses live data and the build.
+
+For builds without GitHub access, the latest dated entry comes from
+`../VideoGen/CHANGELOG.md` or the standalone `src/data/release-fallback.md`
+snapshot. Update that snapshot when preparing a new offline release.
 
 ## Deploying
 

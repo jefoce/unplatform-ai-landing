@@ -52,6 +52,8 @@ const FAKE = INSTALL_KEYS.map((key) => ({
 const REPO_BODY = JSON.stringify({ stargazers_count: STARS })
 const RELEASE_BODY = JSON.stringify({
   tag_name: TAG,
+  published_at: '2026-12-16T00:00:00Z',
+  body: "## What's New in v9.9.9 · Local tools\n\n### Added\n\n- **One**\n  - Nested\n- Two\n- Three\n- Four with `code`\n\n[bad](javascript:alert(1)) ![pic](https://example.org/x) <img src=x onerror=alert(1)>",
   assets: FAKE.map((asset) => ({
     name: asset.name,
     size: asset.bytes,
@@ -129,7 +131,8 @@ interface Snapshot {
   downloads: DownloadRead
 }
 
-type Mode = 'success' | 'failure'
+type Mode = 'success' | 'cached' | 'partial' | 'failure'
+const runId = 'check-' + Date.now() + '-'
 
 const READ_SNAPSHOT = `(() => ({
   star: document.querySelector('.card-link-stars span')?.textContent ?? null,
@@ -222,6 +225,18 @@ async function runCase(mode: Mode): Promise<CaseResult> {
     const finished = new Map<string, number>()
     const consoleErrors: string[] = []
 
+    // Isolate the mock release from any real cache on the preview origin.
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+      const get = Storage.prototype.getItem
+      const set = Storage.prototype.setItem
+      const prefix = '${runId}'
+      Storage.prototype.getItem = function (name) { return get.call(this, prefix + name) }
+      Storage.prototype.setItem = function (name, value) { set.call(this, prefix + name, value) }
+      window.__cacheKeys = () => Object.keys(localStorage).filter(key => key.startsWith(prefix))
+      if ('${mode}' === 'failure') {
+        for (const key of window.__cacheKeys()) set.call(localStorage, key, 'tampered')
+      }
+    })()` })
     await page.send('Page.setLifecycleEventsEnabled', { enabled: true })
     await page.send('Network.enable')
     await page.send('Network.setCacheDisabled', { cacheDisabled: true })
@@ -270,16 +285,25 @@ async function runCase(mode: Mode): Promise<CaseResult> {
         void page.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 204, responseHeaders: CORS })
         return
       }
-      if (mode === 'failure') {
+      if (mode === 'failure' || mode === 'cached' || (mode === 'partial' && !event.request.url.endsWith('/releases/latest'))) {
         void page.send('Fetch.fulfillRequest', {
           requestId: event.requestId,
-          responseCode: 500,
+          responseCode: 403,
           responseHeaders: [...CORS, { name: 'Content-Type', value: 'application/json' }],
           body: base64('{"message":"mock failure"}'),
         })
         return
       }
-      const body = event.request.url.endsWith('/releases/latest') ? RELEASE_BODY : REPO_BODY
+      const body = mode === 'partial'
+        ? JSON.stringify({
+            tag_name: TAG,
+            assets: [
+              { name: NAMES.macos, size: 1, browser_download_url: 'https://example.com/bad.dmg' },
+              { name: NAMES.deb, size: 1, browser_download_url: DOWNLOAD_PREFIX + TAG + '/../../bad.deb' },
+              { name: NAMES.windows, size: SIZES.windows * 2, browser_download_url: FAKE[1].url },
+            ],
+          })
+        : event.request.url.endsWith('/releases/latest') ? RELEASE_BODY : REPO_BODY
       void page.send('Fetch.fulfillRequest', {
         requestId: event.requestId,
         responseCode: 200,
@@ -291,8 +315,9 @@ async function runCase(mode: Mode): Promise<CaseResult> {
     await page.setViewport(WIDTH, HEIGHT)
     await page.goto(`${PREVIEW}/`, WIDTH, HEIGHT)
 
-    if (mode === 'success') {
-      const updated = await waitFor(page, `document.querySelector('.card-link-stars span')?.textContent === '${STARS_TEXT}'`, 8000)
+    if (mode !== 'failure') {
+      const updated = await waitFor(page, `document.querySelector('.card-link-stars span')?.textContent === '${STARS_TEXT}' &&
+        document.querySelector('.version-chip')?.textContent === '${TAG}' && window.__cacheKeys().length === 7`, 8000)
       if (!updated) failures.push(`star never showed ${STARS_TEXT}`)
 
       const snapshot = await page.evaluate<Snapshot>(READ_SNAPSHOT)
@@ -325,11 +350,24 @@ async function runCase(mode: Mode): Promise<CaseResult> {
         }
         if (row.name !== asset.name) failures.push(`install row ${asset.key} name is ${row.name}`)
         if (row.href !== asset.url) failures.push(`install row ${asset.key} href is ${String(row.href)}`)
-        if (row.size !== asset.sizeText) failures.push(`install row ${asset.key} size is ${row.size}`)
+        const expectedSize = mode === 'partial' && asset.key === 'windows'
+          ? `${formatBytes(SIZES.windows * 2)} download.` : asset.sizeText
+        if (row.size !== expectedSize) failures.push(`install row ${asset.key} size is ${row.size}`)
       }
 
-      const storage = await page.evaluate<number>('localStorage.length')
-      if (storage !== 0) failures.push(`localStorage has ${storage} entries`)
+      const valid = await page.evaluate<boolean>(`(() => {
+        const notes = document.querySelector('.release-notes')
+        return notes.querySelector('h2')?.textContent === 'Local tools' && notes.querySelector('h3')?.textContent === 'Added' &&
+          notes.querySelector('li li')?.textContent === 'Nested' &&
+          notes.querySelector('strong')?.textContent === 'One' &&
+          notes.querySelector('code')?.textContent === 'code' &&
+          !notes.querySelector('img, a, script') &&
+          document.querySelector('[data-footer-version]').textContent.trim() === '${TAG}' &&
+          document.querySelector('.release-meta time').dateTime === '2026-12-16' &&
+          document.querySelector('.release-panel a.block-link').href === 'https://github.com/${REPO_SLUG}/releases/tag/${TAG}' &&
+          window.__cacheKeys().every(key => !/github|9\\.9\\.9|Nested/.test(localStorage[key]))
+      })()`)
+      if (!valid) failures.push('release markup, link, metadata or encrypted cache mismatch')
 
       const requests = [...started].reduce((sum, id) => sum + (finished.get(id) ?? 0), 0)
       return {
@@ -383,8 +421,7 @@ async function runCase(mode: Mode): Promise<CaseResult> {
       }
     }
 
-    const storage = await page.evaluate<number>('localStorage.length')
-    if (storage !== 0) failures.push(`localStorage has ${storage} entries`)
+    await page.evaluate('window.__cacheKeys().forEach(key => localStorage.removeItem(key))')
 
     const requests = [...started].reduce((sum, id) => sum + (finished.get(id) ?? 0), 0)
     return {
@@ -410,6 +447,11 @@ async function main(): Promise<void> {
   if (success.apiPaused < 2) failures.push(`success: only ${success.apiPaused} API requests were mocked`)
   for (const line of success.consoleErrors) failures.push(`success: console error ${line}`)
 
+  const cached = await runCase('cached')
+  failures.push(...cached.failures.map((line) => `cached: ${line}`))
+  failures.push(...cached.consoleErrors.map((line) => `cached exception: ${line}`))
+  const partial = await runCase('partial')
+  failures.push(...[...partial.failures, ...partial.consoleErrors].map(line => `partial: ${line}`))
   const failure = await runCase('failure')
   failures.push(...failure.failures.map((line) => `failure: ${line}`))
   if (failure.apiBeforeLoad !== 0) failures.push(`failure: ${failure.apiBeforeLoad} API requests started before load`)
@@ -422,6 +464,7 @@ async function main(): Promise<void> {
   console.log(
     `check:live failure: build values kept, ${failure.apiPaused} API requests, ${failure.consoleErrors.length} console errors, CLS ${failure.cls}, intentional nav shift ${failure.navCls}`,
   )
+  console.log(`check:live cached and partial: ${cached.failures.length + partial.failures.length} failures`)
   for (const line of failures) console.log(`fail: ${line}`)
   if (failures.length > 0) process.exitCode = 1
 }

@@ -1,11 +1,16 @@
+import { readLive, saveLive } from '../lib/live-cache'
 import {
   DOWNLOAD_PREFIX,
+  releaseTag,
+  releaseUrl,
+  releaseDate,
+  parseAsset,
   INSTALL_KEYS,
   REPO_SLUG,
   formatBytes,
   formatStars,
-  matchInstallAssets,
-  type AssetLink,
+  SUFFIX_PATTERNS,
+  type InstallKey,
   type InstallAssets,
 } from '../lib/release-shared'
 
@@ -235,8 +240,6 @@ if (offscreenGroups.length > 0 && !reduced) {
 const REPO_API = `https://api.github.com/repos/${REPO_SLUG}`
 const RELEASE_API = `${REPO_API}/releases/latest`
 const LIVE_TIMEOUT_MS = 4000
-const TAG = /^v?(\d+\.\d+\.\d+)$/
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -248,31 +251,89 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function repoStars(value: unknown): number | null {
   if (!isRecord(value)) return null
   const count = value.stargazers_count
-  return typeof count === 'number' && Number.isFinite(count) ? count : null
+  return typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? count : null
 }
 
-/**
- * Reads the latest release and maps its assets to the install rows.
- * The update is all or nothing, so a partial asset set keeps the build values.
- */
-function liveRelease(value: unknown): { version: string; assets: InstallAssets } | null {
-  if (!isRecord(value) || typeof value.tag_name !== 'string') return null
-  const match = TAG.exec(value.tag_name.trim())
-  if (!match || !Array.isArray(value.assets)) return null
+function readNotes(value: unknown) {
+  if (!isRecord(value)) return null
+  const tag = releaseTag(value.tag_name)
+  const date = value.published_at
+  const body = value.body
+  if (!tag || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(date) || !Number.isFinite(Date.parse(date))) return null
+  if (typeof body !== 'string' || !body.trim() || body.length > 500_000) return null
+  return { tag_name: tag, published_at: date, body: body.trim() }
+}
 
-  const links: AssetLink[] = []
-  for (const item of value.assets) {
-    if (!isRecord(item)) continue
-    const { name, size, browser_download_url: url } = item
-    if (typeof name !== 'string') continue
-    if (typeof size !== 'number' || !Number.isFinite(size)) continue
-    if (typeof url !== 'string' || !url.startsWith(DOWNLOAD_PREFIX)) continue
-    links.push({ name, bytes: size, url })
+const panel = document.querySelector<HTMLElement>('.release-notes')
+function syncNoteFades() {
+  if (!panel) return
+  panel.toggleAttribute('data-above', panel.scrollTop > 1)
+  panel.toggleAttribute('data-below', panel.scrollHeight - panel.clientHeight - panel.scrollTop > 1)
+}
+
+if (panel) {
+  panel.addEventListener('scroll', syncNoteFades, { passive: true })
+  new ResizeObserver(syncNoteFades).observe(panel)
+  void document.fonts.ready.then(syncNoteFades)
+}
+
+async function updateNotes(payload: unknown) {
+  const live = readNotes(payload)
+  const notes = live ?? readNotes(await readLive('notes'))
+  if (!notes) return
+  const { tag_name: tag, published_at, body } = notes
+  const version = 'v' + tag.replace(/^v/, '')
+  const date = published_at.slice(0, 10)
+  const time = document.querySelector<HTMLTimeElement>('.release-meta time')
+  const link = document.querySelector<HTMLAnchorElement>('.release-panel .block-link')
+  if (!panel || !time || !link) return
+  try {
+    // Skip the Markdown chunk entirely when the build already contains this body.
+    const digest = crypto.subtle
+      ? btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body)))))
+      : ''
+    if (!digest || panel.dataset.digest !== digest) {
+      const { renderNotes } = await import('../lib/release-markdown')
+      const html = renderNotes(body)
+      if (!html.trim()) return
+      panel.innerHTML = html
+      syncNoteFades()
+    }
+  } catch {
+    // A missing parser chunk leaves the server-rendered release intact.
+    return
   }
+  for (const chip of document.querySelectorAll<HTMLElement>('.hero-version, .release-panel .version-chip')) {
+    chip.textContent = version
+    chip.hidden = false
+  }
+  const footer = document.querySelector('[data-footer-version]')
+  if (footer) footer.textContent = ' ' + version
+  time.dateTime = date
+  time.textContent = releaseDate(date)
+  link.href = releaseUrl(tag)
+  link.hidden = false
+  if (live) await saveLive('notes', live)
+}
 
-  const assets = matchInstallAssets(links)
-  if (INSTALL_KEYS.some((key) => !assets[key])) return null
-  return { version: match[1], assets }
+async function resolveInstaller(key: InstallKey, tag: string | null, items: unknown[]) {
+  if (tag) {
+    for (const item of items) {
+      const asset = parseAsset(tag, item)
+      if (!asset || !SUFFIX_PATTERNS[key].test(asset.name)) continue
+      void saveLive(key, { tag, name: asset.name, size: asset.bytes })
+      return asset
+    }
+  }
+  const saved = await readLive(key)
+  if (!isRecord(saved)) return null
+  const savedTag = releaseTag(saved.tag)
+  if (!savedTag || typeof saved.name !== 'string') return null
+  const asset = parseAsset(savedTag, {
+    name: saved.name, size: saved.size,
+    browser_download_url: `${DOWNLOAD_PREFIX}${savedTag}/${saved.name}`,
+  })
+  return asset && SUFFIX_PATTERNS[key].test(asset.name) ? asset : null
 }
 
 /**
@@ -342,13 +403,10 @@ function applyInstallRows(): void {
 document.addEventListener('tour:step-inserted', applyInstallRows)
 
 /**
- * Points version, download links and install rows at the live release,
+ * Points download links and install rows at the best available assets,
  * then re-runs the platform pick so the visible href follows the device.
  */
-function applyRelease(version: string, assets: InstallAssets): void {
-  const versionEl = document.querySelector<HTMLElement>('.hero-version')
-  if (versionEl) versionEl.textContent = `v${version}`
-
+function applyRelease(assets: InstallAssets): void {
   const mac = assets.macos?.url
   const windows = assets.windows?.url
   const linux = assets.deb?.url
@@ -367,11 +425,22 @@ function applyRelease(version: string, assets: InstallAssets): void {
  * Fetches both payloads in parallel and applies whichever is valid.
  */
 function loadLive(): void {
-  void Promise.all([getJson(REPO_API), getJson(RELEASE_API)]).then(([repo, release]) => {
-    const stars = repoStars(repo)
+  void getJson(REPO_API).then(async (data) => {
+    const live = repoStars(data)
+    const stars = live ?? repoStars(await readLive('stars'))
     if (stars !== null) applyStars(stars)
-    const latest = liveRelease(release)
-    if (latest) applyRelease(latest.version, latest.assets)
+    if (live !== null) await saveLive('stars', { stargazers_count: live })
+  })
+  void getJson(RELEASE_API).then(async (data) => {
+    const release = isRecord(data) && !data.draft && !data.prerelease ? data : null
+    void updateNotes(release)
+    const tag = releaseTag(release?.tag_name)
+    const items: unknown[] = Array.isArray(release?.assets) ? release.assets : []
+    const assets: InstallAssets = { macos: null, windows: null, deb: null, rpm: null, appimage: null }
+    await Promise.all(INSTALL_KEYS.map(async (key) => {
+      assets[key] = await resolveInstaller(key, tag, items)
+    }))
+    applyRelease(assets)
   })
 }
 
