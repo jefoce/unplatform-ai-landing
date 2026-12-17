@@ -5,6 +5,7 @@
 
 export const ZOOM_MIN = 1
 export const ZOOM_MAX = 2.2
+export const PHONE_ZOOM_MAX = 4.5
 
 /**
  * Promotion ceiling, not a framing zoom value. At or below it the blurred

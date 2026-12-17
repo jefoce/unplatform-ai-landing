@@ -788,3 +788,8 @@
     background: var(--color-hover);
   }
 }
+
+/* Panning an enlarged page must not trigger a step change. */
+html[data-page-zoom] :is(.tour-window, .tour-active, .tour-caption) {
+  touch-action: auto;
+}

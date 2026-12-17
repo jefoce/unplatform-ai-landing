@@ -38,7 +38,7 @@ export const storageSettings: Flow = {
       region: 'settings',
       screen: 'app',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-description',
       window: { ...base, progress: null, setup: { ...storagePanel } },
     }),
     withCrop({
@@ -48,7 +48,7 @@ export const storageSettings: Flow = {
       region: 'settings',
       screen: 'app',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-rows',
       window: {
         ...base,
         progress: null,
@@ -69,7 +69,7 @@ export const storageSettings: Flow = {
       region: 'settings',
       screen: 'app',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-rows',
       window: {
         ...base,
         progress: null,

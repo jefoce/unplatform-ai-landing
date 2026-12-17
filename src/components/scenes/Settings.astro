@@ -83,7 +83,7 @@ if (!settings) {
             )}
           </div>
           {settings.description && (
-            <p data-text class="text-xxs text-fg-3">{settings.description}</p>
+            <p data-text class="text-xxs text-fg-3" {...focusProps(step, 'settings-description')}>{settings.description}</p>
           )}
           {settings.fields && (
             <div class="space-y-2.5" {...focusProps(step, 'settings-fields')}>
@@ -143,24 +143,33 @@ if (!settings) {
           )}
           {!settings.fields && settings.note && <p data-text class="text-xxs text-fg-2">{settings.note}</p>}
           {settings.warning && <p data-text class="text-xxs text-danger">{settings.warning}</p>}
-          {settings.testLines && (
-            <ul class="space-y-0.5 text-xs text-fg-2" {...focusProps(step, 'settings-test')}>
-              {settings.testLines.map((line) => (
-                <li data-text>{line}</li>
-              ))}
-            </ul>
-          )}
-          {settings.panel !== 'storage' && (
-            <div class="flex items-center gap-3">
-              <span data-text class="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-fg" {...focusProps(step, 'settings-test-button')}>
-                {settings.isTesting ? 'Testing' : 'Test'}
-              </span>
+          {step.focus === 'settings-result' ? (
+            <div class="flex w-fit flex-col items-start gap-2" {...focusProps(step, 'settings-result')}>
+              <span data-text class="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-fg">Test</span>
+              {settings.testLines?.map((line) => <p data-text class="text-xs text-accent">{line}</p>)}
             </div>
+          ) : (
+            <>
+              {settings.testLines && (
+                <ul class="space-y-0.5 text-xs text-fg-2" {...focusProps(step, 'settings-test')}>
+                  {settings.testLines.map((line) => (
+                    <li data-text>{line}</li>
+                  ))}
+                </ul>
+              )}
+              {settings.panel !== 'storage' && (
+                <div class="flex items-center gap-3">
+                  <span data-text class="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-fg" {...focusProps(step, 'settings-test-button')}>
+                    {settings.isTesting ? 'Testing' : 'Test'}
+                  </span>
+                </div>
+              )}
+            </>
           )}
           {settings.rows && (
             <div class="space-y-2" {...focusProps(step, 'settings-rows')}>
               {settings.rows.map((row) => (
-                <div class="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                <div class="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
                   <div class="min-w-0 flex-1 space-y-0.5">
                     <p data-text class="truncate text-xs font-semibold text-fg">{row.title}</p>
                     <p data-text class="text-xxs text-fg-2">{row.meta}</p>
@@ -185,12 +194,13 @@ if (!settings) {
           )}
         </section>
       </div>
-      <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-3" {...focusProps(step, 'settings-save')}>
+      <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-3">
         <span data-text class="inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-fg-2">
           Cancel
         </span>
         <span
           data-text
+          {...focusProps(step, 'settings-save')}
           class={
             settings.isSaveEnabled
               ? 'inline-flex h-8 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent'

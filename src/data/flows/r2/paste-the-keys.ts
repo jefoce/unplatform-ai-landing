@@ -139,7 +139,7 @@ export const pasteTheKeys: Flow = {
       region: 'settings',
       screen: 'app',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-save',
       window: {
         ...base,
         progress: null,
@@ -159,7 +159,7 @@ export const pasteTheKeys: Flow = {
       region: 'settings',
       screen: 'app',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-result',
       window: {
         ...base,
         progress: null,

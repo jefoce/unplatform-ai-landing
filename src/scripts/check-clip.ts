@@ -5,7 +5,7 @@
  */
 
 import { assertFreshPreview, readFlows, reduceMotion, showStep, withPage } from '../lib/cdp.ts'
-import { ZOOM_MAX, ZOOM_MIN } from '../lib/motion-spec.ts'
+import { PHONE_ZOOM_MAX, ZOOM_MAX, ZOOM_MIN } from '../lib/motion-spec.ts'
 
 interface Clip {
   width: number
@@ -309,7 +309,7 @@ async function main(): Promise<void> {
       ring.radius > ring.halfWidth + radiusEps ||
       (ring.open && ring.min < 6) ||
       ring.scale < ZOOM_MIN - zoomEps ||
-      ring.scale > ZOOM_MAX + zoomEps,
+      ring.scale > (ring.width <= 767 && !ring.path.startsWith('local/') ? PHONE_ZOOM_MAX : ZOOM_MAX) + zoomEps,
   )
   const smallest = rings.reduce<Ring | null>(
     (best, ring) => (ring.open && (!best || ring.min < best.min) ? ring : best),

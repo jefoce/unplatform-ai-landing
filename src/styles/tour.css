@@ -1187,3 +1187,9 @@
     backdrop-filter: none;
   }
 }
+
+@media (pointer: coarse) {
+  .flow-panel:not([data-topic='local']) .tour-ring-rect {
+    filter: none;
+  }
+}

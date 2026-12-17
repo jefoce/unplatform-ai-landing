@@ -9,6 +9,7 @@ import {
   cameraProgress,
   DEAD_ZONE,
   LOW_ZOOM_MAX,
+  PHONE_ZOOM_MAX,
   READ_MS_BASE,
   READ_MS_PER_WORD,
   TARGET_PADDING,
@@ -360,7 +361,9 @@ if (root) {
       (viewW - TARGET_PADDING * 2) / realW,
       (viewH - TARGET_PADDING * 2) / realH,
     )
-    const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, fit))
+    // Small controls need more magnification on a phone. Keep the entire target in view.
+    const limit = phone.matches && topic !== 'local' ? PHONE_ZOOM_MAX : ZOOM_MAX
+    const scale = Math.min(limit, Math.max(ZOOM_MIN, fit))
     const width = layer.offsetWidth
     const height = layer.offsetHeight
     const idealX = viewX + viewW / 2 - scale * (realX + realW / 2)
@@ -897,9 +900,18 @@ if (root) {
 
   // Native vertical panning and pinch zoom cancel the pointer sequence.
   let swipe: { id: number; x: number; y: number } | null = null
+  // Give native pinch and pan exclusive control until the page returns to 1x.
+  const viewport = window.visualViewport
+  const syncPageZoom = (): void => {
+    const zoomed = (viewport?.scale ?? 1) > 1.01
+    if (zoomed) swipe = null
+    document.documentElement.toggleAttribute('data-page-zoom', zoomed)
+  }
+  viewport?.addEventListener('resize', syncPageZoom, { passive: true })
+  syncPageZoom()
   shell.addEventListener('pointerdown', (event) => {
     swipe = null
-    if (!phone.matches || !event.isPrimary || event.pointerType !== 'touch') return
+    if ((viewport?.scale ?? 1) > 1.01 || !phone.matches || !event.isPrimary || event.pointerType !== 'touch') return
     if (!(event.target instanceof Element) || !event.target.closest('.tour-window, .tour-active, .tour-caption')) return
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY }
   })

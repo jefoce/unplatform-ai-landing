@@ -52,7 +52,7 @@ export const whereYourFilesLive: Flow = {
       screen: 'app',
       baseChange: 'settings',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-description',
       window: {
         ...base,
         progress: null,
@@ -71,7 +71,7 @@ export const whereYourFilesLive: Flow = {
       screen: 'app',
       baseChange: 'settings',
       scene: 'settings',
-      focus: 'settings-dialog',
+      focus: 'settings-summary',
       window: {
         ...base,
         progress: null,

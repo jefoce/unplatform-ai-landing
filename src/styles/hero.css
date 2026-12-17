@@ -579,3 +579,22 @@ html::-webkit-scrollbar-thumb:hover {
     backdrop-filter: none;
   }
 }
+
+/* Avoid large filtered surfaces and moving layers during native magnification. */
+@media (pointer: coarse) {
+  html[data-page-zoom] .hero-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  html[data-page-zoom] :is(.model-strip-track, .release-word, .pending-glow, .pending-halo, .pending-ring) {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+
+  html[data-page-zoom] .model-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
