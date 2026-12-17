@@ -16,6 +16,9 @@ const { topic, flow, isVisible } = Astro.props
   <div class="flow-head">
     <p class:list={['flow-need', flow.steps[0]?.need ? '' : 'is-blank']} data-need>
       <span class="flow-need-label">{needLabel}</span>
+      {Array.from(new Set(flow.steps.map(step => step.need).filter(Boolean))).map(need => (
+        <span class="tour-size" aria-hidden="true">{need}</span>
+      ))}
       <span data-need-value>{flow.steps[0]?.need}</span>
     </p>
     <p class="flow-time">{flow.time}</p>
@@ -31,6 +34,7 @@ const { topic, flow, isVisible } = Astro.props
             type="button"
             class="tour-step"
             data-step
+            data-label={step.label}
             data-cap={step.caption}
             data-need={step.need}
             aria-current={index === 0 ? 'step' : undefined}

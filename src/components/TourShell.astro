@@ -1,5 +1,5 @@
 ---
-import { tourPauseLabel, tourPlayLabel, tourWindowTitle } from '../data/flows/window'
+import { previousStepLabel, nextStepLabel, tourPauseLabel, tourPlayLabel, tourWindowTitle } from '../data/flows/window'
 
 interface Props {
   count: number
@@ -8,6 +8,10 @@ interface Props {
 const { count } = Astro.props
 ---
 
+<div class="tour-badge-row">
+  <span class="tour-active" data-active-label aria-live="polite"></span>
+  <span class="tour-size" data-badge-size aria-hidden="true"></span>
+</div>
 <div class="tour-window" aria-hidden="true">
   <div class="tour-frame" data-frame>
     <div class="tour-chrome" data-chrome aria-hidden="true" data-render="components/TourShell.astro#TourChrome">
@@ -34,6 +38,8 @@ const { count } = Astro.props
     <kbd class="tour-key">←</kbd>
     <kbd class="tour-key">→</kbd>
   </span>
+  <button type="button" class="tour-arrow" data-prev aria-label={previousStepLabel} disabled>←</button>
+  <button type="button" class="tour-arrow" data-next aria-label={nextStepLabel} disabled={count <= 1}>→</button>
   <p class="tour-counter" aria-hidden="true">
     <span data-count>1 / {count}</span>
   </p>

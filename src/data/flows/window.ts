@@ -283,6 +283,8 @@ export function withCrop(step: Omit<FlowStep, 'crop'> & { crop?: CropRect }): Fl
   return { ...step, crop: step.crop ?? cropForRegion(step.region) }
 }
 
+export const previousStepLabel = 'Previous step'
+export const nextStepLabel = 'Next step'
 export const tourPlayLabel = 'Play flow'
 export const tourPauseLabel = 'Pause flow'
 export const tourWindowTitle = 'Unplatform AI'

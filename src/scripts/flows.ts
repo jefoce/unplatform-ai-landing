@@ -40,6 +40,11 @@ if (root) {
   const slidesHost = shell.querySelector<HTMLElement>('[data-slides]')
   if (!slidesHost) throw new Error('flows markup is missing the slide host')
   const staticChrome = shell.querySelector<HTMLElement>('[data-chrome]')
+  const badge = shell.querySelector<HTMLElement>('[data-active-label]')
+  const badgeSize = shell.querySelector<HTMLElement>('[data-badge-size]')
+  let sizedSide: HTMLElement | null = null
+  const prev = shell.querySelector<HTMLButtonElement>('[data-prev]')
+  const next = shell.querySelector<HTMLButtonElement>('[data-next]')
   const sides = [...root.querySelectorAll<HTMLElement>('[data-side]')]
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = matchMedia('(max-width: 1023px)')
@@ -704,6 +709,18 @@ if (root) {
 
     find('[data-fill]')?.style.setProperty('--tour-progress', String((targetIndex + 1) / railSteps.length))
 
+    // Stack the labels invisibly in one grid cell to reserve the tallest badge.
+    if (badgeSize && sizedSide !== side) {
+      sizedSide = side
+      badgeSize.replaceChildren(...railSteps.map((item) => {
+        const label = document.createElement('span')
+        label.textContent = item.dataset.label ?? ''
+        return label
+      }))
+    }
+    if (badge) badge.textContent = step.dataset.label ?? ''
+    if (prev) prev.disabled = targetIndex === 0
+    if (next) next.disabled = targetIndex === railSteps.length - 1
     const counter = shell.querySelector<HTMLElement>('[data-count]')
     if (counter) counter.textContent = `${targetIndex + 1} / ${railSteps.length}`
 
@@ -874,6 +891,27 @@ if (root) {
     void show(next)
     history.replaceState(null, '', `#${topic}/${flow}/${next + 1}`)
   }
+
+  prev?.addEventListener('click', () => move(-1))
+  next?.addEventListener('click', () => move(1))
+
+  // Native vertical panning and pinch zoom cancel the pointer sequence.
+  let swipe: { id: number; x: number; y: number } | null = null
+  shell.addEventListener('pointerdown', (event) => {
+    swipe = null
+    if (!phone.matches || !event.isPrimary || event.pointerType !== 'touch') return
+    if (!(event.target instanceof Element) || !event.target.closest('.tour-window, .tour-active, .tour-caption')) return
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY }
+  })
+  shell.addEventListener('pointercancel', () => { swipe = null })
+  shell.addEventListener('pointerup', (event) => {
+    const start = swipe
+    swipe = null
+    if (!start || start.id !== event.pointerId || !phone.matches) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+  })
 
   const isTextEntry = (target: EventTarget | null): boolean => {
     if (!(target instanceof HTMLElement)) return false

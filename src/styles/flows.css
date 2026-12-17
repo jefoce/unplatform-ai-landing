@@ -670,3 +670,121 @@
   --mask-tint: rgb(255 92 92 / 0.55);
 }
 
+
+.tour-badge-row,
+.tour-size,
+.tour-arrow {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .flows-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .flows-side,
+  .flow-side:not([hidden]) {
+    display: contents;
+  }
+
+  .tour-rail,
+  .tour-keys {
+    display: none;
+  }
+
+  .tour-caption {
+    order: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .flow-need,
+  .tour-badge-row,
+  .tour-size {
+    display: grid;
+    min-width: 0;
+  }
+
+  .tour-size {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .flow-need > :is(.tour-size, [data-need-value]) {
+    grid-area: 2 / 1;
+  }
+
+  .tour-badge-row {
+    margin-bottom: 0.75rem;
+  }
+
+  .tour-badge-row > *,
+  .tour-badge-row .tour-size > span {
+    grid-area: 1 / 1;
+  }
+
+  .tour-window-slot {
+    position: static;
+  }
+
+  .tour-window,
+  .tour-active,
+  .tour-caption {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .tour-active,
+  .tour-badge-row .tour-size > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    align-self: center;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--glass-pill);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-fg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .tour-active::before,
+  .tour-badge-row .tour-size > span::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .tour-controls {
+    gap: 0.4rem;
+  }
+
+  .tour-toggle,
+  .tour-arrow {
+    min-height: 44px;
+  }
+
+  .tour-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-fg);
+    font-size: 1.125rem;
+  }
+
+  .tour-arrow:disabled {
+    opacity: 0.35;
+  }
+
+  .tour-arrow:active:not(:disabled) {
+    background: var(--color-hover);
+  }
+}
