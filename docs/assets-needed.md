@@ -75,18 +75,17 @@ widths, and keep the 2x AVIF at or under 180 KB.
 
 ## ComfyUI block loop
 
-The block plays a short screen capture from `public/app/comfy/`. One 2x pair
-serves every screen, paired with a 2x AVIF poster, sized for the block's
-936 px content width and its 1872 px 2x screen:
+The block uses 936×718 and 1872×1436 MP4/WebM pairs with matching AVIF
+posters. Both sizes come directly from the same SVG capture. The poster stays
+visible for reduced motion and when playback fails.
 
-- `comfy-loop-2x.mp4` and `comfy-loop-2x.webm`: 1872x1436 (measured: 1.1 MB and 1.1 MB)
-- `comfy-loop-poster-2x.avif`: 1872x1436 (measured: 31.2 KB)
-
-The poster is the first frame. `comfy-loop.ts` plays the video only while the
-block is mostly in view, keeps the poster for reduced motion and when playback
-fails, and loops the clip. `scripts/encode-comfy-loop.mjs` encodes the frames
-from `src/scripts/render-comfy-frames.ts` with the BT.709 flags. The old
-`comfy-loop-1x.*` and `app-screen-*` files are deleted.
+Run the preview at the site root. Launch the CDP Chrome instance with
+`--force-color-profile=srgb` to avoid baking the display profile into the
+frames. Set `FRAMES_DIR` to a fresh temporary directory, then run
+`node src/scripts/render-comfy-frames.ts` and `node scripts/encode-comfy-loop.mjs`.
+The encoder uses a BT.709 matrix, limited range and sRGB transfer. Rebuild
+the preview and run `pnpm check:comfy` to check both posters and all four
+videos against the SVG.
 
 **A final capture should show:** the app with the ComfyUI node or endpoint
 connected and a saved workflow listed as a model, on a real 1280x800 window.

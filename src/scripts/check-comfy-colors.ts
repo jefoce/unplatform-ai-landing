@@ -1,5 +1,5 @@
 /**
- * Compares the ComfyUI loop's first decoded frame with the rendered frame 0.
+ * Compares the ComfyUI video and poster variants with the SVG at frame zero.
  * Chrome seeks the video to zero, draws it on a canvas and samples the same
  * 20 flat points as the frame. Fails when a channel is more than 6 off.
  */
@@ -90,33 +90,7 @@ function pickFlatPoints(raw: Buffer, width: number, height: number): Point[] {
   return [...best.values()].map(({ x, y, r, g, b }) => ({ x, y, r, g, b }))
 }
 
-const linear = (value: number): number => {
-  const channel = value / 255
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-}
-
-const encode = (value: number): number => {
-  const channel = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
-  return Math.round(Math.min(1, Math.max(0, channel)) * 255)
-}
-
-// Chrome hands back decoded video in the display gamut on a wide gamut screen,
-// so the sampled Display P3 channels are turned back into sRGB before comparing.
-function p3ToSrgb(value: number[]): Rgb {
-  const r = linear(value[0] ?? 0)
-  const g = linear(value[1] ?? 0)
-  const b = linear(value[2] ?? 0)
-  const x = 0.4865709 * r + 0.2656677 * g + 0.1982173 * b
-  const y = 0.2289746 * r + 0.6917385 * g + 0.0792869 * b
-  const z = 0.0451134 * g + 1.0439444 * b
-  return {
-    r: encode(3.2409699 * x - 1.5373832 * y - 0.4986108 * z),
-    g: encode(-0.9692436 * x + 1.8759675 * y + 0.0415551 * z),
-    b: encode(0.0556301 * x - 0.203977 * y + 1.0569715 * z),
-  }
-}
-
-const SAMPLE = (points: Point[]): string => `(async () => {
+const SAMPLE = (points: Point[], file: string): string => `(async () => {
   const points = ${JSON.stringify(points)}
   const video = document.createElementNS('http://www.w3.org/1999/xhtml', 'video')
   video.muted = true
@@ -124,7 +98,7 @@ const SAMPLE = (points: Point[]): string => `(async () => {
   video.preload = 'auto'
   video.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none'
   document.body.append(video)
-  const response = await fetch('${PREVIEW}/app/comfy/comfy-loop-2x.webm')
+  const response = await fetch('${PREVIEW}/app/comfy/${file}')
   if (!response.ok) throw new Error('video fetch ' + response.status)
   video.src = URL.createObjectURL(await response.blob())
   const started = video.play()
@@ -156,9 +130,11 @@ const SAMPLE = (points: Point[]): string => `(async () => {
   const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas')
   canvas.width = ${WIDTH}
   canvas.height = ${HEIGHT}
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext('2d', { colorSpace: 'srgb' })
   if (!context) throw new Error('no 2d context')
   context.drawImage(video, 0, 0, ${WIDTH}, ${HEIGHT})
+  video.remove()
+  URL.revokeObjectURL(video.src)
   return points.map(({ x, y }) => {
     const data = context.getImageData(x, y, 1, 1).data
     return [data[0], data[1], data[2]]
@@ -205,39 +181,52 @@ async function main(): Promise<void> {
     if (points.length < POINTS) throw new Error(`found ${points.length} flat points, need ${POINTS}`)
     await page.goto(`${PREVIEW}/`, FRAME_WIDTH, FRAME_HEIGHT)
     await page.send('Page.bringToFront')
-    const wideGamut = await page.evaluate<boolean>("matchMedia('(color-gamut: p3)').matches")
-    const sampled = await page.evaluate<number[][]>(SAMPLE(points))
-    let maxR = 0
-    let maxG = 0
-    let maxB = 0
-    console.log('  #     x     y   frame          video          dR dG dB')
-    for (const [index, point] of points.entries()) {
-      const value = sampled[index] ?? []
-      const videoRgb = wideGamut
-        ? p3ToSrgb(value)
-        : { r: value[0] ?? 0, g: value[1] ?? 0, b: value[2] ?? 0 }
-      const vr = videoRgb.r
-      const vg = videoRgb.g
-      const vb = videoRgb.b
-      const dr = Math.abs(point.r - vr)
-      const dg = Math.abs(point.g - vg)
-      const db = Math.abs(point.b - vb)
-      maxR = Math.max(maxR, dr)
-      maxG = Math.max(maxG, dg)
-      maxB = Math.max(maxB, db)
-      const frame = `${point.r},${point.g},${point.b}`.padEnd(13)
-      const video = `${vr},${vg},${vb}`.padEnd(13)
-      console.log(
-        `${String(index + 1).padStart(3)} ${String(point.x).padStart(5)} ${String(point.y).padStart(5)}   ${frame} ${video} ${String(dr).padStart(2)} ${String(dg).padStart(2)} ${String(db).padStart(2)}`,
-      )
-    }
-    const max = Math.max(maxR, maxG, maxB)
-    console.log(`points: ${points.length}, max delta r ${maxR}, g ${maxG}, b ${maxB}, overall ${max}`)
-    if (max > THRESHOLD) {
-      console.log(`fail: max channel delta ${max} is over ${THRESHOLD}`)
-      process.exitCode = 1
-    } else {
-      console.log(`pass: every channel within ${THRESHOLD}`)
+    const files = ['1x', '2x'].flatMap(size => [
+      `comfy-loop-${size}.webm`, `comfy-loop-${size}.mp4`, `comfy-loop-poster-${size}.avif`,
+    ])
+    for (const file of files) {
+      console.log(file)
+      const sampled = file.endsWith('.avif')
+        ? await page.evaluate<number[][]>(`(async () => {
+            const image = new Image()
+            image.src = '/app/comfy/${file}'
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = ${WIDTH}
+            canvas.height = ${HEIGHT}
+            const ctx = canvas.getContext('2d', { colorSpace: 'srgb' })
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+            return ${JSON.stringify(points)}.map(({ x, y }) => Array.from(ctx.getImageData(x,y,1,1).data))
+          })()`)
+        : await page.evaluate<number[][]>(SAMPLE(points, file))
+      let maxR = 0
+      let maxG = 0
+      let maxB = 0
+      console.log('  #     x     y   frame          video          dR dG dB')
+      for (const [index, point] of points.entries()) {
+        const value = sampled[index]
+        if (!value || value.length < 3) throw new Error('Missing decoded colour sample')
+        const [vr, vg, vb] = value
+        const dr = Math.abs(point.r - vr)
+        const dg = Math.abs(point.g - vg)
+        const db = Math.abs(point.b - vb)
+        maxR = Math.max(maxR, dr)
+        maxG = Math.max(maxG, dg)
+        maxB = Math.max(maxB, db)
+        const frame = `${point.r},${point.g},${point.b}`.padEnd(13)
+        const video = `${vr},${vg},${vb}`.padEnd(13)
+        console.log(
+          `${String(index + 1).padStart(3)} ${String(point.x).padStart(5)} ${String(point.y).padStart(5)}   ${frame} ${video} ${String(dr).padStart(2)} ${String(dg).padStart(2)} ${String(db).padStart(2)}`,
+        )
+      }
+      const max = Math.max(maxR, maxG, maxB)
+      console.log(`points: ${points.length}, max delta r ${maxR}, g ${maxG}, b ${maxB}, overall ${max}`)
+      if (max > THRESHOLD) {
+        console.log(`fail: max channel delta ${max} is over ${THRESHOLD}`)
+        process.exitCode = 1
+      } else {
+        console.log(`pass: every channel within ${THRESHOLD}`)
+      }
     }
   }, { newWindow: true })
 }

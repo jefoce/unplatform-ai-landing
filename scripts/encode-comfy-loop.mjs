@@ -1,97 +1,53 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, unlinkSync } from 'node:fs'
+import { mkdirSync, unlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import sharp from 'sharp'
 
-// Encodes the rendered ComfyUI frames into the 2x WebM and MP4 pair. Both files
-// convert RGB to YUV with an explicit BT.709 matrix, limited range, matching tags.
-// Frames come from src/scripts/render-comfy-frames.ts.
-//
-// Usage: node scripts/encode-comfy-loop.mjs [--frames <dir>] [--out <dir>]
-
+// Use frames captured by render-comfy-frames.ts in an sRGB Chrome session.
+// node scripts/encode-comfy-loop.mjs [--frames <dir>] [--out <dir>]
 const args = process.argv.slice(2)
-
 function arg(name) {
   const index = args.indexOf(`--${name}`)
   return index >= 0 ? args[index + 1] : undefined
 }
 
-const FRAMES = resolve(arg('frames') ?? `${process.env.TMPDIR ?? '/tmp'}/review6/frames`)
-const OUT = resolve(arg('out') ?? 'public/app/comfy')
-const FPS = 30
-const WIDTH = 1872
-const HEIGHT = 1436
+const frames = resolve(arg('frames') ?? process.env.FRAMES_DIR ?? `${process.env.TMPDIR ?? '/tmp'}/review6/frames`)
+const out = resolve(arg('out') ?? 'public/app/comfy')
+mkdirSync(out, { recursive: true })
 
-if (!readdirSync(FRAMES).some((name) => name.endsWith('.png'))) {
-  throw new Error(`no PNG frames in ${FRAMES}`)
-}
-mkdirSync(OUT, { recursive: true })
-
-const input = join(FRAMES, 'frame-%05d.png')
-const filter = `scale=${WIDTH}:${HEIGHT}:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int`
-const tags = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-const mp4 = join(OUT, 'comfy-loop-2x.mp4')
-const webm = join(OUT, 'comfy-loop-2x.webm')
-const webmTemp = join(OUT, '.comfy-loop-2x.tmp.webm')
-
-const mp4Args = [
-  '-y',
-  '-framerate',
-  String(FPS),
-  '-i',
-  input,
-  '-vf',
-  filter,
-  '-c:v',
-  'libx264',
-  '-crf',
-  '28',
-  '-preset',
-  'slow',
-  '-pix_fmt',
-  'yuv420p',
-  '-profile:v',
-  'high',
-  '-tune',
-  'animation',
-  '-x264-params',
-  'colorprim=bt709:transfer=bt709:colormatrix=bt709',
-  ...tags,
-  '-movflags',
-  '+faststart',
-  mp4,
-]
-
-const webmArgs = [
-  '-y',
-  '-framerate',
-  String(FPS),
-  '-i',
-  input,
-  '-vf',
-  filter,
-  '-c:v',
-  'libvpx-vp9',
-  '-crf',
-  '40',
-  '-b:v',
-  '0',
-  '-pix_fmt',
-  'yuv420p',
-  '-row-mt',
-  '1',
-  webmTemp,
-]
-
-// libvpx drops the primaries and transfer tags, so a remux writes them from the
-// container. The copy leaves the encoded frames untouched.
-const remuxArgs = ['-y', '-i', webmTemp, '-c', 'copy', ...tags, webm]
-
-function run(argv) {
-  console.log(`ffmpeg ${argv.join(' ')}`)
-  execFileSync('ffmpeg', argv, { stdio: 'inherit' })
+// The matrix converts RGB to limited-range YUV. The transfer still describes
+// the sRGB source pixels, including the dark UI and the bright node accents.
+const tags = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-color_range', 'tv']
+function run(args) {
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: 'inherit' })
 }
 
-run(mp4Args)
-run(webmArgs)
-run(remuxArgs)
-unlinkSync(webmTemp)
+for (const scale of [1, 2]) {
+  const width = 936 * scale
+  const height = 718 * scale
+  const name = join(out, `comfy-loop-${scale}x`)
+  const temp = name + '.tmp.webm'
+  const filter = `scale=${width}:${height}:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int`
+  await sharp(join(frames, 'frame-00000.png'))
+    .resize(width, height, { fit: 'fill' })
+    .avif({ quality: 65, chromaSubsampling: '4:4:4' })
+    .toFile(join(out, `comfy-loop-poster-${scale}x.avif`))
+
+  run([
+    '-framerate', '30', '-i', join(frames, 'frame-%05d.png'),
+    '-filter_complex', `[0:v]${filter},format=yuv420p,split=2[h264][vp9]`,
+    '-map', '[h264]', '-c:v', 'libx264', '-crf', scale === 1 ? '23' : '28',
+    '-preset', 'slow', '-profile:v', 'high', '-tune', 'animation',
+    '-x264-params', 'zones=0,1,q=14', ...tags, name + '.tmp.mp4',
+    '-map', '[vp9]', '-c:v', 'libvpx-vp9', '-crf', scale === 1 ? '32' : '40',
+    '-b:v', '0', '-row-mt', '1', '-threads', '6', '-speed', '2', temp,
+  ])
+  // Set both the H.264 VUI and the MP4 container, since libx264 can omit the transfer.
+  run(['-i', name + '.tmp.mp4', '-c', 'copy', '-bsf:v',
+    'h264_metadata=colour_primaries=1:transfer_characteristics=13:matrix_coefficients=1:video_full_range_flag=0',
+    ...tags, '-movflags', '+faststart', name + '.mp4'])
+  unlinkSync(name + '.tmp.mp4')
+  // libvpx can drop transfer metadata. Write the container tags without re-encoding.
+  run(['-i', temp, '-c', 'copy', ...tags, name + '.webm'])
+  unlinkSync(temp)
+}

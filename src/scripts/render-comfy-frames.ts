@@ -72,6 +72,10 @@ async function main(): Promise<void> {
       color: { ...parseHex(pageColor), a: 1 },
     })
     await page.goto(`${PREVIEW}/app/hero/comfyui-hero.svg`, WIDTH, HEIGHT)
+    // Do not bake the display's wide-gamut RGB values into sRGB video frames.
+    if (await page.evaluate<boolean>("matchMedia('(color-gamut: p3)').matches")) {
+      throw new Error('Launch capture Chrome with --force-color-profile=srgb')
+    }
     const timing = await page.evaluate<Timing>(TIMING)
     const frames = Math.round((timing.duration / 1000) * FPS)
     console.log(`anims: ${timing.count}, duration: ${timing.duration} ms, fps: ${FPS}, frames: ${frames}`)
