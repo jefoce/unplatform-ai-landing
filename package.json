@@ -30,6 +30,7 @@
     "check:faq": "node src/scripts/check-faq.ts",
     "check:classes": "node src/scripts/check-classes.ts",
     "check:coverage": "CHECK_BUILD=1 ASTRO_TELEMETRY_DISABLED=1 pnpm build && node src/scripts/check-coverage.ts",
+    "sync:models": "node scripts/sync-models.mjs",
     "sync:app": "node scripts/sync-app.mjs",
     "check:app-sync": "node scripts/check-app-sync.mjs",
     "check:fragments": "node scripts/check-fragments.mjs"

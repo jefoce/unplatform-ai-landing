@@ -2,15 +2,16 @@ import { DOCKED_PANEL_EDGE_GAP, DOCKED_PANEL_WIDTH } from '@/core/constants'
 import { KIND_TITLE } from '@/core/media/media-kinds'
 import { MEDIA_KINDS, type MediaKind } from '@/core/media/media-types'
 import { BUILTIN_MODELS } from '@/core/models/builtin-models'
-import { getPreset, VIDEO_PRESETS } from '@/core/presets'
+import { getPreset } from '@/core/presets'
 import { primaryBinding } from '@/core/presets/common/bindings'
-import { DEFAULT_IMAGE_PRESET_ID, findImagePreset, IMAGE_PRESETS } from '@/core/presets/image'
+import { DEFAULT_IMAGE_PRESET_ID, findImagePreset } from '@/core/presets/image'
 import type { ImagePreset } from '@/core/presets/image/types'
 import { followSuccessorId } from '@/core/presets/model-successors'
 import { formatUsd } from '@/core/pricing/format'
 import { imageQuoteContext, quoteWithFallback } from '@/core/pricing/quote'
 import { joinWords, plural } from '@/core/text'
 import { discountLabel as formatDiscountLabel } from '@/ui/Price'
+import catalog from '../active-models.json'
 import { asset } from '../../lib/asset'
 import type { CropRect, FlowRegion, FlowScreen, FlowStep } from './types'
 
@@ -338,19 +339,9 @@ export const generatorTabs = [
  */
 export const videoPreset = getPreset('wan-3.0')
 
-/**
- * Video presets without deprecated entries, as the app picker shows them.
- */
-export const liveVideoPresets = VIDEO_PRESETS.filter((preset) => preset.deprecated !== true)
-
-/**
- * Preset titles the app picker still shows, image then video.
- * A newer version deprecates its predecessor, the same rule as ModelPicker.tsx.
- */
-export const newestPresetTitles = [
-  ...IMAGE_PRESETS.filter((preset) => preset.deprecated !== true),
-  ...liveVideoPresets,
-].map((preset) => preset.title)
+// The picker catalog can advance independently of the UI snapshot via pnpm sync:models.
+export const liveVideoPresets = catalog.videos
+export const newestPresetTitles = [...catalog.images, ...liveVideoPresets.map(preset => preset.title)]
 
 /**
  * Count and noun for one kind.

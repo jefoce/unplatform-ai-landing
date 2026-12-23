@@ -1,6 +1,6 @@
 // Cache only public release metadata. A per-origin key protects against edits
 // to localStorage alone. Code running with page privileges can still use it.
-const prefix = 'unplatform.live.v1.'
+import { CACHE_PREFIX as prefix } from './release-shared'
 const encoder = new TextEncoder()
 let keyPromise: Promise<CryptoKey> | undefined
 

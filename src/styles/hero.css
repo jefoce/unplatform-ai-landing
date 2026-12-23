@@ -177,6 +177,10 @@ html::-webkit-scrollbar-thumb:hover {
   text-transform: none;
 }
 
+html[data-stars-pending] .card-link-stars span {
+  visibility: hidden;
+}
+
 .card-link-stars svg {
   display: block;
 }

@@ -8,6 +8,7 @@ import Releases from '../components/Releases.astro'
 import WordField from '../components/WordField.astro'
 import fontUrl from '../assets/fonts/inter-latin-100-900.woff2?url'
 import { appName, description, ogTitle } from '../content/site'
+import { CACHE_PREFIX } from '../lib/release-shared'
 import { asset } from '../lib/asset'
 import '../styles/fonts.css'
 import '../styles/global.css'
@@ -27,6 +28,16 @@ const ogImage = new URL(asset('/og.png'), Astro.site).href
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ starKey: CACHE_PREFIX + 'stars' }}>
+      // Reserve the count's space before first paint while IndexedDB unlocks the cache.
+      try {
+        if (localStorage.getItem(starKey)) {
+          const root = document.documentElement
+          root.setAttribute('data-stars-pending', '')
+          setTimeout(() => root.removeAttribute('data-stars-pending'), 1500)
+        }
+      } catch { /* Storage unavailable. Keep the built-in value. */ }
+    </script>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#265c1c" />
     <link rel="icon" type="image/png" sizes="32x32" href={asset('/app/icon/favicon-32.png')} />

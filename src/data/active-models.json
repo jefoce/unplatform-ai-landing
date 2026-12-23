@@ -1,0 +1,102 @@
+{
+  "commit": "3e15d5f29718cd6c26ee57543a94edfc4a940c05",
+  "images": [
+    "Nano Banana 3",
+    "Nano Banana 2.1",
+    "MiniMax H3 Image",
+    "Seedream 5.5",
+    "Seedream 5 Flash",
+    "Seedream 5 Lite",
+    "Seedream 5 Pro",
+    "GPT Image 2.6 Sunburst",
+    "GPT Image 2.6 Flare",
+    "FLUX 3.1 Image",
+    "Muse Image 2"
+  ],
+  "videos": [
+    {
+      "id": "wan-3.0",
+      "title": "Wan 3.0",
+      "family": "wan",
+      "icon": "sparkles",
+      "price": "≈ $0.05/s+"
+    },
+    {
+      "id": "happywan",
+      "title": "Happy Wan",
+      "family": "wan",
+      "icon": "sparkles",
+      "price": "≈ $0.05/s+"
+    },
+    {
+      "id": "seedance-2.0",
+      "title": "Seedance 2.0",
+      "family": "seedance",
+      "icon": "audio-lines",
+      "price": "≈ $0.067/s+"
+    },
+    {
+      "id": "seedance-2.0-mini",
+      "title": "Seedance 2.0 Mini",
+      "family": "seedance",
+      "icon": "audio-lines",
+      "price": "≈ $0.034/s+"
+    },
+    {
+      "id": "seedance-2.5",
+      "title": "Seedance 2.5",
+      "family": "seedance",
+      "icon": "audio-lines",
+      "price": "≈ $0.103/s+"
+    },
+    {
+      "id": "seedance-2.5-flash",
+      "title": "Seedance 2.5 Flash",
+      "family": "seedance",
+      "icon": "audio-lines",
+      "price": "≈ $0.067/s+"
+    },
+    {
+      "id": "seedance-2.6",
+      "title": "Seedance 2.6",
+      "family": "seedance",
+      "icon": "audio-lines",
+      "price": "≈ $0.253/s+"
+    },
+    {
+      "id": "flux-3-1-video",
+      "title": "FLUX 3.1 Video",
+      "family": "flux",
+      "icon": "sparkles",
+      "price": "≈ $0.12/s+"
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "title": "Gemini Omni 1.2 Flash",
+      "family": "gemini",
+      "icon": "sparkles",
+      "price": "≈ $0.023/s+"
+    },
+    {
+      "id": "minimax-h3",
+      "title": "MiniMax H3",
+      "family": "minimax",
+      "icon": "audio-lines",
+      "price": "≈ $0.13/s+"
+    },
+    {
+      "id": "minimax-h3-max",
+      "title": "MiniMax H3 Max",
+      "family": "minimax",
+      "icon": "audio-lines",
+      "price": "≈ $0.05/s+"
+    },
+    {
+      "id": "muse-video-2",
+      "title": "Muse Video 2",
+      "family": "meta",
+      "icon": "sparkles",
+      "price": "≈ $0.08/s+"
+    }
+  ]
+}

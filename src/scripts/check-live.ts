@@ -232,6 +232,15 @@ async function runCase(mode: Mode): Promise<CaseResult> {
       const prefix = '${runId}'
       Storage.prototype.getItem = function (name) { return get.call(this, prefix + name) }
       Storage.prototype.setItem = function (name, value) { set.call(this, prefix + name, value) }
+      if ('${mode}' === 'cached') {
+        const recordFirstCount = () => {
+          const count = document.querySelector('.card-link-stars span')
+          if (count && getComputedStyle(count).visibility === 'visible') {
+            window.__firstStars = count.textContent
+          } else requestAnimationFrame(recordFirstCount)
+        }
+        requestAnimationFrame(recordFirstCount)
+      }
       window.__cacheKeys = () => Object.keys(localStorage).filter(key => key.startsWith(prefix))
       if ('${mode}' === 'failure') {
         for (const key of window.__cacheKeys()) set.call(localStorage, key, 'tampered')
@@ -285,6 +294,13 @@ async function runCase(mode: Mode): Promise<CaseResult> {
         void page.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 204, responseHeaders: CORS })
         return
       }
+      if (mode === 'cached' && event.request.url === REPO_API) {
+        // Keep the response pending until the first visible frame has been sampled.
+        void waitFor(page, 'window.__firstStars !== undefined', 1500).then(() =>
+          page.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: 403, responseHeaders: CORS }),
+        )
+        return
+      }
       if (mode === 'failure' || mode === 'cached' || (mode === 'partial' && !event.request.url.endsWith('/releases/latest'))) {
         void page.send('Fetch.fulfillRequest', {
           requestId: event.requestId,
@@ -318,6 +334,11 @@ async function runCase(mode: Mode): Promise<CaseResult> {
     if (mode !== 'failure') {
       const updated = await waitFor(page, `document.querySelector('.card-link-stars span')?.textContent === '${STARS_TEXT}' &&
         document.querySelector('.version-chip')?.textContent === '${TAG}' && window.__cacheKeys().length === 7`, 8000)
+      if (mode === 'cached') {
+        await waitFor(page, 'window.__firstStars !== undefined', 1500)
+        const first = await page.evaluate<string>('window.__firstStars')
+        if (first !== STARS_TEXT) failures.push(`first visible count was ${first}, expected cached ${STARS_TEXT}`)
+      }
       if (!updated) failures.push(`star never showed ${STARS_TEXT}`)
 
       const snapshot = await page.evaluate<Snapshot>(READ_SNAPSHOT)

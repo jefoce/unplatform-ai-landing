@@ -3,6 +3,8 @@
  * Pure on purpose: the client imports it, so it pulls in no build-time code.
  */
 
+export const CACHE_PREFIX = 'unplatform.live.v1.'
+
 export const REPO_SLUG = 'jefoce/unplatform-ai'
 
 export const DOWNLOAD_PREFIX = `https://github.com/${REPO_SLUG}/releases/download/`

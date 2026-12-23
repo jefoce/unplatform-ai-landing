@@ -57,6 +57,14 @@ pnpm sync:app
 pnpm check:app-sync
 ```
 
+## Model catalog
+
+Run `pnpm sync:models` with Node 24 to refresh the active image and video
+presets from the committed HEAD of `../VideoGen`. For another trusted checkout
+or revision use `pnpm sync:models ../VideoGen <commit>`. This executes the
+app's preset and pricing modules. Review the generated catalog and Meta icon
+before committing. Normal builds use the checked-in data without the app repo.
+
 ## Live data
 
 After the page loads, the hero module asks GitHub for the current star count and
@@ -68,7 +76,8 @@ the latest release. These are the only external runtime requests:
 
 Both run after the `load` event from the idle callback, with
 `credentials: 'omit'` and `cache: 'no-cache'`, and time out after four seconds.
-Stars, release details and each installer use live data first, then the last
+The star count uses the encrypted cache before the first live response.
+Release details and each installer use live data first, then the last
 valid live value, then the rendered build. A missing installer can therefore
 point to an earlier release. Version, date, notes and the release link always
 update together. The Markdown parser loads on demand when notes differ from

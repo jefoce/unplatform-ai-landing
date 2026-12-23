@@ -19,7 +19,6 @@ import { StatusPill } from '@/features/history/status/StatusPill'
 import type { Tone } from '@/features/history/status/status-tone'
 import { GenerateButton } from '@/features/generator/generate/GenerateButton'
 import { ModelImagePrice } from '@/features/generator/model/ModelImagePrice'
-import { ModelVideoPrice } from '@/features/generator/model/ModelVideoPrice'
 import { SettingsTrigger } from '@/features/generator/options/SettingsTrigger'
 import { ReferenceCounters } from '@/features/generator/references/ReferenceCounters'
 import { GenerateActionLabel } from '@/features/shared/GenerateActionLabel'
@@ -273,16 +272,6 @@ export const priceMarkup = (
       createElement(Price, { current, list, discount, format: formatUsd, tone }),
     ),
     'ui/Price.tsx#Price',
-  )
-}
-
-/**
- * Model row price slot for a video preset with no live catalog entry.
- */
-export const modelVideoPrice = (preset: VideoPreset): string => {
-  return markText(
-    renderToStaticMarkup(createElement(ModelVideoPrice, { preset, entry: null })),
-    'features/generator/model/ModelVideoPrice.tsx#ModelVideoPrice',
   )
 }
 

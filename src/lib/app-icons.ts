@@ -27,6 +27,15 @@ export interface ModelIconParams {
  * Renders the snapshot ModelIcon at build time with the landing asset base.
  */
 export function modelIcon(params: ModelIconParams): string {
+  // Meta joined the picker after the pinned UI snapshot.
+  if (params.family === 'meta' || /^Muse (Image|Video) /.test(params.title)) {
+    const mask = `url("${asset('/app/brand-icons/meta.svg')}") center / contain no-repeat`
+    return renderToStaticMarkup(createElement('span', {
+      'data-brand': 'meta',
+      className: `inline-flex shrink-0 bg-current ${params.className ?? ''}`,
+      style: { width: params.size, height: params.size, mask, WebkitMask: mask },
+    }))
+  }
   const html = renderToStaticMarkup(
     createElement(ModelIcon, {
       modelId: params.modelId,

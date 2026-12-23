@@ -368,6 +368,16 @@ function applyStars(stars: number): void {
   }
 }
 
+// Start before load/idle. A late cache read must never replace a live count.
+let hasLiveStars = false
+if (document.documentElement.hasAttribute('data-stars-pending')) {
+  void readLive('stars').then((data) => {
+    const cached = repoStars(data)
+    if (!hasLiveStars && cached !== null) applyStars(cached)
+    document.documentElement.removeAttribute('data-stars-pending')
+  })
+}
+
 let liveAssets: InstallAssets | null = null
 
 /**
@@ -427,9 +437,11 @@ function applyRelease(assets: InstallAssets): void {
 function loadLive(): void {
   void getJson(REPO_API).then(async (data) => {
     const live = repoStars(data)
-    const stars = live ?? repoStars(await readLive('stars'))
-    if (stars !== null) applyStars(stars)
-    if (live !== null) await saveLive('stars', { stargazers_count: live })
+    if (live === null) return
+    hasLiveStars = true
+    applyStars(live)
+    document.documentElement.removeAttribute('data-stars-pending')
+    await saveLive('stars', { stargazers_count: live })
   })
   void getJson(RELEASE_API).then(async (data) => {
     const release = isRecord(data) && !data.draft && !data.prerelease ? data : null
